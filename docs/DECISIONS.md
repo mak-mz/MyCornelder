@@ -207,3 +207,53 @@ never the table directly.
 **Consequences.** A new switch needs a code change to declare it, which keeps
 the list reviewed and typed. Turning a switch off never deletes existing data;
 for example, earlier anonymous feedback stays anonymous.
+
+## ADR-016 — Profile photos stored in PostgreSQL
+
+**Context.** Employees and administrators upload profile photos, shown on
+directory cards, profiles and the dashboard's birthday list. The Supabase
+Storage keys are optional and were not configured.
+
+**Decision.** Uploads are checked (JPEG, PNG or WebP, up to 4 MB), decoded with
+`sharp`, stripped of metadata and stored as a 400 × 400 WebP of roughly 20 KB in
+the `ProfilePhoto` table. `EmployeeProfile.photoKey` holds the photo version, and
+`/api/photos/{userId}?v={version}` serves it to signed-in users with a long
+private cache. Employees change their own photo; holders of `employees:manage`
+change anyone's.
+
+**Consequences.** Photos work wherever the database works, including Vercel,
+with no extra configuration. A few thousand photos add tens of megabytes to the
+database, which is acceptable. They can move to Storage later behind the same URL.
+
+## ADR-017 — Excel import of employees with preview
+
+**Context.** HR needs to load and maintain the whole workforce from a
+spreadsheet, while still editing individuals in the app.
+
+**Decision.** `/admin/users/import` accepts an `.xlsx` file built from a
+downloadable template that lists valid departments, locations and roles. The
+e-mail identifies each person: unknown e-mails create accounts with temporary
+passwords, known e-mails update the profile, and blank cells keep current
+values. A preview shows every row's outcome without writing. Rows with errors
+are skipped; the rest apply. Roles from the file apply only to new accounts and
+need `admin:roles`. Parsing and matching are pure functions with unit tests.
+
+**Consequences.** Temporary passwords are returned once and offered as a CSV
+built in the browser; the server never stores them in plain text. Roles of
+existing people change only in the individual edit screen, which keeps the
+self-lockout and privilege rules in one place.
+
+## ADR-018 — Vercel hosting next to Supabase
+
+**Context.** The app must run on Vercel and use Supabase.
+
+**Decision.** `vercel.json` pins functions to `dub1`, next to the Supabase
+project in `eu-west-1`. The `vercel-build` script applies migrations before
+building. Each serverless instance keeps a small connection pool (3) behind the
+Supabase transaction pooler. The Docker `standalone` output is only produced
+outside Vercel.
+
+**Consequences.** Request bodies are limited to 4.5 MB on Vercel, so large
+document uploads need a direct-to-Storage upload in a later change. Migrations
+run on every deploy, so a failing migration stops the deploy instead of
+breaking the live site.

@@ -16,6 +16,7 @@ import { buttonVariants } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { requirePermission } from "@/lib/auth/principal";
 import { formatDate, formatDateTime } from "@/lib/format";
+import { profilePhotoUrl } from "@/lib/photos";
 import { canManageDepartment } from "@/modules/departments/actions";
 import { getDepartmentBySlug } from "@/modules/departments/queries";
 
@@ -95,7 +96,11 @@ export default async function DepartmentPage({ params }: DepartmentPageProps) {
                 <ul className="divide-border divide-y">
                   {department.members.map((member) => (
                     <li key={member.userId} className="flex items-center gap-3 py-2.5">
-                      <Avatar name={member.displayName} size="sm" />
+                      <Avatar
+                        name={member.displayName}
+                        src={profilePhotoUrl(member.userId, member.photoKey)}
+                        size="sm"
+                      />
                       <div className="min-w-0 flex-1">
                         <Link
                           href={`/directory/${member.userId}`}
@@ -165,7 +170,11 @@ export default async function DepartmentPage({ params }: DepartmentPageProps) {
             <CardContent className="space-y-4 text-sm">
               {head ? (
                 <div className="flex items-center gap-3">
-                  <Avatar name={head.displayName} size="md" />
+                  <Avatar
+                    name={head.displayName}
+                    src={profilePhotoUrl(head.userId, head.photoKey)}
+                    size="md"
+                  />
                   <div>
                     <Link
                       href={`/directory/${head.userId}`}

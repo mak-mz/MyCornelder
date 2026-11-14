@@ -14,7 +14,9 @@ const postSelect = {
   author: { select: { profile: { select: { userId: true, displayName: true } } } },
   recipient: {
     select: {
-      profile: { select: { userId: true, displayName: true, jobTitle: true } },
+      profile: {
+        select: { userId: true, displayName: true, jobTitle: true, photoKey: true },
+      },
     },
   },
 } satisfies Prisma.RecognitionPostSelect;

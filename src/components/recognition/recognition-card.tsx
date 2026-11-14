@@ -6,6 +6,7 @@ import { Avatar } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
 import type { RecognitionKind } from "@/generated/prisma/enums";
 import { formatDate } from "@/lib/format";
+import { profilePhotoUrl } from "@/lib/photos";
 import type { RecognitionRow } from "@/modules/recognition/queries";
 
 const KIND_ICONS: Record<RecognitionKind, typeof Award> = {
@@ -39,7 +40,11 @@ export function RecognitionCard({ post, footer }: RecognitionCardProps) {
       <h3 className="text-lg leading-snug font-semibold">{post.title}</h3>
       {recipient ? (
         <div className="flex items-center gap-2">
-          <Avatar name={recipient.displayName} size="sm" />
+          <Avatar
+            name={recipient.displayName}
+            src={profilePhotoUrl(recipient.userId, recipient.photoKey)}
+            size="sm"
+          />
           <div className="text-sm">
             <Link
               href={`/directory/${recipient.userId}`}

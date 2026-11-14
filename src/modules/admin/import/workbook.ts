@@ -1,0 +1,153 @@
+import ExcelJS from "exceljs";
+import { type CellValue, IMPORT_COLUMNS, MAX_IMPORT_ROWS } from "./parse";
+
+export const EMPLOYEE_SHEET = "Colaboradores";
+const LISTS_SHEET = "Listas";
+const HELP_SHEET = "Instruções";
+const BRAND_BLUE = "FF2E2E6F";
+const WHITE = "FFFFFFFF";
+const COLUMN_WIDTH = 22;
+const DATE_FORMAT = "dd/mm/yyyy";
+
+export class InvalidWorkbookError extends Error {
+  constructor() {
+    super("The file is not a readable .xlsx workbook");
+    this.name = "InvalidWorkbookError";
+  }
+}
+
+type RawValue = ExcelJS.CellValue;
+
+/** Flattens ExcelJS cell objects (rich text, links, formulas) to plain values. */
+function plainValue(value: RawValue): CellValue {
+  if (value === null || value === undefined) return null;
+  if (
+    typeof value === "string" ||
+    typeof value === "number" ||
+    typeof value === "boolean" ||
+    value instanceof Date
+  ) {
+    return value;
+  }
+  if ("richText" in value) return value.richText.map((part) => part.text).join("");
+  if ("text" in value && typeof value.text === "string") return value.text;
+  if ("result" in value) return plainValue(value.result as RawValue);
+  return null;
+}
+
+/** Reads the employee sheet (or the first sheet) as a table of plain values. */
+export async function readWorksheetTable(bytes: ArrayBuffer): Promise<CellValue[][]> {
+  const workbook = new ExcelJS.Workbook();
+  try {
+    await workbook.xlsx.load(bytes);
+  } catch {
+    throw new InvalidWorkbookError();
+  }
+  const sheet = workbook.getWorksheet(EMPLOYEE_SHEET) ?? workbook.worksheets[0];
+  if (!sheet) throw new InvalidWorkbookError();
+
+  // Header plus the row limit plus one, so the parser can report "too many".
+  const lastRow = Math.min(sheet.rowCount, MAX_IMPORT_ROWS + 2);
+  const width = sheet.columnCount;
+  const table: CellValue[][] = [];
+  for (let r = 1; r <= lastRow; r += 1) {
+    const row = sheet.getRow(r);
+    const cells: CellValue[] = [];
+    for (let c = 1; c <= width; c += 1) cells.push(plainValue(row.getCell(c).value));
+    table.push(cells);
+  }
+  return table;
+}
+
+export interface TemplateLists {
+  departments: readonly string[];
+  locations: readonly string[];
+  roles: readonly string[];
+}
+
+function columnLetter(index: number): string {
+  return String.fromCharCode("A".charCodeAt(0) + index);
+}
+
+function addListColumn(
+  sheet: ExcelJS.Worksheet,
+  column: number,
+  title: string,
+  values: readonly string[],
+) {
+  sheet.getCell(1, column).value = title;
+  sheet.getCell(1, column).font = { bold: true };
+  values.forEach((value, index) => {
+    sheet.getCell(index + 2, column).value = value;
+  });
+  sheet.getColumn(column).width = 32;
+}
+
+function addDropdown(
+  sheet: ExcelJS.Worksheet,
+  key: string,
+  listColumn: number,
+  count: number,
+): void {
+  const index = IMPORT_COLUMNS.findIndex((column) => column.key === key);
+  if (index === -1 || count === 0) return;
+  const letter = columnLetter(listColumn - 1);
+  const formula = `${LISTS_SHEET}!$${letter}$2:$${letter}$${count + 1}`;
+  for (let r = 2; r <= MAX_IMPORT_ROWS + 1; r += 1) {
+    sheet.getCell(r, index + 1).dataValidation = {
+      type: "list",
+      allowBlank: true,
+      formulae: [formula],
+    };
+  }
+}
+
+const HELP_LINES = [
+  "Como preencher",
+  "Uma linha por colaborador. As colunas com * são obrigatórias.",
+  "O e-mail identifica a pessoa: se já existir, a conta é actualizada; se não, é criada.",
+  "Nas contas novas é gerada uma palavra-passe temporária, mostrada no fim da importação.",
+  "Células vazias numa conta existente mantêm o valor actual.",
+  "Departamento e Localização têm de existir no MyCornelder (ver folha Listas).",
+  "E-mail do responsável: e-mail de outro colaborador, já existente ou neste ficheiro.",
+  "Datas no formato dd/mm/aaaa.",
+  "Perfis de acesso: separados por vírgula. Vazio = Colaborador. Só se aplicam a contas novas.",
+  `Máximo de ${MAX_IMPORT_ROWS} colaboradores por ficheiro.`,
+];
+
+/** Builds the import template with dropdown lists of valid values. */
+export async function buildImportTemplate(lists: TemplateLists): Promise<Buffer> {
+  const workbook = new ExcelJS.Workbook();
+  workbook.creator = "MyCornelder";
+
+  const sheet = workbook.addWorksheet(EMPLOYEE_SHEET, {
+    views: [{ state: "frozen", ySplit: 1 }],
+  });
+  sheet.columns = IMPORT_COLUMNS.map((column) => ({
+    header: column.label,
+    key: column.key,
+    width: COLUMN_WIDTH,
+    style: column.key.endsWith("Date") ? { numFmt: DATE_FORMAT } : undefined,
+  }));
+  const header = sheet.getRow(1);
+  header.font = { bold: true, color: { argb: WHITE } };
+  header.fill = { type: "pattern", pattern: "solid", fgColor: { argb: BRAND_BLUE } };
+  header.height = 22;
+
+  const lookups = workbook.addWorksheet(LISTS_SHEET);
+  addListColumn(lookups, 1, "Departamentos", lists.departments);
+  addListColumn(lookups, 2, "Localizações", lists.locations);
+  addListColumn(lookups, 3, "Perfis de acesso", lists.roles);
+  addDropdown(sheet, "department", 1, lists.departments.length);
+  addDropdown(sheet, "location", 2, lists.locations.length);
+
+  const help = workbook.addWorksheet(HELP_SHEET);
+  help.getColumn(1).width = 110;
+  HELP_LINES.forEach((line, index) => {
+    help.getCell(index + 1, 1).value = line;
+  });
+  help.getCell(1, 1).font = { bold: true, size: 14, color: { argb: BRAND_BLUE } };
+
+  const buffer = await workbook.xlsx.writeBuffer();
+  return Buffer.from(buffer);
+}

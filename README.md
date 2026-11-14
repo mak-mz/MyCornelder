@@ -150,7 +150,37 @@ symbol. To replace them, overwrite the files and keep the aspect ratios.
 - Password lifecycle: administrators issue 14-character temporary passwords; the employee must change it at first sign-in. The policy requires 10+ characters, mixed case and a digit, and rejects the e-mail name. Changing or resetting a password ends every existing session.
 - Secrets only via environment variables, validated at startup (`src/lib/env.ts`).
 
-## Deployment
+## Deployment on Vercel (recommended)
+
+The app runs on Vercel with Supabase for PostgreSQL. Functions run in Dublin
+(`dub1`, see `vercel.json`), next to the Supabase project in `eu-west-1`.
+
+1. In Vercel, choose **Add New → Project** and import the GitHub repository `mak-mz/MyCornelder`.
+2. Keep the detected framework (Next.js). Vercel runs the `vercel-build` script,
+   which generates the Prisma client, applies pending migrations with
+   `prisma migrate deploy`, then builds the app.
+3. Under **Settings → Environment Variables**, add these for Production (and Preview if used):
+
+   | Variable                    | Value                                                               |
+   | --------------------------- | ------------------------------------------------------------------- |
+   | `DATABASE_URL`              | Supabase pooled connection (port 6543, `?pgbouncer=true`)           |
+   | `DIRECT_URL`                | Supabase session connection (port 5432), used for migrations        |
+   | `AUTH_SECRET`               | a new value from `openssl rand -base64 32`, not the development one |
+   | `AUTH_TRUST_HOST`           | `true`                                                              |
+   | `AUTH_URL`                  | the public address, for example `https://mycornelder.vercel.app`    |
+   | `SUPABASE_URL`              | Supabase project URL, needed for document uploads                   |
+   | `SUPABASE_SERVICE_ROLE_KEY` | Supabase service role key, needed for document uploads              |
+
+4. Deploy. Each push to `main` deploys again. The footer shows the version and commit.
+
+Limits on Vercel:
+
+- A request body is limited to 4.5 MB. Photos and Excel imports are capped at
+  4 MB. Documents larger than about 4 MB cannot be uploaded through the app on
+  Vercel until uploads go directly to Supabase Storage.
+- Profile photos are stored in the database, so they work without Storage keys.
+
+## Deployment with Docker
 
 ```bash
 docker compose build
@@ -171,7 +201,7 @@ check on `/login`. Set `AUTH_URL` to the public HTTPS origin and keep
 ## Administrator setup
 
 1. Sign in with the `SEED_ADMIN_*` account and change its password from the user menu (**Alterar palavra-passe**).
-2. In **Administração → Utilizadores**, create real employees and assign roles. Each new account shows a temporary password once; give it to the employee through a secure channel.
+2. In **Administração → Utilizadores**, use **Importar Excel** to load the whole workforce from the template, or create employees one by one. Edit anyone individually afterwards, including their photo, and assign roles there. Each new account shows a temporary password once; give it to the employee through a secure channel.
 3. Review **Funções e permissões**, **Departamentos** and **Definições** (anonymous feedback, recognition moderation, birthdays on the dashboard).
 4. Rotate `AUTH_SECRET` and deactivate or re-password every seed account before going live.
 5. If the dev server keeps reloading after a Prisma schema change, stop it and delete `.next`; the dev cache can hold the old client.

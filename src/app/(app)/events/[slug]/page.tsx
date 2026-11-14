@@ -9,6 +9,7 @@ import { buttonVariants } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { requirePermission } from "@/lib/auth/principal";
 import { formatDate, formatDateTime } from "@/lib/format";
+import { profilePhotoUrl } from "@/lib/photos";
 import { renderMarkdown } from "@/lib/markdown";
 import { can } from "@/modules/authorization/policy";
 import { canManageEvent } from "@/modules/events/access";
@@ -151,7 +152,14 @@ export default async function EventPage({ params }: EventPageProps) {
                           key={attendee.profile.userId}
                           className="flex items-center gap-2 text-sm"
                         >
-                          <Avatar name={attendee.profile.displayName} size="sm" />
+                          <Avatar
+                            name={attendee.profile.displayName}
+                            src={profilePhotoUrl(
+                              attendee.profile.userId,
+                              attendee.profile.photoKey,
+                            )}
+                            size="sm"
+                          />
                           <Link
                             href={`/directory/${attendee.profile.userId}`}
                             className="hover:underline"

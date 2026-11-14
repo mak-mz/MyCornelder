@@ -3,6 +3,7 @@ import Link from "next/link";
 import { useTranslations } from "next-intl";
 import { buttonVariants } from "@/components/ui/button";
 import type { CurrentUser } from "@/lib/auth/principal";
+import { profilePhotoUrl } from "@/lib/photos";
 import { Brand } from "./brand";
 import { MobileNav } from "./mobile-nav";
 import { NotificationBell } from "./notification-bell";
@@ -21,7 +22,7 @@ export function Topbar({ user, navItems }: TopbarProps) {
     <header className="border-border bg-surface/95 sticky top-0 z-30 flex h-16 items-center gap-3 border-b px-4 backdrop-blur sm:px-6">
       <MobileNav items={navItems} />
       <div className="lg:hidden">
-        <Brand tone="light" />
+        <Brand tone="light" width={128} />
       </div>
 
       <form
@@ -59,7 +60,11 @@ export function Topbar({ user, navItems }: TopbarProps) {
           <Search className="size-5" aria-hidden="true" />
         </Link>
         <NotificationBell userId={user.id} />
-        <UserMenu displayName={user.displayName} jobTitle={user.jobTitle} />
+        <UserMenu
+          displayName={user.displayName}
+          jobTitle={user.jobTitle}
+          photoUrl={profilePhotoUrl(user.id, user.photoKey)}
+        />
       </div>
     </header>
   );

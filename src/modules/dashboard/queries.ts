@@ -1,6 +1,7 @@
 import "server-only";
 import type { CurrentUser } from "@/lib/auth/principal";
 import { db } from "@/lib/db";
+import { profilePhotoUrl } from "@/lib/photos";
 import { can } from "@/modules/authorization/policy";
 import { getBooleanSetting } from "@/modules/settings/service";
 import {
@@ -24,6 +25,8 @@ export interface Celebration {
   userId: string;
   displayName: string;
   jobTitle: string | null;
+  /** Same photo as the directory card. */
+  photoUrl: string | null;
   date: Date;
   kind: "birthday" | "anniversary";
   years?: number;
@@ -52,6 +55,7 @@ async function listCelebrations(now: Date): Promise<Celebration[]> {
     select: {
       userId: true,
       displayName: true,
+      photoKey: true,
       jobTitle: true,
       birthDate: true,
       hireDate: true,
@@ -71,6 +75,7 @@ async function listCelebrations(now: Date): Promise<Celebration[]> {
         userId: profile.userId,
         displayName: profile.displayName,
         jobTitle: profile.jobTitle,
+        photoUrl: profilePhotoUrl(profile.userId, profile.photoKey),
       };
       const entries: Celebration[] = [];
       if (profile.showBirthday && profile.birthDate) {

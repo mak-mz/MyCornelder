@@ -91,7 +91,11 @@ export async function getEventBySlug(slug: string, principal: Principal) {
       rsvps: {
         where: { status: "GOING" },
         select: {
-          user: { select: { profile: { select: { userId: true, displayName: true } } } },
+          user: {
+            select: {
+              profile: { select: { userId: true, displayName: true, photoKey: true } },
+            },
+          },
         },
         orderBy: { createdAt: "asc" },
         take: 50,

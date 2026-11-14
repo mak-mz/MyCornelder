@@ -3,7 +3,9 @@
     "name": "MyCornelder",
     "tagline": "Everything you need, in one place.",
     "slogan": "Our team. Our space.",
-    "company": "Cornelder de Moçambique, S.A."
+    "company": "Cornelder de Moçambique, S.A.",
+    "version": "MyCornelder v{version}",
+    "commit": "Build"
   },
   "nav": {
     "home": "Home",
@@ -815,7 +817,8 @@
         "selfLockout": "You cannot deactivate your own account or remove your own administrator role.",
         "roleRequired": "Select at least one role.",
         "generic": "The action could not be completed. Please try again."
-      }
+      },
+      "import": "Import Excel"
     },
     "roles": {
       "title": "Roles and permissions",
@@ -889,6 +892,107 @@
         "entity": "Object",
         "details": "Details"
       }
+    },
+    "import": {
+      "title": "Import employees",
+      "description": "Create or update many employees at once from an Excel (.xlsx) file.",
+      "downloadTemplate": "Download template",
+      "steps": {
+        "template": "Download the template. It lists the valid departments, locations and roles.",
+        "fill": "Fill one row per employee (maximum {max}). The e-mail identifies each person.",
+        "preview": "Preview to see what will be created, updated or rejected. Nothing is saved.",
+        "apply": "Import. Download the temporary passwords for new accounts and hand them over securely."
+      },
+      "fileLabel": "Excel file (.xlsx)",
+      "preview": "Preview",
+      "apply": "Import",
+      "working": "Processing…",
+      "applyHint": "Rows with errors are skipped; the others are saved. Blank cells keep the current data of existing accounts.",
+      "summary": {
+        "preview": "Preview: {create} to create, {update} to update, {error} with errors.",
+        "applied": "Import finished: {create} created, {update} updated, {error} with errors."
+      },
+      "credentialsHint": "{count, plural, one {# new account received a temporary password.} other {# new accounts received temporary passwords.}} They are only available now.",
+      "downloadCredentials": "Download credentials (.csv)",
+      "columns": {
+        "line": "Row",
+        "name": "Employee",
+        "result": "Result",
+        "details": "Details",
+        "password": "Temporary password"
+      },
+      "actions": {
+        "planned": {
+          "create": "To create",
+          "update": "To update",
+          "error": "Error"
+        },
+        "done": {
+          "create": "Created",
+          "update": "Updated",
+          "error": "Error"
+        }
+      },
+      "fields": {
+        "email": "E-mail",
+        "firstName": "First name",
+        "lastName": "Last name",
+        "employeeNo": "Employee no.",
+        "jobTitle": "Job title",
+        "department": "Department",
+        "location": "Location",
+        "managerEmail": "Manager e-mail",
+        "phoneExt": "Extension",
+        "mobilePhone": "Mobile",
+        "birthDate": "Date of birth",
+        "hireDate": "Start date",
+        "roles": "Access roles"
+      },
+      "codes": {
+        "required": "required",
+        "email": "invalid e-mail",
+        "date": "invalid date (use dd/mm/yyyy)",
+        "duplicate": "repeated in the file",
+        "too_long": "too long",
+        "unknown_department": "department not found",
+        "unknown_location": "location not found",
+        "unknown_manager": "manager not found",
+        "unknown_role": "unknown role",
+        "roles_forbidden": "only role administrators can grant this role",
+        "self_manager": "cannot be their own manager",
+        "deleted_account": "deleted account",
+        "duplicate_value": "value already used by another employee (e-mail or number)",
+        "failed": "could not be saved"
+      },
+      "fileProblems": {
+        "missing_columns": "Required columns are missing: {columns}. Use the template.",
+        "too_many_rows": "The file has too many rows. Split it into smaller files.",
+        "empty": "The file has no employees."
+      },
+      "errors": {
+        "missingFile": "Choose an .xlsx file.",
+        "notXlsx": "The file must be .xlsx (Excel).",
+        "tooLarge": "The file is larger than 4 MB.",
+        "unreadable": "The file could not be read. Check that it is a valid .xlsx.",
+        "forbidden": "You are not allowed to import employees.",
+        "generic": "The import failed. Please try again."
+      }
+    }
+  },
+  "photo": {
+    "title": "Photo",
+    "choose": "Upload photo",
+    "replace": "Replace photo",
+    "remove": "Remove",
+    "uploading": "Uploading…",
+    "hint": "JPEG, PNG or WebP, up to 4 MB. Shown in the directory, profile and birthdays.",
+    "errors": {
+      "missing": "Choose an image.",
+      "type": "Unsupported format. Use JPEG, PNG or WebP.",
+      "size": "The image is larger than 4 MB.",
+      "invalid": "The image could not be read.",
+      "forbidden": "You are not allowed to change this photo.",
+      "generic": "The photo could not be saved. Please try again."
     }
   }
 }

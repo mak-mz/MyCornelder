@@ -11,7 +11,7 @@ export function EmployeeCard({ employee }: EmployeeCardProps) {
   return (
     <li className="border-border bg-surface hover:border-accent/50 rounded-lg border p-4 shadow-xs transition-colors">
       <div className="flex items-start gap-3">
-        <Avatar name={employee.displayName} size="md" />
+        <Avatar name={employee.displayName} src={employee.photoUrl} size="md" />
         <div className="min-w-0 flex-1">
           <Link
             href={`/directory/${employee.userId}`}

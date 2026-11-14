@@ -76,7 +76,7 @@ export default async function EmployeeProfilePage({ params }: ProfilePageProps) 
 
       <header className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
         <div className="flex items-center gap-4">
-          <Avatar name={employee.displayName} size="lg" />
+          <Avatar name={employee.displayName} src={employee.photoUrl} size="xl" />
           <div>
             <h1 className="text-2xl font-semibold tracking-tight">
               {employee.displayName}

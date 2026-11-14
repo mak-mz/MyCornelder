@@ -60,7 +60,7 @@ export function MobileNav({ items }: MobileNavProps) {
             className="bg-sidebar relative flex h-full w-72 max-w-[85vw] flex-col shadow-xl"
           >
             <div className="border-sidebar-border flex h-16 items-center justify-between border-b px-4">
-              <Brand />
+              <Brand width={132} />
               <Button
                 variant="ghost"
                 size="icon"

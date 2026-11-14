@@ -3,6 +3,7 @@ import { db } from "@/lib/db";
 import { type PageRequest, type Paginated, buildPageMeta } from "@/lib/pagination";
 import type { Principal } from "@/modules/authorization/policy";
 import type { Prisma } from "@/generated/prisma/client";
+import { profilePhotoUrl } from "@/lib/photos";
 import { visibleFields } from "./privacy";
 
 export interface DirectoryFilters {
@@ -14,6 +15,7 @@ export interface DirectoryFilters {
 export interface EmployeeSummary {
   userId: string;
   displayName: string;
+  photoUrl: string | null;
   jobTitle: string | null;
   email: string;
   phoneExt: string | null;
@@ -24,6 +26,7 @@ export interface EmployeeSummary {
 const summarySelect = {
   userId: true,
   displayName: true,
+  photoKey: true,
   jobTitle: true,
   phoneExt: true,
   user: { select: { email: true } },
@@ -37,6 +40,7 @@ function toSummary(
   return {
     userId: row.userId,
     displayName: row.displayName,
+    photoUrl: profilePhotoUrl(row.userId, row.photoKey),
     jobTitle: row.jobTitle,
     email: row.user.email,
     phoneExt: row.phoneExt,
@@ -83,6 +87,27 @@ export async function searchEmployees(
   return { items: rows.map(toSummary), meta: buildPageMeta(page, total) };
 }
 
+export interface PersonLink {
+  userId: string;
+  displayName: string;
+  jobTitle: string | null;
+  photoUrl: string | null;
+}
+
+function toPersonLink(person: {
+  userId: string;
+  displayName: string;
+  jobTitle: string | null;
+  photoKey: string | null;
+}): PersonLink {
+  return {
+    userId: person.userId,
+    displayName: person.displayName,
+    jobTitle: person.jobTitle,
+    photoUrl: profilePhotoUrl(person.userId, person.photoKey),
+  };
+}
+
 export interface EmployeeDetail extends EmployeeSummary {
   firstName: string;
   lastName: string;
@@ -91,8 +116,8 @@ export interface EmployeeDetail extends EmployeeSummary {
   mobilePhone: string | null;
   birthDate: Date | null;
   hireDate: Date | null;
-  manager: { userId: string; displayName: string; jobTitle: string | null } | null;
-  reports: { userId: string; displayName: string; jobTitle: string | null }[];
+  manager: PersonLink | null;
+  reports: PersonLink[];
 }
 
 /** Loads a profile with privacy rules applied for the viewer. */
@@ -116,7 +141,9 @@ export async function getEmployeeDetail(
       showHireDate: true,
       manager: {
         select: {
-          profile: { select: { userId: true, displayName: true, jobTitle: true } },
+          profile: {
+            select: { userId: true, displayName: true, jobTitle: true, photoKey: true },
+          },
         },
       },
       user: {
@@ -124,7 +151,7 @@ export async function getEmployeeDetail(
           email: true,
           managedReports: {
             where: { user: { status: "ACTIVE", deletedAt: null } },
-            select: { userId: true, displayName: true, jobTitle: true },
+            select: { userId: true, displayName: true, jobTitle: true, photoKey: true },
             orderBy: { lastName: "asc" },
           },
         },
@@ -143,12 +170,14 @@ export async function getEmployeeDetail(
     mobilePhone: visibility.mobilePhone ? row.mobilePhone : null,
     birthDate: visibility.birthday ? row.birthDate : null,
     hireDate: visibility.hireDate ? row.hireDate : null,
-    manager: row.manager?.profile ?? null,
-    reports: row.user.managedReports,
+    manager: row.manager?.profile ? toPersonLink(row.manager.profile) : null,
+    reports: row.user.managedReports.map(toPersonLink),
   };
 }
 
 export interface OwnProfile {
+  displayName: string;
+  photoUrl: string | null;
   phoneExt: string | null;
   mobilePhone: string | null;
   bio: string | null;
@@ -163,6 +192,8 @@ export async function getOwnProfile(userId: string): Promise<OwnProfile | null> 
   const row = await db.employeeProfile.findUnique({
     where: { userId },
     select: {
+      displayName: true,
+      photoKey: true,
       phoneExt: true,
       mobilePhone: true,
       bio: true,
@@ -174,8 +205,8 @@ export async function getOwnProfile(userId: string): Promise<OwnProfile | null> 
     },
   });
   if (!row) return null;
-  const { user, ...profile } = row;
-  return { ...profile, locale: user.locale };
+  const { user, photoKey, ...profile } = row;
+  return { ...profile, photoUrl: profilePhotoUrl(userId, photoKey), locale: user.locale };
 }
 
 export function listDepartmentOptions() {

@@ -1,7 +1,22 @@
+import { execSync } from "node:child_process";
 import type { NextConfig } from "next";
+import packageJson from "./package.json" with { type: "json" };
 import createNextIntlPlugin from "next-intl/plugin";
 
 const withNextIntl = createNextIntlPlugin("./src/i18n/request.ts");
+
+/** Short commit of this build: Vercel provides it; locally ask git; else none. */
+function buildCommit(): string {
+  const fromVercel = process.env.VERCEL_GIT_COMMIT_SHA;
+  if (fromVercel) return fromVercel.slice(0, 7);
+  try {
+    return execSync("git rev-parse --short HEAD", { stdio: ["ignore", "pipe", "ignore"] })
+      .toString()
+      .trim();
+  } catch {
+    return "";
+  }
+}
 
 /**
  * Static security headers applied to every response. The Content-Security-
@@ -32,8 +47,13 @@ const nextConfig: NextConfig = {
   cacheComponents: false,
   partialPrefetching: false,
   poweredByHeader: false,
-  // Self-contained server bundle consumed by the Dockerfile.
-  output: "standalone",
+  // Shown in the footer so support can tell which release a user is on.
+  env: {
+    NEXT_PUBLIC_APP_VERSION: packageJson.version,
+    NEXT_PUBLIC_APP_COMMIT: buildCommit(),
+  },
+  // Self-contained server bundle for the Dockerfile; Vercel packages the app itself.
+  output: process.env.VERCEL ? undefined : "standalone",
   experimental: {
     // Required for `forbidden()` / `unauthorized()` interrupts used by the DAL.
     authInterrupts: true,

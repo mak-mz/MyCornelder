@@ -4,6 +4,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { cn } from "@/lib/utils";
+import { AppVersion } from "./app-version";
 import { Brand } from "./brand";
 import { NAV_ICONS } from "./nav-icons";
 import { type NavItem, isActivePath } from "./nav-items";
@@ -66,13 +67,15 @@ export function Sidebar({ items }: SidebarProps) {
 
   return (
     <aside className="lg:border-sidebar-border lg:bg-sidebar hidden lg:fixed lg:inset-y-0 lg:left-0 lg:flex lg:w-64 lg:flex-col lg:border-r">
-      <div className="border-sidebar-border flex h-16 items-center border-b px-5">
-        <Brand withTagline />
+      {/* Same height as the top bar so both bottom borders form one line. */}
+      <div className="border-sidebar-border flex h-16 shrink-0 items-center border-b px-5">
+        <Brand width={140} />
       </div>
       <SidebarNav items={items} />
-      <div className="border-sidebar-border text-sidebar-foreground/70 border-t px-5 py-4 text-[11px] leading-relaxed">
+      <div className="border-sidebar-border text-sidebar-foreground/70 shrink-0 border-t px-5 py-4 text-[11px] leading-relaxed">
         <p>{t("company")}</p>
         <p>{t("tagline")}</p>
+        <AppVersion className="text-sidebar-foreground/55 mt-2" />
       </div>
     </aside>
   );

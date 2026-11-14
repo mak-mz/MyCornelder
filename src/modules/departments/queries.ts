@@ -21,7 +21,9 @@ export async function listDepartments(): Promise<DepartmentListItem[]> {
       description: true,
       head: {
         select: {
-          profile: { select: { userId: true, displayName: true, jobTitle: true } },
+          profile: {
+            select: { userId: true, displayName: true, jobTitle: true, photoKey: true },
+          },
         },
       },
       _count: {
@@ -42,6 +44,7 @@ export async function listDepartments(): Promise<DepartmentListItem[]> {
 const memberSelect = {
   userId: true,
   displayName: true,
+  photoKey: true,
   jobTitle: true,
   phoneExt: true,
   user: { select: { email: true } },

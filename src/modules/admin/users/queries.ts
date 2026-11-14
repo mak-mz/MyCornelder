@@ -38,6 +38,7 @@ export async function listUsers(filters: UserFilters, page: PageRequest) {
         profile: {
           select: {
             displayName: true,
+            photoKey: true,
             jobTitle: true,
             department: { select: { name: true } },
           },
@@ -69,6 +70,8 @@ export function getUserForEdit(id: string) {
       profile: {
         select: {
           firstName: true,
+          displayName: true,
+          photoKey: true,
           lastName: true,
           jobTitle: true,
           employeeNo: true,

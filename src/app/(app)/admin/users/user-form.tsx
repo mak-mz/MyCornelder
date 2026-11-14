@@ -116,7 +116,12 @@ export function UserForm({
           label={t("fields.employeeNo")}
           errors={errors?.employeeNo}
         >
-          <Input name="employeeNo" defaultValue={values.employeeNo} maxLength={30} />
+          <Input
+            id="employeeNo"
+            name="employeeNo"
+            defaultValue={values.employeeNo}
+            maxLength={30}
+          />
         </FormField>
         <FormField
           id="firstName"
@@ -145,10 +150,20 @@ export function UserForm({
           />
         </FormField>
         <FormField id="jobTitle" label={t("fields.jobTitle")} errors={errors?.jobTitle}>
-          <Input name="jobTitle" defaultValue={values.jobTitle} maxLength={120} />
+          <Input
+            id="jobTitle"
+            name="jobTitle"
+            defaultValue={values.jobTitle}
+            maxLength={120}
+          />
         </FormField>
         <FormField id="phoneExt" label={t("fields.phoneExt")} errors={errors?.phoneExt}>
-          <Input name="phoneExt" defaultValue={values.phoneExt} maxLength={10} />
+          <Input
+            id="phoneExt"
+            name="phoneExt"
+            defaultValue={values.phoneExt}
+            maxLength={10}
+          />
         </FormField>
         <FormField
           id="departmentId"
@@ -208,10 +223,20 @@ export function UserForm({
           label={t("fields.birthDate")}
           errors={errors?.birthDate}
         >
-          <Input name="birthDate" type="date" defaultValue={values.birthDate} />
+          <Input
+            id="birthDate"
+            name="birthDate"
+            type="date"
+            defaultValue={values.birthDate}
+          />
         </FormField>
         <FormField id="hireDate" label={t("fields.hireDate")} errors={errors?.hireDate}>
-          <Input name="hireDate" type="date" defaultValue={values.hireDate} />
+          <Input
+            id="hireDate"
+            name="hireDate"
+            type="date"
+            defaultValue={values.hireDate}
+          />
         </FormField>
       </section>
 

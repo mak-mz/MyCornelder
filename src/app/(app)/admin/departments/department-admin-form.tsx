@@ -92,14 +92,25 @@ export function DepartmentAdminForm({
           />
         </FormField>
         <FormField id="phoneExt" label={t("fields.phoneExt")} errors={errors?.phoneExt}>
-          <Input name="phoneExt" defaultValue={values.phoneExt} maxLength={10} />
+          <Input
+            id="phoneExt"
+            name="phoneExt"
+            defaultValue={values.phoneExt}
+            maxLength={10}
+          />
         </FormField>
         <FormField
           id="sortOrder"
           label={t("fields.sortOrder")}
           errors={errors?.sortOrder}
         >
-          <Input name="sortOrder" type="number" min={0} defaultValue={values.sortOrder} />
+          <Input
+            id="sortOrder"
+            name="sortOrder"
+            type="number"
+            min={0}
+            defaultValue={values.sortOrder}
+          />
         </FormField>
       </div>
       <FormField
@@ -107,7 +118,12 @@ export function DepartmentAdminForm({
         label={t("fields.description")}
         errors={errors?.description}
       >
-        <Textarea name="description" defaultValue={values.description} maxLength={2000} />
+        <Textarea
+          id="description"
+          name="description"
+          defaultValue={values.description}
+          maxLength={2000}
+        />
       </FormField>
       <Checkbox
         id="isActive"

@@ -11,6 +11,7 @@ import {
 import Link from "next/link";
 import { getLocale, getTranslations } from "next-intl/server";
 import { ArticleCard } from "@/components/news/article-card";
+import { Avatar } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { requireUser } from "@/lib/auth/principal";
@@ -264,26 +265,29 @@ export default async function DashboardPage() {
             {data.celebrations.length === 0 ? (
               <p className="text-muted-foreground text-sm">{t("noCelebrations")}</p>
             ) : (
-              <ul className="space-y-2 text-sm">
+              <ul className="space-y-3 text-sm">
                 {data.celebrations.map((entry) => (
                   <li
                     key={`${entry.kind}-${entry.userId}`}
-                    className="flex items-center justify-between gap-3"
+                    className="flex items-center gap-3"
                   >
-                    <Link
-                      href={`/directory/${entry.userId}`}
-                      className="font-medium hover:underline"
-                    >
-                      {entry.displayName}
-                    </Link>
-                    <span className="text-muted-foreground text-xs">
-                      {entry.kind === "birthday"
-                        ? t("birthdayOn", { date: formatDate(entry.date, locale) })
-                        : t("anniversaryOn", {
-                            years: entry.years ?? 0,
-                            date: formatDate(entry.date, locale),
-                          })}
-                    </span>
+                    <Avatar name={entry.displayName} src={entry.photoUrl} size="md" />
+                    <div className="min-w-0">
+                      <Link
+                        href={`/directory/${entry.userId}`}
+                        className="block truncate font-medium hover:underline"
+                      >
+                        {entry.displayName}
+                      </Link>
+                      <span className="text-muted-foreground text-xs">
+                        {entry.kind === "birthday"
+                          ? t("birthdayOn", { date: formatDate(entry.date, locale) })
+                          : t("anniversaryOn", {
+                              years: entry.years ?? 0,
+                              date: formatDate(entry.date, locale),
+                            })}
+                      </span>
+                    </div>
                   </li>
                 ))}
               </ul>

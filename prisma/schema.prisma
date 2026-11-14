@@ -39,6 +39,7 @@ model User {
   deletedAt          DateTime?
 
   profile             EmployeeProfile?
+  photo               ProfilePhoto?
   roles               UserRole[]
   passwordResetTokens PasswordResetToken[]
   notifications       Notification[]
@@ -100,6 +101,17 @@ model EmployeeProfile {
   @@index([departmentId])
   @@index([locationId])
   @@index([lastName, firstName])
+}
+
+/// Profile photo, resized to a small square WebP on upload. Stored in the
+/// database so it works without object-storage keys; `EmployeeProfile.photoKey`
+/// holds the current version and doubles as a cache-busting token.
+model ProfilePhoto {
+  userId    String   @id
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  data      Bytes
+  mimeType  String
+  updatedAt DateTime @updatedAt
 }
 
 model Role {

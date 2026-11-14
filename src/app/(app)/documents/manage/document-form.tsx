@@ -150,10 +150,20 @@ export function DocumentForm({
           label={t("effectiveDate")}
           errors={errors?.effectiveDate}
         >
-          <Input name="effectiveDate" type="date" defaultValue={values.effectiveDate} />
+          <Input
+            id="effectiveDate"
+            name="effectiveDate"
+            type="date"
+            defaultValue={values.effectiveDate}
+          />
         </FormField>
         <FormField id="reviewDate" label={t("reviewDate")} errors={errors?.reviewDate}>
-          <Input name="reviewDate" type="date" defaultValue={values.reviewDate} />
+          <Input
+            id="reviewDate"
+            name="reviewDate"
+            type="date"
+            defaultValue={values.reviewDate}
+          />
         </FormField>
         <FormField id="tags" label={t("tags")} errors={errors?.tags} hint={t("tagsHint")}>
           <Input

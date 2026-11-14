@@ -3,10 +3,12 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { getLocale, getTranslations } from "next-intl/server";
+import { PhotoUploader } from "@/components/directory/photo-uploader";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { PageHeader } from "@/components/ui/page-header";
 import { requirePermission } from "@/lib/auth/principal";
 import { formatDateTime } from "@/lib/format";
+import { profilePhotoUrl } from "@/lib/photos";
 import {
   getUserForEdit,
   listManagerOptions,
@@ -39,8 +41,9 @@ export default async function EditUserPage({ params }: EditUserPageProps) {
   const user = await getUserForEdit(id);
   if (!user) notFound();
 
-  const [t, locale, departments, locations, managers, roles] = await Promise.all([
+  const [t, tPhoto, locale, departments, locations, managers, roles] = await Promise.all([
     getTranslations("admin.users"),
+    getTranslations("photo"),
     getLocale(),
     listDepartmentOptions(),
     listLocationOptions(),
@@ -90,6 +93,20 @@ export default async function EditUserPage({ params }: EditUserPageProps) {
           canAssignRoles={can(admin.principal, "admin:roles")}
         />
         <aside className="space-y-6">
+          {profile ? (
+            <Card>
+              <CardHeader>
+                <CardTitle>{tPhoto("title")}</CardTitle>
+              </CardHeader>
+              <CardContent>
+                <PhotoUploader
+                  userId={user.id}
+                  displayName={profile.displayName}
+                  photoUrl={profilePhotoUrl(user.id, profile.photoKey)}
+                />
+              </CardContent>
+            </Card>
+          ) : null}
           <Card>
             <CardHeader>
               <CardTitle>{t("account")}</CardTitle>

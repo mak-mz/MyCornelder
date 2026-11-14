@@ -1,7 +1,8 @@
-import { Search, UserPlus, Users } from "lucide-react";
+import { FileSpreadsheet, Search, UserPlus, Users } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { getLocale, getTranslations } from "next-intl/server";
+import { Avatar } from "@/components/ui/avatar";
 import { Badge, type BadgeProps } from "@/components/ui/badge";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { EmptyState } from "@/components/ui/empty-state";
@@ -20,6 +21,7 @@ import {
 import type { UserStatus } from "@/generated/prisma/enums";
 import { requirePermission } from "@/lib/auth/principal";
 import { formatDateTime } from "@/lib/format";
+import { profilePhotoUrl } from "@/lib/photos";
 import { parsePageRequest } from "@/lib/pagination";
 import { listRoleOptions, listUsers } from "@/modules/admin/users/queries";
 
@@ -69,10 +71,19 @@ export default async function AdminUsersPage({
         title={t("title")}
         description={t("description")}
         actions={
-          <Link href="/admin/users/new" className={buttonVariants()}>
-            <UserPlus aria-hidden="true" />
-            {t("new")}
-          </Link>
+          <>
+            <Link
+              href="/admin/users/import"
+              className={buttonVariants({ variant: "secondary" })}
+            >
+              <FileSpreadsheet aria-hidden="true" />
+              {t("import")}
+            </Link>
+            <Link href="/admin/users/new" className={buttonVariants()}>
+              <UserPlus aria-hidden="true" />
+              {t("new")}
+            </Link>
+          </>
         }
       />
 
@@ -149,13 +160,22 @@ export default async function AdminUsersPage({
             {result.items.map((user) => (
               <TableRow key={user.id}>
                 <TableCell>
-                  <Link
-                    href={`/admin/users/${user.id}`}
-                    className="font-medium hover:underline"
-                  >
-                    {user.profile?.displayName ?? user.email}
-                  </Link>
-                  <p className="text-muted-foreground text-xs">{user.email}</p>
+                  <div className="flex items-center gap-3">
+                    <Avatar
+                      name={user.profile?.displayName ?? user.email}
+                      src={profilePhotoUrl(user.id, user.profile?.photoKey)}
+                      size="sm"
+                    />
+                    <div className="min-w-0">
+                      <Link
+                        href={`/admin/users/${user.id}`}
+                        className="font-medium hover:underline"
+                      >
+                        {user.profile?.displayName ?? user.email}
+                      </Link>
+                      <p className="text-muted-foreground text-xs">{user.email}</p>
+                    </div>
+                  </div>
                 </TableCell>
                 <TableCell>{user.profile?.department?.name ?? "—"}</TableCell>
                 <TableCell>

@@ -3,7 +3,9 @@
     "name": "MyCornelder",
     "tagline": "Tudo o que precisa, num só lugar.",
     "slogan": "A nossa equipa. O nosso espaço.",
-    "company": "Cornelder de Moçambique, S.A."
+    "company": "Cornelder de Moçambique, S.A.",
+    "version": "MyCornelder v{version}",
+    "commit": "Compilação"
   },
   "nav": {
     "home": "Início",
@@ -815,7 +817,8 @@
         "selfLockout": "Não pode desactivar a sua própria conta nem retirar-se a função de administrador.",
         "roleRequired": "Seleccione pelo menos uma função.",
         "generic": "Não foi possível concluir a acção. Tente novamente."
-      }
+      },
+      "import": "Importar Excel"
     },
     "roles": {
       "title": "Funções e permissões",
@@ -889,6 +892,107 @@
         "entity": "Objecto",
         "details": "Detalhes"
       }
+    },
+    "import": {
+      "title": "Importar colaboradores",
+      "description": "Crie ou actualize vários colaboradores de uma vez a partir de um ficheiro Excel (.xlsx).",
+      "downloadTemplate": "Descarregar modelo",
+      "steps": {
+        "template": "Descarregue o modelo. Inclui as listas de departamentos, localizações e perfis válidos.",
+        "fill": "Preencha uma linha por colaborador (máximo {max}). O e-mail identifica cada pessoa.",
+        "preview": "Pré-visualize para ver o que será criado, actualizado ou rejeitado. Nada é gravado.",
+        "apply": "Importe. Descarregue as palavras-passe temporárias das contas novas e entregue-as por um canal seguro."
+      },
+      "fileLabel": "Ficheiro Excel (.xlsx)",
+      "preview": "Pré-visualizar",
+      "apply": "Importar",
+      "working": "A processar…",
+      "applyHint": "Linhas com erros são ignoradas; as restantes são gravadas. Células vazias mantêm os dados actuais de contas existentes.",
+      "summary": {
+        "preview": "Pré-visualização: {create} a criar, {update} a actualizar, {error} com erros.",
+        "applied": "Importação concluída: {create} criados, {update} actualizados, {error} com erros."
+      },
+      "credentialsHint": "{count, plural, one {# conta nova recebeu uma palavra-passe temporária.} other {# contas novas receberam palavras-passe temporárias.}} Só ficam disponíveis agora.",
+      "downloadCredentials": "Descarregar credenciais (.csv)",
+      "columns": {
+        "line": "Linha",
+        "name": "Colaborador",
+        "result": "Resultado",
+        "details": "Detalhes",
+        "password": "Palavra-passe temporária"
+      },
+      "actions": {
+        "planned": {
+          "create": "A criar",
+          "update": "A actualizar",
+          "error": "Erro"
+        },
+        "done": {
+          "create": "Criado",
+          "update": "Actualizado",
+          "error": "Erro"
+        }
+      },
+      "fields": {
+        "email": "E-mail",
+        "firstName": "Nome próprio",
+        "lastName": "Apelido",
+        "employeeNo": "N.º de colaborador",
+        "jobTitle": "Cargo",
+        "department": "Departamento",
+        "location": "Localização",
+        "managerEmail": "E-mail do responsável",
+        "phoneExt": "Extensão",
+        "mobilePhone": "Telemóvel",
+        "birthDate": "Data de nascimento",
+        "hireDate": "Data de entrada",
+        "roles": "Perfis de acesso"
+      },
+      "codes": {
+        "required": "obrigatório",
+        "email": "e-mail inválido",
+        "date": "data inválida (use dd/mm/aaaa)",
+        "duplicate": "repetido no ficheiro",
+        "too_long": "demasiado longo",
+        "unknown_department": "departamento não encontrado",
+        "unknown_location": "localização não encontrada",
+        "unknown_manager": "responsável não encontrado",
+        "unknown_role": "perfil desconhecido",
+        "roles_forbidden": "só administradores de funções podem atribuir este perfil",
+        "self_manager": "não pode ser responsável de si próprio",
+        "deleted_account": "conta eliminada",
+        "duplicate_value": "valor já usado por outro colaborador (e-mail ou n.º)",
+        "failed": "não foi possível gravar"
+      },
+      "fileProblems": {
+        "missing_columns": "Faltam colunas obrigatórias: {columns}. Use o modelo.",
+        "too_many_rows": "O ficheiro tem demasiadas linhas. Divida-o em ficheiros mais pequenos.",
+        "empty": "O ficheiro não tem colaboradores."
+      },
+      "errors": {
+        "missingFile": "Escolha um ficheiro .xlsx.",
+        "notXlsx": "O ficheiro tem de ser .xlsx (Excel).",
+        "tooLarge": "O ficheiro tem mais de 4 MB.",
+        "unreadable": "Não foi possível ler o ficheiro. Confirme que é um .xlsx válido.",
+        "forbidden": "Não tem permissão para importar colaboradores.",
+        "generic": "A importação falhou. Tente novamente."
+      }
+    }
+  },
+  "photo": {
+    "title": "Fotografia",
+    "choose": "Carregar fotografia",
+    "replace": "Substituir fotografia",
+    "remove": "Remover",
+    "uploading": "A carregar…",
+    "hint": "JPEG, PNG ou WebP, até 4 MB. Aparece no directório, no perfil e nos aniversários.",
+    "errors": {
+      "missing": "Escolha uma imagem.",
+      "type": "Formato não suportado. Use JPEG, PNG ou WebP.",
+      "size": "A imagem tem mais de 4 MB.",
+      "invalid": "Não foi possível ler a imagem.",
+      "forbidden": "Não tem permissão para alterar esta fotografia.",
+      "generic": "Não foi possível guardar a fotografia. Tente novamente."
     }
   }
 }

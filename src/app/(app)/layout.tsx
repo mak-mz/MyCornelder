@@ -2,6 +2,7 @@ import { redirect } from "next/navigation";
 import { getTranslations } from "next-intl/server";
 import type { ReactNode } from "react";
 import { visibleNavItems } from "@/components/layout/nav-items";
+import { AppVersion } from "@/components/layout/app-version";
 import { Sidebar } from "@/components/layout/sidebar";
 import { Topbar } from "@/components/layout/topbar";
 import { requireUser } from "@/lib/auth/principal";
@@ -32,6 +33,10 @@ export default async function AppLayout({ children }: AppLayoutProps) {
         >
           <div className="mx-auto w-full max-w-7xl">{children}</div>
         </main>
+        {/* The sidebar footer shows the version on desktop; this covers smaller screens. */}
+        <footer className="border-border text-muted-foreground border-t px-4 py-3 text-center text-xs sm:px-6 lg:hidden">
+          <AppVersion />
+        </footer>
       </div>
     </div>
   );
