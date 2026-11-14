@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { resolveDatabaseUrls } from "./database-url";
 
 /**
  * Server-side environment validation. Fails fast at startup when a required
@@ -23,7 +24,12 @@ let cached: ServerEnv | undefined;
 
 export function getEnv(): ServerEnv {
   if (cached) return cached;
-  const parsed = serverEnvSchema.safeParse(process.env);
+  const { pooled, direct } = resolveDatabaseUrls();
+  const parsed = serverEnvSchema.safeParse({
+    ...process.env,
+    DATABASE_URL: pooled,
+    DIRECT_URL: direct,
+  });
   if (!parsed.success) {
     const issues = parsed.error.issues
       .map((issue) => `  - ${issue.path.join(".")}: ${issue.message}`)

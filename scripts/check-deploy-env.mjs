@@ -3,12 +3,24 @@
  * missing, by name only (never values), and which Vercel environment is
  * building, so a misconfigured project fails with a clear message.
  */
-const REQUIRED = ["DATABASE_URL", "DIRECT_URL", "AUTH_SECRET"];
-const RECOMMENDED = ["AUTH_URL", "AUTH_TRUST_HOST", "SUPABASE_URL", "SUPABASE_SERVICE_ROLE_KEY"];
+/** Each requirement is met by any one of its names (Vercel's Supabase integration uses its own). */
+const REQUIRED = [
+  ["DATABASE_URL", "POSTGRES_PRISMA_URL", "POSTGRES_URL"],
+  ["DIRECT_URL", "POSTGRES_URL_NON_POOLING"],
+  ["AUTH_SECRET"],
+];
+const RECOMMENDED = [
+  "AUTH_URL",
+  "AUTH_TRUST_HOST",
+  "SUPABASE_URL",
+  "SUPABASE_SERVICE_ROLE_KEY",
+];
 
 const isSet = (name) => (process.env[name] ?? "").trim() !== "";
 const environment = process.env.VERCEL_ENV ?? "local";
-const missing = REQUIRED.filter((name) => !isSet(name));
+const missing = REQUIRED.filter((names) => !names.some(isSet)).map((names) =>
+  names.join(" or "),
+);
 const optionalMissing = RECOMMENDED.filter((name) => !isSet(name));
 
 console.log(`MyCornelder build: Vercel environment "${environment}".`);

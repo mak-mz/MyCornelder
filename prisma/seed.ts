@@ -4,6 +4,7 @@
  *
  * Credentials come from SEED_* environment variables (see .env.example).
  */
+import { resolveDatabaseUrls } from "../src/lib/database-url";
 import "dotenv/config";
 import { PrismaPg } from "@prisma/adapter-pg";
 import { PrismaClient } from "../src/generated/prisma/client";
@@ -14,7 +15,8 @@ import {
   type RoleKey,
 } from "../src/modules/authorization/permissions";
 
-const connectionString = process.env.DIRECT_URL ?? process.env.DATABASE_URL;
+const { direct, pooled } = resolveDatabaseUrls();
+const connectionString = direct ?? pooled;
 if (!connectionString) {
   throw new Error("DIRECT_URL or DATABASE_URL must be set to run the seed.");
 }
