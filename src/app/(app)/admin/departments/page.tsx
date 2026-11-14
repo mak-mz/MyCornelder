@@ -1,3 +1,4 @@
+import { Alert } from "@/components/ui/alert";
 import { Plus } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
@@ -21,8 +22,13 @@ export async function generateMetadata(): Promise<Metadata> {
   return { title: t("title") };
 }
 
-export default async function AdminDepartmentsPage() {
+export default async function AdminDepartmentsPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ deleted?: string }>;
+}) {
   await requirePermission("departments:manage");
+  const { deleted } = await searchParams;
   const [t, departments] = await Promise.all([
     getTranslations("admin.departments"),
     db.department.findMany({
@@ -51,6 +57,7 @@ export default async function AdminDepartmentsPage() {
           </Link>
         }
       />
+      {deleted ? <Alert variant="success">{t("delete.done")}</Alert> : null}
       <Table>
         <TableHead>
           <TableRow>

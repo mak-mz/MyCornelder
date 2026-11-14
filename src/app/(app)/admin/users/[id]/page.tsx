@@ -16,6 +16,7 @@ import {
 } from "@/modules/admin/users/queries";
 import { can } from "@/modules/authorization/policy";
 import { listDepartmentOptions, listLocationOptions } from "@/modules/directory/queries";
+import { DeleteUserButton, SetPasswordForm } from "../account-controls";
 import { ResetPasswordButton } from "../reset-password-button";
 import { UserForm } from "../user-form";
 
@@ -133,6 +134,27 @@ export default async function EditUserPage({ params }: EditUserPageProps) {
               <ResetPasswordButton userId={user.id} />
             </CardContent>
           </Card>
+          <Card>
+            <CardHeader>
+              <CardTitle>{t("setPassword.title")}</CardTitle>
+            </CardHeader>
+            <CardContent>
+              <SetPasswordForm userId={user.id} />
+            </CardContent>
+          </Card>
+          {user.id !== admin.id ? (
+            <Card className="border-danger/30">
+              <CardHeader>
+                <CardTitle className="text-danger">{t("delete.title")}</CardTitle>
+              </CardHeader>
+              <CardContent>
+                <DeleteUserButton
+                  userId={user.id}
+                  name={profile?.displayName ?? user.email}
+                />
+              </CardContent>
+            </Card>
+          ) : null}
         </aside>
       </div>
     </div>

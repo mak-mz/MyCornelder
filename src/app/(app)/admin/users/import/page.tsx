@@ -1,4 +1,4 @@
-import { ArrowLeft, Download } from "lucide-react";
+import { ArrowLeft, Download, FileSpreadsheet } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { getTranslations } from "next-intl/server";
@@ -36,14 +36,24 @@ export default async function ImportEmployeesPage() {
         title={t("title")}
         description={t("description")}
         actions={
-          <a
-            href="/admin/users/import/template"
-            className={buttonVariants({ variant: "secondary" })}
-            download
-          >
-            <Download aria-hidden="true" />
-            {t("downloadTemplate")}
-          </a>
+          <>
+            <a
+              href="/admin/users/import/template?example=1"
+              className={buttonVariants({ variant: "ghost" })}
+              download
+            >
+              <FileSpreadsheet aria-hidden="true" />
+              {t("downloadExample")}
+            </a>
+            <a
+              href="/admin/users/import/template"
+              className={buttonVariants({ variant: "secondary" })}
+              download
+            >
+              <Download aria-hidden="true" />
+              {t("downloadTemplate")}
+            </a>
+          </>
         }
       />
       <ol className="text-muted-foreground list-decimal space-y-1 pl-5 text-sm">

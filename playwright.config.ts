@@ -22,15 +22,22 @@ export default defineConfig({
     { name: "setup", testMatch: /.*\.setup\.ts/, use: { ...devices["Desktop Chrome"] } },
     {
       name: "desktop-chromium",
-      testIgnore: /.*\.setup\.ts/,
+      testIgnore: [/.*\.setup\.ts/, /exclusive\.spec\.ts/],
       dependencies: ["setup"],
       use: { ...devices["Desktop Chrome"] },
     },
     {
       name: "mobile-chromium",
-      testIgnore: /.*\.setup\.ts/,
+      testIgnore: [/.*\.setup\.ts/, /exclusive\.spec\.ts/],
       dependencies: ["setup"],
       use: { ...devices["Pixel 7"] },
+    },
+    {
+      // Site-wide changes (campaign pop-ups) run alone, after everything else.
+      name: "exclusive",
+      testMatch: /exclusive\.spec\.ts/,
+      dependencies: ["desktop-chromium", "mobile-chromium"],
+      use: { ...devices["Desktop Chrome"] },
     },
   ],
   webServer: {

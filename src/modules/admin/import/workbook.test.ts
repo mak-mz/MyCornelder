@@ -5,6 +5,7 @@ import {
   EMPLOYEE_SHEET,
   InvalidWorkbookError,
   buildImportTemplate,
+  exampleRows,
   readWorksheetTable,
 } from "./workbook";
 
@@ -60,5 +61,29 @@ describe("import workbook", () => {
   it("rejects files that are not workbooks", async () => {
     const bytes = new TextEncoder().encode("email,name\n").buffer as ArrayBuffer;
     await expect(readWorksheetTable(bytes)).rejects.toBeInstanceOf(InvalidWorkbookError);
+  });
+
+  it("ships an example file that imports without errors", async () => {
+    const departments = [
+      "Direcção",
+      "Operações Portuárias",
+      "Comercial",
+      "Finanças",
+      "Recursos Humanos",
+      "TI",
+    ];
+    const locations = ["Porto da Beira", "Escritório de Maputo"];
+    const example = await buildImportTemplate(
+      { departments, locations, roles: ["Colaborador"] },
+      exampleRows(departments, locations),
+    );
+    const result = parseEmployeeSheet(await readWorksheetTable(toArrayBuffer(example)));
+    expect(result.errors).toEqual([]);
+    expect(result.rows).toHaveLength(6);
+    expect(result.rows[1]).toMatchObject({
+      managerEmail: "helena.mabunda@exemplo.co.mz",
+      department: "Operações Portuárias",
+    });
+    expect(result.rows[0]?.hireDate?.toISOString()).toBe("2004-06-01T00:00:00.000Z");
   });
 });

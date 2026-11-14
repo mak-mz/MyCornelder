@@ -21,7 +21,9 @@
     "openMenu": "Abrir menu",
     "closeMenu": "Fechar menu",
     "mainNavigation": "Navegação principal",
-    "skipToContent": "Saltar para o conteúdo"
+    "skipToContent": "Saltar para o conteúdo",
+    "expandMenu": "Expandir menu",
+    "collapseMenu": "Recolher menu"
   },
   "auth": {
     "signInTitle": "Entrar no MyCornelder",
@@ -39,7 +41,12 @@
       "accountLocked": "A conta está temporariamente bloqueada. Tente novamente mais tarde ou contacte o suporte de TI.",
       "generic": "Não foi possível iniciar sessão. Tente novamente."
     },
-    "passwordChanged": "Palavra-passe alterada. Entre com a nova palavra-passe."
+    "passwordChanged": "Palavra-passe alterada. Entre com a nova palavra-passe.",
+    "carousel": {
+      "goTo": "Ir para o diapositivo {number}"
+    },
+    "welcomeBack": "Bem-vindo(a) ao MyCornelder",
+    "openingIntranet": "A abrir a intranet…"
   },
   "user": {
     "myProfile": "O meu perfil",
@@ -68,7 +75,14 @@
     "noCelebrations": "Sem celebrações esta semana.",
     "birthdayOn": "Aniversário · {date}",
     "anniversaryOn": "{years, plural, one {# ano} other {# anos}} na empresa · {date}",
-    "comingSoon": "Disponível na próxima fase."
+    "comingSoon": "Disponível na próxima fase.",
+    "birthday": {
+      "title": "Feliz aniversário, {names}!",
+      "subtitle": "Hoje é dia de festa na Cornelder. Deixe os seus parabéns.",
+      "forYou": "Feliz aniversário!",
+      "forYouHint": "Toda a equipa Cornelder deseja-lhe um dia muito feliz.",
+      "congratulate": "Dar os parabéns"
+    }
   },
   "common": {
     "loading": "A carregar…",
@@ -280,7 +294,8 @@
       "isPinned": "Fixar no topo da lista",
       "allowComments": "Permitir comentários",
       "allowReactions": "Permitir reacções",
-      "createDraft": "Criar rascunho"
+      "createDraft": "Criar rascunho",
+      "featuredImage": "Imagem ou vídeo de destaque"
     },
     "errors": {
       "invalid": "Verifique os campos assinalados.",
@@ -644,7 +659,8 @@
       "title": "Mensagem curta",
       "titlePlaceholder": "Ex.: Obrigado pelo apoio na operação do fim-de-semana!",
       "body": "Detalhes (opcional)",
-      "submit": "Publicar reconhecimento"
+      "submit": "Publicar reconhecimento",
+      "image": "Fotografia (opcional)"
     },
     "errors": {
       "invalid": "Verifique os campos assinalados.",
@@ -752,6 +768,14 @@
         "recognition": {
           "title": "Reconhecimento",
           "description": "Moderação do mural."
+        },
+        "loginHero": {
+          "title": "Página de entrada",
+          "description": "Fotografias e vídeos do carrossel de login."
+        },
+        "campaigns": {
+          "title": "Campanhas",
+          "description": "Pop-ups na página inicial."
         }
       }
     },
@@ -818,7 +842,23 @@
         "roleRequired": "Seleccione pelo menos uma função.",
         "generic": "Não foi possível concluir a acção. Tente novamente."
       },
-      "import": "Importar Excel"
+      "import": "Importar Excel",
+      "setPassword": {
+        "title": "Definir palavra-passe",
+        "password": "Nova palavra-passe",
+        "confirm": "Confirmar palavra-passe",
+        "mustChange": "Obrigar a alterar no próximo acesso",
+        "submit": "Definir palavra-passe",
+        "saved": "Palavra-passe definida. As sessões abertas desta pessoa terminaram.",
+        "mismatch": "As palavras-passe não coincidem."
+      },
+      "delete": {
+        "title": "Apagar conta",
+        "hint": "A pessoa deixa de aparecer na intranet e não consegue entrar. Os conteúdos que criou mantêm-se.",
+        "confirm": "Apagar a conta de {name}? Esta acção não pode ser anulada na aplicação.",
+        "submit": "Apagar conta",
+        "done": "Conta apagada."
+      }
     },
     "roles": {
       "title": "Funções e permissões",
@@ -852,6 +892,15 @@
         "sortOrder": "Ordem",
         "description": "Descrição",
         "isActive": "Activo"
+      },
+      "delete": {
+        "title": "Apagar departamento",
+        "hint": "{count, plural, =0 {Não tem membros.} one {O # membro fica sem departamento.} other {Os # membros ficam sem departamento.}} Subdepartamentos passam a nível superior.",
+        "confirm": "Apagar o departamento {name}?",
+        "submit": "Apagar departamento",
+        "done": "Departamento apagado.",
+        "inUse": "Não é possível apagar: há conteúdos dirigidos a este departamento ({articles} notícias, {documents} documentos, {events} eventos, {services} serviços). Altere o público desses conteúdos primeiro.",
+        "error": "Não foi possível apagar. Tente novamente."
       }
     },
     "settings": {
@@ -871,6 +920,25 @@
         "dashboard_showCelebrations": {
           "label": "Mostrar aniversários no painel",
           "description": "Respeita sempre as preferências de privacidade de cada colaborador."
+        }
+      },
+      "birthday": {
+        "title": "Animação de aniversários",
+        "saved": "Definições guardadas.",
+        "period": "Período",
+        "times": "Quantas vezes",
+        "timesHint": "Entre 1 e {max}.",
+        "periods": {
+          "visit": "Em cada visita",
+          "session": "Por sessão",
+          "day": "Por dia",
+          "week": "Por semana"
+        },
+        "explain": {
+          "visit": "A animação passa sempre que alguém abre a página inicial.",
+          "session": "A animação passa no máximo o número de vezes indicado em cada sessão do navegador.",
+          "day": "A animação passa no máximo o número de vezes indicado por dia, por pessoa.",
+          "week": "A animação passa no máximo o número de vezes indicado por semana, por pessoa."
         }
       }
     },
@@ -976,6 +1044,77 @@
         "unreadable": "Não foi possível ler o ficheiro. Confirme que é um .xlsx válido.",
         "forbidden": "Não tem permissão para importar colaboradores.",
         "generic": "A importação falhou. Tente novamente."
+      },
+      "downloadExample": "Descarregar exemplo"
+    },
+    "loginHero": {
+      "title": "Página de entrada",
+      "description": "Fotografias e vídeos que passam no lado esquerdo da página de login.",
+      "slides": "{count, plural, =0 {Sem diapositivos} one {# diapositivo} other {# diapositivos}}",
+      "empty": "Ainda não há diapositivos",
+      "emptyHint": "Enquanto não houver, a página de login mostra o painel azul da marca.",
+      "untitled": "Sem título",
+      "visible": "Visível",
+      "hidden": "Oculto",
+      "moveUp": "Subir",
+      "moveDown": "Descer",
+      "hide": "Ocultar",
+      "show": "Mostrar",
+      "delete": "Apagar",
+      "add": "Adicionar diapositivo",
+      "added": "Diapositivo adicionado.",
+      "media": "Fotografia ou vídeo",
+      "slideTitle": "Título (opcional)",
+      "slideSubtitle": "Subtítulo (opcional)",
+      "save": "Adicionar",
+      "errors": {
+        "media": "Carregue uma fotografia ou um vídeo."
+      }
+    },
+    "campaigns": {
+      "title": "Campanhas",
+      "description": "Pop-ups apresentados na página inicial, como no site da CdM.",
+      "saved": "Campanha guardada.",
+      "empty": "Sem campanhas",
+      "emptyHint": "Crie a primeira campanha no formulário ao lado.",
+      "edit": "Editar",
+      "activate": "Activar",
+      "deactivate": "Desactivar",
+      "delete": "Apagar",
+      "editTitle": "Editar campanha",
+      "new": "Nova campanha",
+      "create": "Criar campanha",
+      "update": "Guardar alterações",
+      "status": {
+        "running": "Em curso",
+        "scheduled": "Agendada",
+        "ended": "Terminada",
+        "off": "Desactivada"
+      },
+      "frequencies": {
+        "once": "Uma vez por pessoa",
+        "daily": "Uma vez por dia",
+        "session": "Uma vez por sessão"
+      },
+      "fields": {
+        "title": "Título",
+        "body": "Texto",
+        "media": "Imagem ou vídeo",
+        "ctaLabel": "Texto do botão",
+        "ctaUrl": "Ligação do botão",
+        "startsAt": "Início",
+        "endsAt": "Fim (opcional)",
+        "frequency": "Frequência",
+        "isActive": "Activa"
+      },
+      "errors": {
+        "invalid": "Verifique os campos assinalados.",
+        "generic": "Não foi possível guardar. Tente novamente.",
+        "invalid_url": "Use uma ligação https:// ou um caminho interno como /news.",
+        "ends_before_start": "O fim tem de ser depois do início.",
+        "cta_incomplete": "Preencha o texto e a ligação do botão, ou nenhum.",
+        "required": "Obrigatório.",
+        "invalid_date": "Data inválida."
       }
     }
   },
@@ -993,6 +1132,54 @@
       "invalid": "Não foi possível ler a imagem.",
       "forbidden": "Não tem permissão para alterar esta fotografia.",
       "generic": "Não foi possível guardar a fotografia. Tente novamente."
+    },
+    "crop": {
+      "title": "Ajustar fotografia",
+      "hint": "Arraste para centrar o rosto no círculo e use a barra para aproximar.",
+      "area": "Área de recorte. Use as setas para mover.",
+      "zoom": "Zoom",
+      "cancel": "Cancelar",
+      "save": "Guardar"
     }
+  },
+  "topbar": {
+    "language": "Idioma",
+    "weather": "Beira: {temperature} °C, {condition}",
+    "conditions": {
+      "clear": "céu limpo",
+      "partly": "parcialmente nublado",
+      "cloudy": "nublado",
+      "fog": "nevoeiro",
+      "drizzle": "chuvisco",
+      "rain": "chuva",
+      "storm": "trovoada"
+    }
+  },
+  "media": {
+    "choose": "Escolher imagem ou vídeo",
+    "replace": "Substituir",
+    "remove": "Remover",
+    "uploading": "A carregar…",
+    "converting": "A converter para WebM… {percent}%",
+    "hint": "As imagens são convertidas para WebP. Até 4 MB.",
+    "hintWithVideo": "Imagens são convertidas para WebP e vídeos para WebM (vídeos curtos, até 4 MB).",
+    "errors": {
+      "missing": "Escolha um ficheiro.",
+      "type": "Tipo de ficheiro não suportado.",
+      "size": "O ficheiro tem mais de 4 MB.",
+      "invalid": "Não foi possível ler o ficheiro.",
+      "video_format": "O vídeo tem de estar em WebM. Use um navegador recente para converter automaticamente.",
+      "forbidden": "Não tem permissão para carregar este ficheiro.",
+      "generic": "Não foi possível carregar. Tente novamente."
+    },
+    "convert": {
+      "unsupported": "Este navegador não converte vídeo para WebM. Use Chrome, Edge ou Firefox, ou carregue um ficheiro WebM.",
+      "too_long": "O vídeo é demasiado longo para 4 MB. Use um vídeo mais curto.",
+      "failed": "Não foi possível converter o vídeo."
+    }
+  },
+  "campaign": {
+    "close": "Fechar",
+    "dismiss": "Fechar"
   }
 }

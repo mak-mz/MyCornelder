@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useTranslations } from "next-intl";
 import { useActionState, useState } from "react";
+import { MediaField } from "@/components/media/media-field";
 import { Alert } from "@/components/ui/alert";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
@@ -21,6 +22,7 @@ export interface ArticleFormValues {
   body: string;
   categoryId: string | null;
   departmentId: string | null;
+  featuredImage: { id: string; kind: string } | null;
   urgency: "NORMAL" | "IMPORTANT" | "URGENT";
   isFeatured: boolean;
   isPinned: boolean;
@@ -103,6 +105,13 @@ export function ArticleForm({
             {...fieldControlProps("summary", errors?.summary, t("summaryHint"))}
           />
         </FormField>
+        <MediaField
+          name="featuredImageId"
+          purpose="news"
+          label={t("featuredImage")}
+          allowVideo
+          defaultValue={values.featuredImage}
+        />
         <FormField
           id="body"
           label={t("body")}

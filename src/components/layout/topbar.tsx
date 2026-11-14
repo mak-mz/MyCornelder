@@ -1,12 +1,16 @@
 import { Search } from "lucide-react";
 import Link from "next/link";
+import { Suspense } from "react";
 import { useTranslations } from "next-intl";
 import { buttonVariants } from "@/components/ui/button";
 import type { CurrentUser } from "@/lib/auth/principal";
 import { profilePhotoUrl } from "@/lib/photos";
+import { BeiraWeather } from "./beira-weather";
 import { Brand } from "./brand";
+import { LanguageSwitch } from "./language-switch";
 import { MobileNav } from "./mobile-nav";
 import { NotificationBell } from "./notification-bell";
+import { TopbarClock } from "./topbar-clock";
 import type { NavItem } from "./nav-items";
 import { UserMenu } from "./user-menu";
 
@@ -23,6 +27,15 @@ export function Topbar({ user, navItems }: TopbarProps) {
       <MobileNav items={navItems} />
       <div className="lg:hidden">
         <Brand tone="light" width={128} />
+      </div>
+
+      {/* Date, time and Beira weather: wide screens only, where there is room. */}
+      <div className="text-foreground hidden items-center gap-4 xl:flex">
+        <TopbarClock />
+        <Suspense fallback={null}>
+          <span className="bg-border h-5 w-px" aria-hidden="true" />
+          <BeiraWeather />
+        </Suspense>
       </div>
 
       <form
@@ -47,6 +60,7 @@ export function Topbar({ user, navItems }: TopbarProps) {
       </form>
 
       <div className="ml-auto flex items-center gap-1 md:ml-4">
+        <LanguageSwitch />
         {/* Small screens have no room for the search box; link to the search page. */}
         <Link
           href="/search"

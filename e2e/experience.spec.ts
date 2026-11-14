@@ -1,0 +1,185 @@
+import sharp from "sharp";
+import { type Browser, type Page, expect, test } from "@playwright/test";
+import { ADMIN_STORAGE_STATE, waitForInteractive } from "./helpers";
+
+/**
+ * Shell and engagement features: collapsible menu, top bar (clock, language),
+ * login carousel and welcome animation, campaigns, birthdays, and account and
+ * department deletion. Everything created here is removed again.
+ */
+test.use({ storageState: ADMIN_STORAGE_STATE });
+
+const stamp = Date.now();
+
+function maputoToday(): string {
+  return new Intl.DateTimeFormat("en-CA", { timeZone: "Africa/Maputo" }).format(
+    new Date(),
+  );
+}
+
+async function anonymousPage(browser: Browser): Promise<Page> {
+  const context = await browser.newContext({
+    storageState: { cookies: [], origins: [] },
+    locale: "pt-PT",
+  });
+  return context.newPage();
+}
+
+async function sampleImage(): Promise<Buffer> {
+  return sharp({
+    create: { width: 1600, height: 900, channels: 3, background: "#2E2E6F" },
+  })
+    .png()
+    .toBuffer();
+}
+
+test.describe("shell", () => {
+  test.skip(!process.env.SEED_ADMIN_EMAIL, "SEED_ADMIN_* not set");
+  test.skip(({ isMobile }) => isMobile, "desktop shell");
+
+  test("the menu collapses to icons and stays collapsed after a reload", async ({
+    page,
+  }) => {
+    await page.goto("/");
+    await waitForInteractive(page);
+    await page.getByRole("button", { name: "Recolher menu" }).click();
+    const sidebar = page.locator("aside").first();
+    await expect.poll(async () => (await sidebar.boundingBox())?.width).toBeLessThan(80);
+
+    await page.reload();
+    // The clock renders only after hydration: wait for it before clicking.
+    await waitForInteractive(page);
+    await expect(page.getByRole("button", { name: "Expandir menu" })).toBeVisible();
+    await page.getByRole("button", { name: "Expandir menu" }).click();
+    await expect
+      .poll(async () => (await sidebar.boundingBox())?.width)
+      .toBeGreaterThan(200);
+  });
+
+  test("the top bar shows the time and switches between Portuguese and English", async ({
+    page,
+  }) => {
+    await page.goto("/");
+    await waitForInteractive(page);
+
+    await page.getByRole("button", { name: "EN", exact: true }).click();
+    await expect(
+      page.getByRole("link", { name: "News", exact: true }).first(),
+    ).toBeVisible();
+    await page.getByRole("button", { name: "PT", exact: true }).click();
+    await expect(
+      page.getByRole("link", { name: "Notícias", exact: true }).first(),
+    ).toBeVisible();
+  });
+});
+
+test.describe("engagement administration", () => {
+  test.describe.configure({ mode: "serial" });
+  test.skip(!process.env.SEED_ADMIN_EMAIL, "SEED_ADMIN_* not set");
+  test.skip(({ isMobile }) => isMobile, "data-mutating journeys run on desktop only");
+
+  const birthdayEmail = `aniversario.${stamp}@cornelder.co.mz`;
+  const birthdayName = `Festa${stamp}`;
+
+  test("someone with a birthday today is celebrated on the home page", async ({
+    page,
+  }) => {
+    await page.goto("/admin/users/new");
+    await page.getByRole("textbox", { name: "E-mail" }).fill(birthdayEmail);
+    await page.getByRole("textbox", { name: "Nome próprio" }).fill(birthdayName);
+    await page.getByRole("textbox", { name: "Apelido" }).fill("Teste");
+    await page.getByLabel("Data de nascimento").fill(`1990-${maputoToday().slice(5)}`);
+    await page.getByRole("checkbox", { name: /^Colaborador/ }).check();
+    await page.getByRole("button", { name: "Criar utilizador" }).click();
+    await expect(page.getByText("Utilizador criado.")).toBeVisible();
+
+    await page.goto("/");
+    const section = page.getByRole("region", { name: /Feliz aniversário/ });
+    await expect(section).toBeVisible();
+    await expect(
+      section.getByRole("link", { name: `${birthdayName} Teste` }),
+    ).toBeVisible();
+  });
+
+  test("an administrator sets a password and then deletes the account", async ({
+    page,
+  }) => {
+    await page.goto(`/admin/users?q=${encodeURIComponent(birthdayEmail)}`);
+    await page.getByRole("link", { name: `${birthdayName} Teste` }).click();
+
+    await page.getByLabel("Nova palavra-passe", { exact: true }).fill("Definida2026x");
+    await page.getByLabel("Confirmar palavra-passe").fill("Definida2026x");
+    await page.getByRole("button", { name: "Definir palavra-passe" }).click();
+    await expect(page.getByText("Palavra-passe definida.")).toBeVisible();
+
+    page.once("dialog", (dialog) => void dialog.accept());
+    await page.getByRole("button", { name: "Apagar conta" }).click();
+    await expect(page).toHaveURL(/\/admin\/users\?deleted=1/);
+    await expect(page.getByText("Conta apagada.")).toBeVisible();
+  });
+
+  test("a department without targeted content can be deleted", async ({ page }) => {
+    const name = `Apagar E2E ${stamp}`;
+    await page.goto("/admin/departments/new");
+    await page.getByRole("textbox", { name: "Nome", exact: true }).fill(name);
+    await page.getByRole("button", { name: "Guardar" }).click();
+    await page.getByRole("link", { name }).click();
+
+    page.once("dialog", (dialog) => void dialog.accept());
+    await page.getByRole("button", { name: "Apagar departamento" }).click();
+    await expect(page.getByText("Departamento apagado.")).toBeVisible();
+    await expect(page.getByRole("cell", { name })).toHaveCount(0);
+  });
+
+  test("a login slide appears on the sign-in page, served without a session", async ({
+    page,
+    browser,
+  }) => {
+    const title = `Diapositivo ${stamp}`;
+    await page.goto("/admin/login-hero");
+    await page.locator('input[type="file"]').setInputFiles({
+      name: "porto.png",
+      mimeType: "image/png",
+      buffer: await sampleImage(),
+    });
+    await expect(page.locator('form img[src^="/api/media/"]')).toBeVisible();
+    await page
+      .getByRole("textbox", { name: "Título (opcional)", exact: true })
+      .fill(title);
+    await page.getByRole("button", { name: "Adicionar", exact: true }).click();
+    await expect(page.getByText("Diapositivo adicionado.")).toBeVisible();
+
+    const visitor = await anonymousPage(browser);
+    await visitor.goto("/login");
+    await expect(visitor.getByText(title)).toBeVisible();
+    const src = await visitor
+      .locator('aside img[src^="/api/media/"]')
+      .first()
+      .getAttribute("src");
+    const media = await visitor.request.get(src ?? "");
+    expect(media.status()).toBe(200);
+    expect(media.headers()["content-type"]).toBe("image/webp");
+    await visitor.context().close();
+
+    await page.reload();
+    await page
+      .getByRole("listitem")
+      .filter({ hasText: title })
+      .getByRole("button", { name: "Apagar" })
+      .click();
+    await expect(page.getByText(title)).toHaveCount(0);
+  });
+
+  test("signing in plays the welcome animation, then opens the intranet", async ({
+    browser,
+  }) => {
+    const visitor = await anonymousPage(browser);
+    await visitor.goto("/login");
+    await visitor.getByLabel("E-mail").fill(process.env.SEED_ADMIN_EMAIL ?? "");
+    await visitor.getByLabel("Palavra-passe").fill(process.env.SEED_ADMIN_PASSWORD ?? "");
+    await visitor.getByRole("button", { name: "Entrar" }).click();
+    await expect(visitor.getByText("Bem-vindo(a) ao MyCornelder")).toBeVisible();
+    await expect(visitor).toHaveURL("/");
+    await visitor.context().close();
+  });
+});

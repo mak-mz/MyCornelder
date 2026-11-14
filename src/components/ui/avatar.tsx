@@ -4,7 +4,7 @@ interface AvatarProps {
   name: string;
   /** Resolved image URL; when absent the initials are shown. */
   src?: string | null;
-  size?: "sm" | "md" | "lg" | "xl";
+  size?: "sm" | "md" | "lg" | "xl" | "2xl";
   className?: string;
 }
 
@@ -13,6 +13,7 @@ const SIZES = {
   md: "size-10 text-sm",
   lg: "size-16 text-lg",
   xl: "size-24 text-2xl",
+  "2xl": "size-36 text-4xl",
 } as const;
 
 export function Avatar({ name, src, size = "md", className }: AvatarProps) {
@@ -27,7 +28,7 @@ export function Avatar({ name, src, size = "md", className }: AvatarProps) {
     >
       {src ? (
         // eslint-disable-next-line @next/next/no-img-element -- signed URLs from private storage
-        <img src={src} alt={name} className="size-full object-cover" />
+        <img src={src} alt={name} className="size-full object-cover object-center" />
       ) : (
         initials(name)
       )}

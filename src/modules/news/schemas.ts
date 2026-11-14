@@ -1,11 +1,13 @@
 import { z } from "zod";
+import { maputoDateTimeSchema } from "@/lib/maputo-time";
 import { ROLE_KEYS } from "@/modules/authorization/permissions";
 
+/** Blank or absent (field not rendered) both mean "none". */
 const optionalId = z
   .string()
   .trim()
-  .transform((value) => (value === "" ? null : value))
-  .nullable();
+  .nullish()
+  .transform((value) => (value ? value : null));
 
 const checkbox = z.preprocess((value) => value === "on" || value === true, z.boolean());
 
@@ -14,13 +16,8 @@ const multi = z.preprocess(
   z.array(z.string().min(1)).max(50),
 );
 
-const optionalDateTime = z.preprocess(
-  (value) =>
-    value === undefined || (typeof value === "string" && value.trim() === "")
-      ? null
-      : value,
-  z.coerce.date().nullable(),
-);
+/** Scheduling time typed in Maputo wall time (see maputo-time.ts). */
+const optionalDateTime = maputoDateTimeSchema(false);
 
 export const articleSchema = z.object({
   title: z.string().trim().min(3).max(160),
@@ -28,6 +25,8 @@ export const articleSchema = z.object({
   body: z.string().trim().min(10).max(50_000),
   categoryId: optionalId,
   departmentId: optionalId,
+  /** Uploaded cover image or WebM video (MediaAsset id). */
+  featuredImageId: optionalId,
   urgency: z.enum(["NORMAL", "IMPORTANT", "URGENT"]).default("NORMAL"),
   isFeatured: checkbox,
   isPinned: checkbox,

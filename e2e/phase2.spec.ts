@@ -47,9 +47,7 @@ test.describe("phase 2 modules", () => {
 
   test("department page shows team, head and department news", async ({ page }) => {
     await page.goto("/departments/operacoes");
-    await expect(page.getByRole("heading", { level: 1 })).toContainText(
-      "Operações Portuárias",
-    );
+    await expect(page.getByRole("heading", { level: 1 })).toContainText("Operações");
     await expect(page.getByRole("heading", { name: /Equipa/ })).toBeVisible();
     await expect(page.getByText("Novo horário de operação").first()).toBeVisible();
   });

@@ -3,7 +3,8 @@ import { Fira_Sans } from "next/font/google";
 import localFont from "next/font/local";
 import { NextIntlClientProvider } from "next-intl";
 import { getLocale, getTranslations } from "next-intl/server";
-import type { ReactNode } from "react";
+import { type ReactNode, Suspense } from "react";
+import { BusyCursor } from "@/components/layout/busy-cursor";
 import "./globals.css";
 
 /** Corporate typeface (licensed; self-hosted from public/fonts/dax). */
@@ -53,7 +54,13 @@ export default async function RootLayout({ children }: RootLayoutProps) {
   return (
     <html lang={locale} className={`${dax.variable} ${firaSans.variable} h-full`}>
       <body className="flex min-h-full flex-col">
-        <NextIntlClientProvider>{children}</NextIntlClientProvider>
+        <NextIntlClientProvider>
+          {children}
+          {/* Reads the URL to know when navigation ends; Suspense keeps pages dynamic-safe. */}
+          <Suspense fallback={null}>
+            <BusyCursor />
+          </Suspense>
+        </NextIntlClientProvider>
       </body>
     </html>
   );

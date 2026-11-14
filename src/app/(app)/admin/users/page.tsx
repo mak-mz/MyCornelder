@@ -2,6 +2,7 @@ import { FileSpreadsheet, Search, UserPlus, Users } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { getLocale, getTranslations } from "next-intl/server";
+import { Alert } from "@/components/ui/alert";
 import { Avatar } from "@/components/ui/avatar";
 import { Badge, type BadgeProps } from "@/components/ui/badge";
 import { Button, buttonVariants } from "@/components/ui/button";
@@ -86,6 +87,7 @@ export default async function AdminUsersPage({
           </>
         }
       />
+      {params.deleted ? <Alert variant="success">{t("delete.done")}</Alert> : null}
 
       <form
         method="get"

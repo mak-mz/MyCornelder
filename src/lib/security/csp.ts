@@ -15,6 +15,8 @@ export function buildContentSecurityPolicy(nonce: string, isDev: boolean): strin
     "style-src 'self' 'unsafe-inline'",
     "img-src 'self' data: blob:",
     "font-src 'self' data:",
+    // Uploaded video, and local previews while converting to WebM.
+    "media-src 'self' blob:",
     `connect-src 'self'${isDev ? " ws: wss:" : ""}`,
     "object-src 'none'",
     "base-uri 'self'",

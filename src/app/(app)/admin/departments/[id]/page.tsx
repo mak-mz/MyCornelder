@@ -5,6 +5,7 @@ import { PageHeader } from "@/components/ui/page-header";
 import { requirePermission } from "@/lib/auth/principal";
 import { db } from "@/lib/db";
 import { listManagerOptions } from "@/modules/admin/users/queries";
+import { DeleteDepartmentButton } from "../delete-department-button";
 import { DepartmentAdminForm } from "../department-admin-form";
 
 interface DepartmentAdminPageProps {
@@ -39,6 +40,9 @@ export default async function DepartmentAdminPage({ params }: DepartmentAdminPag
     listManagerOptions(),
   ]);
   if (!isNew && !department) notFound();
+  const memberCount = department
+    ? await db.employeeProfile.count({ where: { departmentId: department.id } })
+    : 0;
 
   return (
     <div className="mx-auto max-w-3xl space-y-6">
@@ -58,6 +62,16 @@ export default async function DepartmentAdminPage({ params }: DepartmentAdminPag
         departments={departments}
         people={people.map((person) => ({ id: person.userId, name: person.displayName }))}
       />
+      {department ? (
+        <section className="border-danger/30 bg-surface space-y-3 rounded-lg border p-5">
+          <h2 className="text-danger text-base font-semibold">{t("delete.title")}</h2>
+          <DeleteDepartmentButton
+            departmentId={department.id}
+            name={department.name}
+            memberCount={memberCount}
+          />
+        </section>
+      ) : null}
     </div>
   );
 }

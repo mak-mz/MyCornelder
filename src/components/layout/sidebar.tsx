@@ -1,5 +1,6 @@
 "use client";
 
+import { PanelLeftClose, PanelLeftOpen } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useTranslations } from "next-intl";
@@ -8,6 +9,7 @@ import { AppVersion } from "./app-version";
 import { Brand } from "./brand";
 import { NAV_ICONS } from "./nav-icons";
 import { type NavItem, isActivePath } from "./nav-items";
+import { useShell } from "./shell-frame";
 
 interface SidebarNavProps {
   items: readonly NavItem[];
@@ -20,7 +22,10 @@ export function SidebarNav({ items, onNavigate }: SidebarNavProps) {
   const t = useTranslations("nav");
 
   return (
-    <nav aria-label={t("mainNavigation")} className="flex-1 overflow-y-auto px-3 py-2">
+    <nav
+      aria-label={t("mainNavigation")}
+      className="flex-1 overflow-x-hidden overflow-y-auto px-3 py-2 lg:group-data-[sidebar=collapsed]/shell:px-2"
+    >
       <ul className="flex flex-col gap-0.5">
         {items.map((item) => {
           const active = isActivePath(pathname, item.href);
@@ -31,8 +36,9 @@ export function SidebarNav({ items, onNavigate }: SidebarNavProps) {
                 href={item.href}
                 onClick={onNavigate}
                 aria-current={active ? "page" : undefined}
+                title={t(item.key)}
                 className={cn(
-                  "group flex items-center gap-3 rounded-md px-3 py-2 text-sm font-medium transition-colors",
+                  "group flex items-center gap-3 rounded-md px-3 py-2 text-sm font-medium transition-colors lg:group-data-[sidebar=collapsed]/shell:justify-center lg:group-data-[sidebar=collapsed]/shell:px-0",
                   active
                     ? "bg-sidebar-active text-sidebar-active-foreground"
                     : "text-sidebar-foreground hover:bg-white/8 hover:text-white",
@@ -47,7 +53,9 @@ export function SidebarNav({ items, onNavigate }: SidebarNavProps) {
                   )}
                   aria-hidden="true"
                 />
-                {t(item.key)}
+                <span className="truncate lg:group-data-[sidebar=collapsed]/shell:sr-only">
+                  {t(item.key)}
+                </span>
               </Link>
             </li>
           );
@@ -64,19 +72,38 @@ interface SidebarProps {
 /** Fixed desktop sidebar (hidden below `lg`). */
 export function Sidebar({ items }: SidebarProps) {
   const t = useTranslations("app");
+  const tNav = useTranslations("nav");
+  const { collapsed, toggle } = useShell();
 
   return (
-    <aside className="lg:border-sidebar-border lg:bg-sidebar hidden lg:fixed lg:inset-y-0 lg:left-0 lg:flex lg:w-64 lg:flex-col lg:border-r">
+    <aside className="lg:border-sidebar-border lg:bg-sidebar hidden transition-[width] duration-200 lg:fixed lg:inset-y-0 lg:left-0 lg:z-30 lg:flex lg:w-64 lg:flex-col lg:border-r lg:group-data-[sidebar=collapsed]/shell:w-16">
       {/* Same height as the top bar so both bottom borders form one line. */}
-      <div className="border-sidebar-border flex h-16 shrink-0 items-center border-b px-5">
-        <Brand width={140} />
+      <div className="border-sidebar-border flex h-16 shrink-0 items-center justify-center border-b px-5 lg:group-data-[sidebar=collapsed]/shell:px-2 lg:group-data-[sidebar=expanded]/shell:justify-start">
+        {collapsed ? <Brand compact /> : <Brand width={140} />}
       </div>
       <SidebarNav items={items} />
-      <div className="border-sidebar-border text-sidebar-foreground/70 shrink-0 border-t px-5 py-4 text-[11px] leading-relaxed">
+      <div className="border-sidebar-border text-sidebar-foreground/70 shrink-0 border-t px-5 py-4 text-[11px] leading-relaxed lg:group-data-[sidebar=collapsed]/shell:hidden">
         <p>{t("company")}</p>
         <p>{t("tagline")}</p>
         <AppVersion className="text-sidebar-foreground/55 mt-2" />
       </div>
+      <button
+        type="button"
+        onClick={toggle}
+        aria-expanded={!collapsed}
+        aria-label={collapsed ? tNav("expandMenu") : tNav("collapseMenu")}
+        title={collapsed ? tNav("expandMenu") : tNav("collapseMenu")}
+        className="border-sidebar-border text-sidebar-foreground/80 flex h-11 shrink-0 items-center justify-center gap-2 border-t text-xs hover:bg-white/8 hover:text-white"
+      >
+        {collapsed ? (
+          <PanelLeftOpen className="size-[18px]" aria-hidden="true" />
+        ) : (
+          <>
+            <PanelLeftClose className="size-[18px]" aria-hidden="true" />
+            {tNav("collapseMenu")}
+          </>
+        )}
+      </button>
     </aside>
   );
 }

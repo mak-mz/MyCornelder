@@ -7,6 +7,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { type LoginErrorCode, type LoginState, loginAction } from "./actions";
+import { WelcomeOverlay } from "./welcome-overlay";
 
 interface LoginFormProps {
   callbackUrl: string;
@@ -28,6 +29,8 @@ export function LoginForm({ callbackUrl }: LoginFormProps) {
     loginAction,
     {},
   );
+
+  if (state.redirectTo) return <WelcomeOverlay redirectTo={state.redirectTo} />;
 
   return (
     <form action={formAction} className="space-y-5" noValidate>

@@ -2,6 +2,7 @@ import { Award, Cake, Handshake, PartyPopper, Trophy } from "lucide-react";
 import Link from "next/link";
 import { useLocale, useTranslations } from "next-intl";
 import type { ReactNode } from "react";
+import { MediaView } from "@/components/media/media-view";
 import { Avatar } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
 import type { RecognitionKind } from "@/generated/prisma/enums";
@@ -59,6 +60,13 @@ export function RecognitionCard({ post, footer }: RecognitionCardProps) {
         </div>
       ) : null}
       {post.body ? <p className="text-sm whitespace-pre-line">{post.body}</p> : null}
+      {post.image ? (
+        <MediaView
+          media={post.image}
+          alt={post.title}
+          className="max-h-80 w-full rounded-md"
+        />
+      ) : null}
       <p className="text-muted-foreground mt-auto text-xs">
         {author ? t("from", { name: author.displayName }) : null}
         {" · "}

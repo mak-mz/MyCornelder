@@ -54,6 +54,7 @@ function articleData(input: ArticleInput) {
     body: input.body,
     categoryId: input.categoryId,
     departmentId: input.departmentId,
+    featuredImageId: input.featuredImageId,
     urgency: input.urgency,
     isFeatured: input.isFeatured,
     isPinned: input.isPinned,

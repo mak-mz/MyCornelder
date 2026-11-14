@@ -1,7 +1,8 @@
 import { describe, expect, it } from "vitest";
 import { resolveDatabaseUrls } from "./database-url";
 
-const POOLED = "postgres://u:p@aws-0-eu-west-1.pooler.supabase.com:6543/postgres?pgbouncer=true";
+const POOLED =
+  "postgres://u:p@aws-0-eu-west-1.pooler.supabase.com:6543/postgres?pgbouncer=true";
 const DIRECT = "postgres://u:p@aws-0-eu-west-1.pooler.supabase.com:5432/postgres";
 
 describe("resolveDatabaseUrls", () => {
@@ -32,7 +33,8 @@ describe("resolveDatabaseUrls", () => {
   it("leaves the migration URL untouched and reports what is missing", () => {
     expect(resolveDatabaseUrls({})).toEqual({ pooled: undefined, direct: undefined });
     expect(
-      resolveDatabaseUrls({ POSTGRES_URL_NON_POOLING: `${DIRECT}?sslmode=require` }).direct,
+      resolveDatabaseUrls({ POSTGRES_URL_NON_POOLING: `${DIRECT}?sslmode=require` })
+        .direct,
     ).toBe(`${DIRECT}?sslmode=require`);
   });
 });

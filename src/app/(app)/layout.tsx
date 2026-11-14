@@ -1,8 +1,11 @@
+import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { getTranslations } from "next-intl/server";
 import type { ReactNode } from "react";
 import { visibleNavItems } from "@/components/layout/nav-items";
 import { AppVersion } from "@/components/layout/app-version";
+import { ShellFrame } from "@/components/layout/shell-frame";
+import { SIDEBAR_COOKIE } from "@/components/layout/sidebar-cookie";
 import { Sidebar } from "@/components/layout/sidebar";
 import { Topbar } from "@/components/layout/topbar";
 import { requireUser } from "@/lib/auth/principal";
@@ -18,13 +21,15 @@ export default async function AppLayout({ children }: AppLayoutProps) {
   const t = await getTranslations("nav");
   const navItems = visibleNavItems(user.principal.permissions);
 
+  const sidebarCookie = (await cookies()).get(SIDEBAR_COOKIE)?.value;
+
   return (
-    <div className="min-h-full">
+    <ShellFrame initialCollapsed={sidebarCookie === "collapsed"}>
       <a href="#main-content" className="skip-link">
         {t("skipToContent")}
       </a>
       <Sidebar items={navItems} />
-      <div className="flex min-h-screen flex-col lg:pl-64">
+      <div className="flex min-h-screen flex-col transition-[padding] duration-200 lg:pl-64 lg:group-data-[sidebar=collapsed]/shell:pl-16">
         <Topbar user={user} navItems={navItems} />
         <main
           id="main-content"
@@ -38,6 +43,6 @@ export default async function AppLayout({ children }: AppLayoutProps) {
           <AppVersion />
         </footer>
       </div>
-    </div>
+    </ShellFrame>
   );
 }

@@ -1,4 +1,5 @@
 import { expect, test } from "@playwright/test";
+import { waitForInteractive } from "./helpers";
 
 /**
  * Critical journey: sign-in.
@@ -49,6 +50,7 @@ test.describe("authentication", () => {
 
     await expect(page).toHaveURL("/");
     await expect(page.getByRole("heading", { level: 1 })).toContainText("Bem-vindo");
+    await waitForInteractive(page);
 
     // On small screens the navigation is inside the drawer.
     const openMenu = page.getByRole("button", { name: "Abrir menu" });

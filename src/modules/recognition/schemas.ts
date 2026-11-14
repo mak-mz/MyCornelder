@@ -22,6 +22,12 @@ export const recognitionSchema = z.object({
     .trim()
     .transform((value) => (value === "" ? null : value))
     .nullable(),
+  /** Optional photo (MediaAsset id), stored as WebP. */
+  imageId: z
+    .string()
+    .trim()
+    .nullish()
+    .transform((value) => (value ? value : null)),
 });
 
 export type RecognitionInput = z.infer<typeof recognitionSchema>;

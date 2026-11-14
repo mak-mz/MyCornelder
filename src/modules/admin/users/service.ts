@@ -4,6 +4,7 @@ import { hashPassword } from "@/lib/auth/password";
 import { generateTemporaryPassword } from "@/lib/auth/temporary-password";
 import { db } from "@/lib/db";
 import { ForbiddenError, type Principal, can } from "@/modules/authorization/policy";
+import { passwordPolicyViolations } from "@/modules/account/password-policy";
 import type { CreateUserInput, UpdateUserInput } from "./schemas";
 
 export class DuplicateEmailError extends Error {
@@ -192,6 +193,8 @@ export async function resetUserPassword(
     data: {
       passwordHash: await hashPassword(temporaryPassword),
       mustChangePassword: true,
+      // Ends every session opened with the old password (see principal.ts).
+      passwordChangedAt: new Date(),
       failedLogins: 0,
       lockedUntil: null,
     },
@@ -203,4 +206,84 @@ export async function resetUserPassword(
     entityId: userId,
   });
   return temporaryPassword;
+}
+
+export class PasswordPolicyError extends Error {
+  constructor(readonly violations: string[]) {
+    super("Password does not meet the policy");
+    this.name = "PasswordPolicyError";
+  }
+}
+
+async function findActiveUser(userId: string) {
+  const user = await db.user.findFirst({
+    where: { id: userId, deletedAt: null },
+    select: {
+      id: true,
+      email: true,
+      roles: { select: { role: { select: { key: true } } } },
+    },
+  });
+  if (!user) throw new Error("User not found");
+  return user;
+}
+
+/**
+ * Sets a password chosen by the administrator. By default the person must
+ * still change it at next sign-in, so only they know their final password.
+ */
+export async function setUserPassword(
+  principal: Principal,
+  userId: string,
+  password: string,
+  mustChange: boolean,
+): Promise<void> {
+  assertCanManageUsers(principal);
+  const user = await findActiveUser(userId);
+  const violations = passwordPolicyViolations(password, user.email);
+  if (violations.length > 0) throw new PasswordPolicyError(violations);
+
+  await db.user.update({
+    where: { id: userId },
+    data: {
+      passwordHash: await hashPassword(password),
+      mustChangePassword: mustChange,
+      passwordChangedAt: new Date(),
+      failedLogins: 0,
+      lockedUntil: null,
+    },
+  });
+  await writeAudit({
+    actorId: principal.userId,
+    action: "auth.password.set_by_admin",
+    entityType: "User",
+    entityId: userId,
+    metadata: { mustChange },
+  });
+}
+
+/**
+ * Deletes an account. It is a soft delete: the person disappears from the
+ * intranet and cannot sign in, while their authored content and the audit
+ * trail keep a valid author. Administrators cannot delete themselves.
+ */
+export async function deleteUser(principal: Principal, userId: string): Promise<void> {
+  assertCanManageUsers(principal);
+  if (principal.userId === userId) throw new SelfLockoutError();
+  const user = await findActiveUser(userId);
+  const isAdmin = user.roles.some(({ role }) => role.key === "system_admin");
+  if (isAdmin) assertCanAssignRoles(principal);
+
+  const now = new Date();
+  await db.user.update({
+    where: { id: userId },
+    data: { deletedAt: now, status: "DEACTIVATED", passwordChangedAt: now },
+  });
+  await writeAudit({
+    actorId: principal.userId,
+    action: "user.delete",
+    entityType: "User",
+    entityId: userId,
+    metadata: { email: user.email },
+  });
 }

@@ -10,25 +10,45 @@ import {
 } from "lucide-react";
 import Link from "next/link";
 import { getLocale, getTranslations } from "next-intl/server";
+import { CampaignPopup } from "@/components/campaigns/campaign-popup";
+import { BirthdayCelebration } from "@/components/dashboard/birthday-celebration";
 import { ArticleCard } from "@/components/news/article-card";
 import { Avatar } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { requireUser } from "@/lib/auth/principal";
 import { formatDate, formatDateTime } from "@/lib/format";
+import { listRunningCampaigns } from "@/modules/campaigns/queries";
 import { getDashboardData } from "@/modules/dashboard/queries";
+import { getBirthdaySettings } from "@/modules/settings/service";
 
 export default async function DashboardPage() {
   const user = await requireUser();
-  const [data, t, locale] = await Promise.all([
+  const [data, t, locale, campaigns, birthdayFrequency] = await Promise.all([
     getDashboardData(user),
     getTranslations("dashboard"),
     getLocale(),
+    listRunningCampaigns(),
+    getBirthdaySettings(),
   ]);
   const pendingCount = data.pendingReads.length + data.pendingAcks.length;
 
   return (
     <div className="space-y-8">
+      <CampaignPopup
+        campaigns={campaigns.map((campaign) => ({
+          id: campaign.id,
+          version: campaign.version,
+          title: campaign.title,
+          body: campaign.body,
+          media: campaign.media
+            ? { url: campaign.media.url, kind: campaign.media.kind }
+            : null,
+          ctaLabel: campaign.ctaLabel,
+          ctaUrl: campaign.ctaUrl,
+          frequency: campaign.frequency,
+        }))}
+      />
       <header className="flex flex-col gap-1">
         <h1 className="text-2xl font-semibold tracking-tight">
           {t("greeting", { name: user.firstName })}
@@ -42,6 +62,17 @@ export default async function DashboardPage() {
           </div>
         ) : null}
       </header>
+
+      <BirthdayCelebration
+        people={data.birthdaysToday.map((person) => ({
+          userId: person.userId,
+          displayName: person.displayName,
+          jobTitle: person.jobTitle,
+          photoUrl: person.photoUrl,
+        }))}
+        frequency={birthdayFrequency}
+        viewerId={user.id}
+      />
 
       <section aria-labelledby="pending-heading">
         <Card className={pendingCount > 0 ? "border-warning/40" : undefined}>

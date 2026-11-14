@@ -5,7 +5,8 @@ import { buildContentSecurityPolicy } from "@/lib/security/csp";
 
 const { auth } = NextAuth(authConfig);
 
-const PUBLIC_PATHS = ["/login"];
+// /api/media checks access itself: login-page slides are public, the rest need a session.
+const PUBLIC_PATHS = ["/login", "/api/media"];
 
 function isPublicPath(pathname: string): boolean {
   return PUBLIC_PATHS.some(

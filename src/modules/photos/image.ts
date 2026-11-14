@@ -43,7 +43,7 @@ export async function processProfilePhoto(input: PhotoInput): Promise<ProcessedP
   try {
     const data = await sharp(input.bytes, { limitInputPixels: MAX_INPUT_PIXELS })
       .rotate()
-      .resize(PHOTO_SIZE_PX, PHOTO_SIZE_PX, { fit: "cover", position: "attention" })
+      .resize(PHOTO_SIZE_PX, PHOTO_SIZE_PX, { fit: "cover", position: "centre" })
       .webp({ quality: WEBP_QUALITY })
       .toBuffer();
     return { data, mimeType: "image/webp" };

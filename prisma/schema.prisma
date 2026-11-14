@@ -114,6 +114,42 @@ model ProfilePhoto {
   updatedAt DateTime @updatedAt
 }
 
+/// Slides of the sign-in page hero, edited by administrators.
+model LoginSlide {
+  id        String     @id @default(cuid())
+  mediaId   String
+  media     MediaAsset @relation(fields: [mediaId], references: [id], onDelete: Cascade)
+  title     String?
+  subtitle  String?
+  sortOrder Int        @default(0)
+  isActive  Boolean    @default(true)
+  createdAt DateTime   @default(now())
+  updatedAt DateTime   @updatedAt
+
+  @@index([isActive, sortOrder])
+}
+
+/// Pop-up campaigns shown on the dashboard, like the public CdM website.
+model Campaign {
+  id          String      @id @default(cuid())
+  title       String
+  body        String?
+  mediaId     String?
+  media       MediaAsset? @relation(fields: [mediaId], references: [id], onDelete: SetNull)
+  ctaLabel    String?
+  ctaUrl      String?
+  startsAt    DateTime
+  endsAt      DateTime?
+  /// "once" | "daily" | "every_visit"
+  frequency   String      @default("once")
+  isActive    Boolean     @default(true)
+  createdById String?
+  createdAt   DateTime    @default(now())
+  updatedAt   DateTime    @updatedAt
+
+  @@index([isActive, startsAt])
+}
+
 model Role {
   id          String   @id @default(cuid())
   key         String   @unique // e.g. "employee", "system_admin"
@@ -265,9 +301,15 @@ model Tag {
   documents DocumentTag[]
 }
 
+/// Uploaded images (always WebP) and videos (always WebM). The bytes live in
+/// `data`; `storageKey` is kept for a later move to object storage. Public
+/// assets (login slides) are served without a session.
 model MediaAsset {
   id           String   @id @default(cuid())
-  storageKey   String   @unique
+  storageKey   String?  @unique
+  kind         String   @default("image") // "image" | "video"
+  data         Bytes?
+  isPublic     Boolean  @default(false)
   fileName     String
   mimeType     String
   sizeBytes    Int
@@ -278,6 +320,9 @@ model MediaAsset {
   createdAt    DateTime @default(now())
 
   featuredIn         Article[]           @relation("ArticleFeaturedImage")
+  loginSlides        LoginSlide[]
+  campaigns          Campaign[]
+  recognitionPosts   RecognitionPost[]   @relation("RecognitionImage")
   articleAttachments ArticleAttachment[]
   eventAttachments   EventAttachment[]
 }
@@ -724,6 +769,8 @@ model RecognitionPost {
   author        User             @relation("RecognitionAuthor", fields: [authorId], references: [id])
   recipientId   String?
   recipient     User?            @relation("RecognitionRecipient", fields: [recipientId], references: [id], onDelete: SetNull)
+  imageId       String?
+  image         MediaAsset?      @relation("RecognitionImage", fields: [imageId], references: [id], onDelete: SetNull)
   moderation    ModerationStatus @default(PENDING)
   moderatedById String?
   moderatedAt   DateTime?

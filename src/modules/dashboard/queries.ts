@@ -42,6 +42,17 @@ function nextOccurrence(date: Date, now: Date): Date {
   );
 }
 
+/** Today's calendar date in Mozambique, as UTC midnight (how birth dates are stored). */
+export function maputoToday(now: Date): Date {
+  const [year, month, day] = new Intl.DateTimeFormat("en-CA", {
+    timeZone: "Africa/Maputo",
+  })
+    .format(now)
+    .split("-")
+    .map(Number);
+  return new Date(Date.UTC(year ?? 1970, (month ?? 1) - 1, day ?? 1));
+}
+
 /** Birthdays and work anniversaries in the next week, respecting privacy flags. */
 async function listCelebrations(now: Date): Promise<Celebration[]> {
   const profiles = await db.employeeProfile.findMany({
@@ -64,9 +75,7 @@ async function listCelebrations(now: Date): Promise<Celebration[]> {
     },
   });
 
-  const today = new Date(
-    Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate()),
-  );
+  const today = maputoToday(now);
   const windowEnd = new Date(today.getTime() + BIRTHDAY_WINDOW_DAYS * DAY_MS);
 
   return profiles
@@ -163,7 +172,12 @@ export async function getDashboardData(user: CurrentUser) {
   ]);
 
   const featuredIds = new Set(featured.map((article) => article.id));
+  const todayTime = maputoToday(now).getTime();
   return {
+    /** Shown in the animated birthday section at the top of the home page. */
+    birthdaysToday: celebrations.filter(
+      (entry) => entry.kind === "birthday" && entry.date.getTime() === todayTime,
+    ),
     featured,
     latest: latest.items.filter((article) => !featuredIds.has(article.id)).slice(0, 4),
     pendingReads,

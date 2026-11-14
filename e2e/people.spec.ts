@@ -30,6 +30,14 @@ test.describe("people administration", () => {
     await page
       .locator('input[name="photo"]')
       .setInputFiles({ name: "foto.jpg", mimeType: "image/jpeg", buffer: photo });
+    // The cropper opens so the face can be centred; drag it, then save.
+    const cropper = page.getByRole("dialog", { name: "Ajustar fotografia" });
+    await expect(cropper).toBeVisible();
+    const area = cropper.getByRole("application");
+    await area.focus();
+    await page.keyboard.press("ArrowLeft");
+    await cropper.getByRole("button", { name: "Guardar" }).click();
+    await expect(cropper).toBeHidden();
     await expect(page.getByRole("button", { name: "Remover" })).toBeVisible();
 
     const avatar = page.locator('main img[src^="/api/photos/"]').first();
@@ -77,7 +85,7 @@ test.describe("people administration", () => {
       "Importado",
       "Teste",
       "Técnico",
-      "Operações Portuárias",
+      "Recursos Humanos",
       "Porto da Beira",
     ]);
     sheet.addRow([

@@ -21,7 +21,9 @@
     "openMenu": "Open menu",
     "closeMenu": "Close menu",
     "mainNavigation": "Main navigation",
-    "skipToContent": "Skip to content"
+    "skipToContent": "Skip to content",
+    "expandMenu": "Expand menu",
+    "collapseMenu": "Collapse menu"
   },
   "auth": {
     "signInTitle": "Sign in to MyCornelder",
@@ -39,7 +41,12 @@
       "accountLocked": "This account is temporarily locked. Try again later or contact IT support.",
       "generic": "Could not sign you in. Please try again."
     },
-    "passwordChanged": "Password changed. Sign in with your new password."
+    "passwordChanged": "Password changed. Sign in with your new password.",
+    "carousel": {
+      "goTo": "Go to slide {number}"
+    },
+    "welcomeBack": "Welcome to MyCornelder",
+    "openingIntranet": "Opening the intranet…"
   },
   "user": {
     "myProfile": "My profile",
@@ -68,7 +75,14 @@
     "noCelebrations": "No celebrations this week.",
     "birthdayOn": "Birthday · {date}",
     "anniversaryOn": "{years, plural, one {# year} other {# years}} with the company · {date}",
-    "comingSoon": "Available in the next phase."
+    "comingSoon": "Available in the next phase.",
+    "birthday": {
+      "title": "Happy birthday, {names}!",
+      "subtitle": "It's a day to celebrate at Cornelder. Leave your wishes.",
+      "forYou": "Happy birthday!",
+      "forYouHint": "The whole Cornelder team wishes you a wonderful day.",
+      "congratulate": "Send wishes"
+    }
   },
   "common": {
     "loading": "Loading…",
@@ -280,7 +294,8 @@
       "isPinned": "Pin to the top of the list",
       "allowComments": "Allow comments",
       "allowReactions": "Allow reactions",
-      "createDraft": "Create draft"
+      "createDraft": "Create draft",
+      "featuredImage": "Featured image or video"
     },
     "errors": {
       "invalid": "Check the highlighted fields.",
@@ -644,7 +659,8 @@
       "title": "Short message",
       "titlePlaceholder": "e.g. Thanks for the support on the weekend operation!",
       "body": "Details (optional)",
-      "submit": "Publish recognition"
+      "submit": "Publish recognition",
+      "image": "Photo (optional)"
     },
     "errors": {
       "invalid": "Check the highlighted fields.",
@@ -752,6 +768,14 @@
         "recognition": {
           "title": "Recognition",
           "description": "Wall moderation."
+        },
+        "loginHero": {
+          "title": "Sign-in page",
+          "description": "Photos and videos of the login carousel."
+        },
+        "campaigns": {
+          "title": "Campaigns",
+          "description": "Pop-ups on the home page."
         }
       }
     },
@@ -818,7 +842,23 @@
         "roleRequired": "Select at least one role.",
         "generic": "The action could not be completed. Please try again."
       },
-      "import": "Import Excel"
+      "import": "Import Excel",
+      "setPassword": {
+        "title": "Set password",
+        "password": "New password",
+        "confirm": "Confirm password",
+        "mustChange": "Require a change at next sign-in",
+        "submit": "Set password",
+        "saved": "Password set. This person's open sessions have ended.",
+        "mismatch": "The passwords do not match."
+      },
+      "delete": {
+        "title": "Delete account",
+        "hint": "The person disappears from the intranet and cannot sign in. Content they created is kept.",
+        "confirm": "Delete {name}'s account? This cannot be undone in the app.",
+        "submit": "Delete account",
+        "done": "Account deleted."
+      }
     },
     "roles": {
       "title": "Roles and permissions",
@@ -852,6 +892,15 @@
         "sortOrder": "Order",
         "description": "Description",
         "isActive": "Active"
+      },
+      "delete": {
+        "title": "Delete department",
+        "hint": "{count, plural, =0 {It has no members.} one {Its # member will have no department.} other {Its # members will have no department.}} Sub-departments move up a level.",
+        "confirm": "Delete the {name} department?",
+        "submit": "Delete department",
+        "done": "Department deleted.",
+        "inUse": "Cannot delete: content is aimed at this department ({articles} news, {documents} documents, {events} events, {services} services). Change the audience of that content first.",
+        "error": "Could not delete. Please try again."
       }
     },
     "settings": {
@@ -871,6 +920,25 @@
         "dashboard_showCelebrations": {
           "label": "Show birthdays on the dashboard",
           "description": "Always respects each employee's privacy preferences."
+        }
+      },
+      "birthday": {
+        "title": "Birthday animation",
+        "saved": "Settings saved.",
+        "period": "Period",
+        "times": "How many times",
+        "timesHint": "Between 1 and {max}.",
+        "periods": {
+          "visit": "Every visit",
+          "session": "Per session",
+          "day": "Per day",
+          "week": "Per week"
+        },
+        "explain": {
+          "visit": "The animation plays whenever someone opens the home page.",
+          "session": "The animation plays at most the given number of times per browser session.",
+          "day": "The animation plays at most the given number of times per day, per person.",
+          "week": "The animation plays at most the given number of times per week, per person."
         }
       }
     },
@@ -976,6 +1044,77 @@
         "unreadable": "The file could not be read. Check that it is a valid .xlsx.",
         "forbidden": "You are not allowed to import employees.",
         "generic": "The import failed. Please try again."
+      },
+      "downloadExample": "Download example"
+    },
+    "loginHero": {
+      "title": "Sign-in page",
+      "description": "Photos and videos shown on the left of the sign-in page.",
+      "slides": "{count, plural, =0 {No slides} one {# slide} other {# slides}}",
+      "empty": "No slides yet",
+      "emptyHint": "Until there are some, the sign-in page shows the blue brand panel.",
+      "untitled": "Untitled",
+      "visible": "Visible",
+      "hidden": "Hidden",
+      "moveUp": "Move up",
+      "moveDown": "Move down",
+      "hide": "Hide",
+      "show": "Show",
+      "delete": "Delete",
+      "add": "Add slide",
+      "added": "Slide added.",
+      "media": "Photo or video",
+      "slideTitle": "Title (optional)",
+      "slideSubtitle": "Subtitle (optional)",
+      "save": "Add",
+      "errors": {
+        "media": "Upload a photo or a video."
+      }
+    },
+    "campaigns": {
+      "title": "Campaigns",
+      "description": "Pop-ups shown on the home page, like on the CdM website.",
+      "saved": "Campaign saved.",
+      "empty": "No campaigns",
+      "emptyHint": "Create the first campaign with the form alongside.",
+      "edit": "Edit",
+      "activate": "Activate",
+      "deactivate": "Deactivate",
+      "delete": "Delete",
+      "editTitle": "Edit campaign",
+      "new": "New campaign",
+      "create": "Create campaign",
+      "update": "Save changes",
+      "status": {
+        "running": "Running",
+        "scheduled": "Scheduled",
+        "ended": "Ended",
+        "off": "Off"
+      },
+      "frequencies": {
+        "once": "Once per person",
+        "daily": "Once a day",
+        "session": "Once per session"
+      },
+      "fields": {
+        "title": "Title",
+        "body": "Text",
+        "media": "Image or video",
+        "ctaLabel": "Button text",
+        "ctaUrl": "Button link",
+        "startsAt": "Start",
+        "endsAt": "End (optional)",
+        "frequency": "Frequency",
+        "isActive": "Active"
+      },
+      "errors": {
+        "invalid": "Check the highlighted fields.",
+        "generic": "Could not save. Please try again.",
+        "invalid_url": "Use an https:// link or an internal path such as /news.",
+        "ends_before_start": "The end must be after the start.",
+        "cta_incomplete": "Fill in both the button text and link, or neither.",
+        "required": "Required.",
+        "invalid_date": "Invalid date."
       }
     }
   },
@@ -993,6 +1132,54 @@
       "invalid": "The image could not be read.",
       "forbidden": "You are not allowed to change this photo.",
       "generic": "The photo could not be saved. Please try again."
+    },
+    "crop": {
+      "title": "Adjust photo",
+      "hint": "Drag to centre the face in the circle and use the slider to zoom.",
+      "area": "Crop area. Use the arrow keys to move.",
+      "zoom": "Zoom",
+      "cancel": "Cancel",
+      "save": "Save"
     }
+  },
+  "topbar": {
+    "language": "Language",
+    "weather": "Beira: {temperature} °C, {condition}",
+    "conditions": {
+      "clear": "clear sky",
+      "partly": "partly cloudy",
+      "cloudy": "cloudy",
+      "fog": "fog",
+      "drizzle": "drizzle",
+      "rain": "rain",
+      "storm": "thunderstorm"
+    }
+  },
+  "media": {
+    "choose": "Choose image or video",
+    "replace": "Replace",
+    "remove": "Remove",
+    "uploading": "Uploading…",
+    "converting": "Converting to WebM… {percent}%",
+    "hint": "Images are converted to WebP. Up to 4 MB.",
+    "hintWithVideo": "Images are converted to WebP and videos to WebM (short videos, up to 4 MB).",
+    "errors": {
+      "missing": "Choose a file.",
+      "type": "Unsupported file type.",
+      "size": "The file is larger than 4 MB.",
+      "invalid": "The file could not be read.",
+      "video_format": "Video must be WebM. Use a recent browser to convert it automatically.",
+      "forbidden": "You are not allowed to upload this file.",
+      "generic": "Upload failed. Please try again."
+    },
+    "convert": {
+      "unsupported": "This browser cannot convert video to WebM. Use Chrome, Edge or Firefox, or upload a WebM file.",
+      "too_long": "The video is too long for 4 MB. Use a shorter video.",
+      "failed": "The video could not be converted."
+    }
+  },
+  "campaign": {
+    "close": "Close",
+    "dismiss": "Close"
   }
 }

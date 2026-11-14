@@ -116,7 +116,121 @@ const HELP_LINES = [
 ];
 
 /** Builds the import template with dropdown lists of valid values. */
-export async function buildImportTemplate(lists: TemplateLists): Promise<Buffer> {
+/** Rows in IMPORT_COLUMNS order, used for the example workbook. */
+export type ExampleRow = readonly CellValue[];
+
+const date = (year: number, month: number, day: number) =>
+  new Date(Date.UTC(year, month - 1, day));
+
+/**
+ * Fictional people (domain exemplo.co.mz) showing every column filled in the
+ * expected format: managers referenced by e-mail, dd/mm/aaaa dates, roles.
+ */
+export function exampleRows(
+  departments: readonly string[],
+  locations: readonly string[],
+): ExampleRow[] {
+  const dept = (index: number) =>
+    departments[index % Math.max(departments.length, 1)] ?? "";
+  const place = (index: number) => locations[index % Math.max(locations.length, 1)] ?? "";
+  return [
+    [
+      "helena.mabunda@exemplo.co.mz",
+      "Helena",
+      "Mabunda",
+      "CDM-0101",
+      "Directora de Operações",
+      dept(1),
+      place(0),
+      "",
+      "2100",
+      "+258 84 100 0101",
+      date(1979, 3, 14),
+      date(2004, 6, 1),
+      "Gestor de Departamento",
+    ],
+    [
+      "jorge.sitoe@exemplo.co.mz",
+      "Jorge",
+      "Sitoe",
+      "CDM-0102",
+      "Supervisor de Terminal",
+      dept(1),
+      place(0),
+      "helena.mabunda@exemplo.co.mz",
+      "2105",
+      "+258 84 100 0102",
+      date(1986, 11, 2),
+      date(2011, 2, 15),
+      "",
+    ],
+    [
+      "amina.cossa@exemplo.co.mz",
+      "Amina",
+      "Cossa",
+      "CDM-0103",
+      "Operadora de Grua",
+      dept(1),
+      place(0),
+      "jorge.sitoe@exemplo.co.mz",
+      "",
+      "+258 84 100 0103",
+      date(1993, 7, 21),
+      date(2018, 9, 3),
+      "",
+    ],
+    [
+      "paulo.nhantumbo@exemplo.co.mz",
+      "Paulo",
+      "Nhantumbo",
+      "CDM-0201",
+      "Técnico de Recursos Humanos",
+      dept(4),
+      place(0),
+      "",
+      "2200",
+      "+258 84 100 0201",
+      date(1990, 1, 9),
+      date(2015, 4, 20),
+      "Recursos Humanos",
+    ],
+    [
+      "sara.langa@exemplo.co.mz",
+      "Sara",
+      "Langa",
+      "CDM-0301",
+      "Analista Financeira",
+      dept(3),
+      place(1),
+      "",
+      "3100",
+      "",
+      date(1995, 12, 5),
+      date(2020, 1, 13),
+      "",
+    ],
+    [
+      "tomas.macuacua@exemplo.co.mz",
+      "Tomás",
+      "Macuácua",
+      "CDM-0401",
+      "Técnico de Sistemas",
+      dept(5),
+      place(1),
+      "",
+      "3200",
+      "+258 84 100 0401",
+      date(1991, 5, 30),
+      date(2016, 8, 8),
+      "",
+    ],
+  ];
+}
+
+export async function buildImportTemplate(
+  lists: TemplateLists,
+  rows: readonly ExampleRow[] = [],
+): Promise<Buffer> {
   const workbook = new ExcelJS.Workbook();
   workbook.creator = "MyCornelder";
 
@@ -129,6 +243,7 @@ export async function buildImportTemplate(lists: TemplateLists): Promise<Buffer>
     width: COLUMN_WIDTH,
     style: column.key.endsWith("Date") ? { numFmt: DATE_FORMAT } : undefined,
   }));
+  rows.forEach((row) => sheet.addRow([...row]));
   const header = sheet.getRow(1);
   header.font = { bold: true, color: { argb: WHITE } };
   header.fill = { type: "pattern", pattern: "solid", fgColor: { argb: BRAND_BLUE } };

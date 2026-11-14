@@ -17,7 +17,12 @@ import { db } from "@/lib/db";
 import { logger } from "@/lib/logger";
 import { slugify, uniqueSlug } from "@/lib/slug";
 import { ALL_PERMISSION_KEYS } from "@/modules/authorization/permissions";
-import { BOOLEAN_SETTING_KEYS, saveBooleanSettings } from "@/modules/settings/service";
+import {
+  BOOLEAN_SETTING_KEYS,
+  birthdaySettingsSchema,
+  saveBirthdaySettings,
+  saveBooleanSettings,
+} from "@/modules/settings/service";
 
 const checkbox = z.preprocess((value) => value === "on" || value === true, z.boolean());
 const optionalText = (max: number) =>
@@ -176,4 +181,63 @@ export async function saveSettingsAction(
     logger.error("admin.settings.save_failed", error);
     return failure(t("error"));
   }
+}
+
+/**
+ * Deletes a department. Members and sub-departments are simply unlinked. It is
+ * refused while news, documents, events or services are aimed at it: those
+ * audience rows would be deleted with it and the content could become visible
+ * to everyone.
+ */
+export async function deleteDepartmentAction(
+  departmentId: string,
+): Promise<ActionResult> {
+  const admin = await requirePermission("departments:manage");
+  const t = await getTranslations("admin.departments.delete");
+  const where = { departmentId };
+  const [articles, documents, events, services] = await Promise.all([
+    db.articleAudience.count({ where }),
+    db.documentAccessRule.count({ where }),
+    db.eventAudience.count({ where }),
+    db.serviceLinkVisibility.count({ where }),
+  ]);
+  const targeted = articles + documents + events + services;
+  if (targeted > 0) {
+    return failure(t("inUse", { articles, documents, events, services }));
+  }
+
+  try {
+    const department = await db.department.delete({
+      where: { id: departmentId },
+      select: { name: true },
+    });
+    await writeAudit({
+      actorId: admin.id,
+      action: "department.delete",
+      entityType: "Department",
+      entityId: departmentId,
+      metadata: { name: department.name },
+    });
+  } catch (error: unknown) {
+    logger.error("admin.department_delete_failed", error);
+    return failure(t("error"));
+  }
+  revalidatePath("/admin/departments");
+  revalidatePath("/departments");
+  revalidatePath("/directory");
+  redirect("/admin/departments?deleted=1");
+}
+
+export async function saveBirthdaySettingsAction(
+  _previous: ActionResult,
+  formData: FormData,
+): Promise<ActionResult> {
+  const admin = await requirePermission("admin:settings");
+  const t = await getTranslations("admin.settings");
+  const parsed = birthdaySettingsSchema.safeParse(formDataToObject(formData));
+  if (!parsed.success) return failure(t("error"), zodFieldErrors(parsed.error));
+  await saveBirthdaySettings(admin.id, parsed.data);
+  revalidatePath("/");
+  revalidatePath("/admin/settings");
+  return success(undefined);
 }

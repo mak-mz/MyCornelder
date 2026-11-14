@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { requiredMaputoDateTime } from "@/lib/maputo-time";
 import { ROLE_KEYS } from "@/modules/authorization/permissions";
 
 const optionalId = z
@@ -34,8 +35,8 @@ export const eventSchema = z
     kind: z
       .enum(["MEETING", "TRAINING", "SOCIAL", "CORPORATE", "OTHER"])
       .default("OTHER"),
-    startsAt: z.coerce.date(),
-    endsAt: z.coerce.date(),
+    startsAt: requiredMaputoDateTime(),
+    endsAt: requiredMaputoDateTime(),
     isAllDay: checkbox,
     locationText: optionalText(200),
     locationId: optionalId,

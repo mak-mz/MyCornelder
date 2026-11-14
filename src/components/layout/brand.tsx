@@ -9,6 +9,8 @@ interface BrandProps {
   withTagline?: boolean;
   /** Rendered logo width in CSS pixels. */
   width?: number;
+  /** Emblem only, for the collapsed sidebar. */
+  compact?: boolean;
   className?: string;
 }
 
@@ -25,9 +27,17 @@ export function Brand({
   tone = "dark",
   withTagline = false,
   width = 168,
+  compact = false,
   className,
 }: BrandProps) {
   const t = useTranslations("app");
+  if (compact) {
+    return (
+      <Link href="/" className={cn("inline-flex", className)} aria-label={t("name")}>
+        <Image src="/brand/icon.png" alt={t("company")} width={36} height={36} priority />
+      </Link>
+    );
+  }
   const logo = LOGOS[tone];
   const height = Math.round((width * logo.height) / logo.width);
 

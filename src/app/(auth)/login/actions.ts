@@ -11,6 +11,8 @@ export type LoginErrorCode =
 
 export interface LoginState {
   error?: LoginErrorCode;
+  /** Set on success: the form plays the welcome animation, then goes here. */
+  redirectTo?: string;
 }
 
 /** Only allow same-origin relative redirects to avoid open-redirect abuse. */
@@ -41,8 +43,9 @@ export async function loginAction(
   const redirectTo = safeCallbackUrl(formData.get("callbackUrl"));
 
   try {
-    await signIn("credentials", { ...parsed.data, redirectTo });
-    return {};
+    // No server redirect: the client shows the welcome animation first.
+    await signIn("credentials", { ...parsed.data, redirect: false });
+    return { redirectTo };
   } catch (error: unknown) {
     // `signIn` succeeds by throwing a Next.js redirect – it must propagate.
     if (isRedirectError(error)) throw error;

@@ -78,6 +78,7 @@ export default async function EditArticlePage({ params }: EditArticlePageProps) 
             body: article.body,
             categoryId: article.categoryId,
             departmentId: article.departmentId,
+            featuredImage: article.featuredImage,
             urgency: article.urgency,
             isFeatured: article.isFeatured,
             isPinned: article.isPinned,

@@ -1,6 +1,7 @@
 import { Pin } from "lucide-react";
 import Link from "next/link";
 import { useLocale, useTranslations } from "next-intl";
+import { MediaView } from "@/components/media/media-view";
 import { Badge } from "@/components/ui/badge";
 import { formatDate } from "@/lib/format";
 import type { ArticleCard as ArticleCardData } from "@/modules/news/queries";
@@ -17,7 +18,21 @@ export function ArticleCard({ article, variant = "default" }: ArticleCardProps) 
   const compact = variant === "compact";
 
   return (
-    <article className="border-border bg-surface hover:border-accent/50 flex flex-col gap-2 rounded-lg border p-4 shadow-xs transition-colors">
+    <article className="border-border bg-surface hover:border-accent/50 flex flex-col gap-2 overflow-hidden rounded-lg border p-4 shadow-xs transition-colors">
+      {article.featuredImage && !compact ? (
+        <Link
+          href={`/news/${article.slug}`}
+          tabIndex={-1}
+          aria-hidden="true"
+          className="-mx-4 -mt-4 mb-1 block"
+        >
+          <MediaView
+            media={article.featuredImage}
+            controls={false}
+            className="aspect-video w-full"
+          />
+        </Link>
+      ) : null}
       <div className="flex flex-wrap items-center gap-1.5">
         {article.isPinned ? (
           <span className="text-gold inline-flex items-center gap-1 text-xs font-medium">

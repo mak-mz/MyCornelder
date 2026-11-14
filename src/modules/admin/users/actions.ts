@@ -1,6 +1,7 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
+import { redirect } from "next/navigation";
 import { getTranslations } from "next-intl/server";
 import {
   type ActionResult,
@@ -15,9 +16,12 @@ import { ForbiddenError } from "@/modules/authorization/policy";
 import { createUserSchema, updateUserSchema } from "./schemas";
 import {
   DuplicateEmailError,
+  PasswordPolicyError,
   SelfLockoutError,
   createUser,
+  deleteUser,
   resetUserPassword,
+  setUserPassword,
   updateUser,
 } from "./service";
 
@@ -98,4 +102,49 @@ export async function resetPasswordAction(
   } catch (error: unknown) {
     return handleError(error, "admin.users.reset_failed");
   }
+}
+
+export async function setPasswordAction(
+  userId: string,
+  _previous: ActionResult<UserActionData>,
+  formData: FormData,
+): Promise<ActionResult<UserActionData>> {
+  const admin = await requirePermission("employees:manage");
+  const t = await getTranslations("admin.users");
+  const password = String(formData.get("password") ?? "");
+  const confirm = String(formData.get("confirmPassword") ?? "");
+  if (password !== confirm) {
+    return failure(t("errors.invalid"), { confirmPassword: [t("setPassword.mismatch")] });
+  }
+  try {
+    await setUserPassword(
+      admin.principal,
+      userId,
+      password,
+      formData.get("mustChange") === "on",
+    );
+    revalidateUsers(userId);
+    return success({ id: userId });
+  } catch (error: unknown) {
+    if (error instanceof PasswordPolicyError) {
+      const tPolicy = await getTranslations("account.errors.policy");
+      return failure(t("errors.invalid"), {
+        password: error.violations.map((code) => tPolicy(code)),
+      });
+    }
+    return handleError(error, "admin.users.set_password_failed");
+  }
+}
+
+export async function deleteUserAction(
+  userId: string,
+): Promise<ActionResult<UserActionData>> {
+  const admin = await requirePermission("employees:manage");
+  try {
+    await deleteUser(admin.principal, userId);
+    revalidateUsers(userId);
+  } catch (error: unknown) {
+    return handleError(error, "admin.users.delete_failed");
+  }
+  redirect("/admin/users?deleted=1");
 }

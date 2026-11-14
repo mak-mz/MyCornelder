@@ -179,6 +179,9 @@ Limits on Vercel:
   4 MB. Documents larger than about 4 MB cannot be uploaded through the app on
   Vercel until uploads go directly to Supabase Storage.
 - Profile photos are stored in the database, so they work without Storage keys.
+- Uploaded images are converted to WebP on the server. Videos must be WebM: the browser converts other formats before upload (short clips only), because Vercel cannot transcode video.
+- If Vercel's Supabase integration is connected, its `POSTGRES_PRISMA_URL` and `POSTGRES_URL_NON_POOLING` are used when `DATABASE_URL` and `DIRECT_URL` are absent. `AUTH_SECRET` must still be added by hand.
+- An example workers file is in `docs/exemplo-colaboradores.xlsx`; the import page offers the same file filled with your current departments.
 
 ## Deployment with Docker
 
@@ -202,9 +205,10 @@ check on `/login`. Set `AUTH_URL` to the public HTTPS origin and keep
 
 1. Sign in with the `SEED_ADMIN_*` account and change its password from the user menu (**Alterar palavra-passe**).
 2. In **Administração → Utilizadores**, use **Importar Excel** to load the whole workforce from the template, or create employees one by one. Edit anyone individually afterwards, including their photo, and assign roles there. Each new account shows a temporary password once; give it to the employee through a secure channel.
-3. Review **Funções e permissões**, **Departamentos** and **Definições** (anonymous feedback, recognition moderation, birthdays on the dashboard).
-4. Rotate `AUTH_SECRET` and deactivate or re-password every seed account before going live.
-5. If the dev server keeps reloading after a Prisma schema change, stop it and delete `.next`; the dev cache can hold the old client.
+3. Review **Funções e permissões**, **Departamentos** and **Definições**: anonymous feedback, recognition moderation, birthdays on the dashboard, and how often the birthday animation plays.
+4. Add photos or short videos to **Página de entrada** for the sign-in carousel, and create pop-ups in **Campanhas**.
+5. Rotate `AUTH_SECRET` and deactivate or re-password every seed account before going live.
+6. If the dev server keeps reloading after a Prisma schema change, stop it and delete `.next`; the dev cache can hold the old client.
 
 ## Roadmap
 

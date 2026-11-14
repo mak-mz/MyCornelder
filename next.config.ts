@@ -47,6 +47,8 @@ const nextConfig: NextConfig = {
   cacheComponents: false,
   partialPrefetching: false,
   poweredByHeader: false,
+  // The development badge sits bottom-left by default, on top of the sidebar's collapse button.
+  devIndicators: { position: "bottom-right" },
   // Shown in the footer so support can tell which release a user is on.
   env: {
     NEXT_PUBLIC_APP_VERSION: packageJson.version,

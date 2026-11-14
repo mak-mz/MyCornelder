@@ -26,6 +26,7 @@ const cardSelect = {
   category: { select: { slug: true, name: true, colour: true } },
   department: { select: { slug: true, name: true } },
   author: { select: { profile: { select: { displayName: true } } } },
+  featuredImage: { select: { id: true, kind: true } },
 } satisfies Prisma.ArticleSelect;
 
 export type ArticleCard = Prisma.ArticleGetPayload<{ select: typeof cardSelect }>;
@@ -242,6 +243,7 @@ export async function getArticleForEdit(id: string) {
       allowReactions: true,
       categoryId: true,
       departmentId: true,
+      featuredImage: { select: { id: true, kind: true } },
       authorId: true,
       scheduledFor: true,
       publishedAt: true,

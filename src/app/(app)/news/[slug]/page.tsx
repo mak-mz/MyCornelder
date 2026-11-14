@@ -9,6 +9,7 @@ import { buttonVariants } from "@/components/ui/button";
 import { requirePermission } from "@/lib/auth/principal";
 import { formatDate } from "@/lib/format";
 import { renderMarkdown } from "@/lib/markdown";
+import { MediaView } from "@/components/media/media-view";
 import { canEditArticle } from "@/modules/news/access";
 import { getPublishedArticle, recordArticleRead } from "@/modules/news/queries";
 import { ReadConfirmation } from "./read-confirmation";
@@ -71,6 +72,13 @@ export default async function ArticlePage({ params }: ArticlePageProps) {
         </div>
         <h1 className="text-3xl font-semibold tracking-tight">{article.title}</h1>
         <p className="text-muted-foreground text-lg">{article.summary}</p>
+        {article.featuredImage ? (
+          <MediaView
+            media={article.featuredImage}
+            alt={article.title}
+            className="aspect-video w-full rounded-lg"
+          />
+        ) : null}
         <p className="text-muted-foreground text-sm">
           {article.publishedAt ? formatDate(article.publishedAt, locale) : ""}
           {article.author.profile?.displayName

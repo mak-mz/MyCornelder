@@ -11,6 +11,7 @@ const postSelect = {
   moderation: true,
   publishedAt: true,
   createdAt: true,
+  image: { select: { id: true, kind: true } },
   author: { select: { profile: { select: { userId: true, displayName: true } } } },
   recipient: {
     select: {

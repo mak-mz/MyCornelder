@@ -2,6 +2,7 @@
 
 import { useTranslations } from "next-intl";
 import { useActionState } from "react";
+import { MediaField } from "@/components/media/media-field";
 import { Alert } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { FormField, fieldControlProps } from "@/components/ui/form-field";
@@ -81,6 +82,7 @@ export function RecognitionForm({ recipients, currentUserId }: RecognitionFormPr
           {...fieldControlProps("body", errors?.body)}
         />
       </FormField>
+      <MediaField name="imageId" purpose="recognition" label={t("form.image")} />
       <div className="flex justify-end">
         <Button type="submit" variant="accent" disabled={pending} aria-busy={pending}>
           {pending ? tCommon("loading") : t("form.submit")}

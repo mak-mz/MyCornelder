@@ -37,6 +37,7 @@ export default async function NewArticlePage() {
           body: "",
           categoryId: null,
           departmentId: restricted?.[0] ?? user.department?.id ?? null,
+          featuredImage: null,
           urgency: "NORMAL",
           isFeatured: false,
           isPinned: false,

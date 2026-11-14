@@ -1,3 +1,4 @@
+import { toMaputoDateTimeLocal } from "./maputo-time";
 const LOCALE_TAGS: Record<string, string> = { pt: "pt-PT", en: "en-GB" };
 const TIME_ZONE = "Africa/Maputo";
 
@@ -32,9 +33,7 @@ export function formatFileSize(bytes: number): string {
   return `${unit === 0 ? value : value.toFixed(1)} ${SIZE_UNITS[unit]}`;
 }
 
-/** `datetime-local` input value (local wall time) for a Date, or empty. */
+/** `datetime-local` input value for a Date, in Maputo wall time, or empty. */
 export function toDateTimeLocalValue(value: Date | null | undefined): string {
-  if (!value) return "";
-  const pad = (n: number) => String(n).padStart(2, "0");
-  return `${value.getFullYear()}-${pad(value.getMonth() + 1)}-${pad(value.getDate())}T${pad(value.getHours())}:${pad(value.getMinutes())}`;
+  return toMaputoDateTimeLocal(value);
 }

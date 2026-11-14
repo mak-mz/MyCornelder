@@ -257,3 +257,46 @@ outside Vercel.
 document uploads need a direct-to-Storage upload in a later change. Migrations
 run on every deploy, so a failing migration stops the deploy instead of
 breaking the live site.
+
+## ADR-019 — WebP images and WebM videos, stored in the database
+
+**Context.** All images and videos should be WebP or WebM. Uploads also feed
+the sign-in carousel, which anonymous visitors see.
+
+**Decision.** `MediaAsset` keeps the bytes (`data`), a `kind` and an
+`isPublic` flag. The server converts every image to WebP with `sharp`, sized to
+the purpose (news, recognition, login slide, campaign). Video must arrive as
+WebM; the browser converts other formats by replaying the clip into
+`MediaRecorder`, at a bitrate that keeps it under 4 MB. `/api/media/{id}` serves
+public assets without a session and the rest only to signed-in people, with
+byte ranges for Safari.
+
+**Consequences.** No transcoding service or Storage keys are needed. Long
+videos are refused; they belong on a video platform, linked from the content.
+Safari users without WebM recording must upload WebM directly.
+
+## ADR-020 — Campaign pop-ups and birthday celebration frequency
+
+**Context.** Communication wants pop-up campaigns like the public CdM website,
+and an animated birthday greeting whose frequency administrators control.
+
+**Decision.** Campaigns have a start, optional end and a frequency (once per
+person, once a day, once per session). Seen campaigns are remembered in the
+browser, keyed by the campaign's version, so an edited campaign shows again.
+The birthday card shows all day; its confetti plays up to N times per visit,
+session, day or week, also counted in the browser.
+
+**Consequences.** No per-person tracking table is needed. A person on a new
+browser may see a campaign again, which is acceptable for announcements.
+
+## ADR-021 — Dates typed in forms are Maputo time
+
+**Context.** Vercel servers run in UTC. Parsing a `datetime-local` value with
+the server's zone put event and news times two hours off.
+
+**Decision.** `src/lib/maputo-time.ts` reads and writes form date-times as
+Africa/Maputo wall time (UTC+2 all year). Events, news scheduling and campaigns
+use it; "today" for birthdays is also the Maputo date.
+
+**Consequences.** Times are correct wherever the server runs. If the company
+ever needs other time zones, these helpers are the single place to change.
