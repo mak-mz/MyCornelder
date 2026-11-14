@@ -1,0 +1,781 @@
+// MyCornelder – Cornelder de Moçambique corporate intranet
+// Normalised schema covering every module in the master prompt (§7).
+// Conventions: cuid ids, createdAt/updatedAt on every table, authorship FKs,
+// deletedAt/archivedAt soft-delete where content can be referenced historically.
+
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+// ───────────────────────────── Identity & access ─────────────────────────────
+
+enum UserStatus {
+  INVITED
+  ACTIVE
+  SUSPENDED
+  DEACTIVATED
+}
+
+model User {
+  id              String     @id @default(cuid())
+  email           String     @unique
+  passwordHash    String?
+  status          UserStatus @default(ACTIVE)
+  emailVerifiedAt DateTime?
+  lastLoginAt     DateTime?
+  failedLogins    Int        @default(0)
+  lockedUntil     DateTime?
+  locale          String     @default("pt")
+  createdAt       DateTime   @default(now())
+  updatedAt       DateTime   @updatedAt
+  deletedAt       DateTime?
+
+  profile             EmployeeProfile?
+  roles               UserRole[]
+  passwordResetTokens PasswordResetToken[]
+  notifications       Notification[]
+  notificationPrefs   NotificationPreference[]
+  auditEntries        AuditLog[]               @relation("AuditActor")
+
+  // Authored content
+  articles          Article[]                 @relation("ArticleAuthor")
+  documents         Document[]                @relation("DocumentOwner")
+  documentVersions  DocumentVersion[]
+  events            Event[]                   @relation("EventOrganiser")
+  feedback          Feedback[]                @relation("FeedbackAuthor")
+  feedbackComments  FeedbackComment[]
+  recognitionPosts  RecognitionPost[]         @relation("RecognitionAuthor")
+  recognitionsGiven RecognitionPost[]         @relation("RecognitionRecipient")
+  articleReads      ArticleRead[]
+  comments          Comment[]
+  reactions         Reaction[]
+  rsvps             EventRsvp[]
+  acknowledgements  DocumentAcknowledgement[]
+  documentAccessLog DocumentAccessLog[]
+  managedReports    EmployeeProfile[]         @relation("Manager")
+  headOfDepartments Department[]              @relation("DepartmentHead")
+
+  @@index([status])
+}
+
+model EmployeeProfile {
+  id           String      @id @default(cuid())
+  userId       String      @unique
+  user         User        @relation(fields: [userId], references: [id], onDelete: Cascade)
+  employeeNo   String?     @unique
+  firstName    String
+  lastName     String
+  displayName  String
+  jobTitle     String?
+  photoKey     String?
+  phoneExt     String?
+  mobilePhone  String?
+  bio          String?
+  skills       String[]    @default([])
+  birthDate    DateTime?   @db.Date
+  hireDate     DateTime?   @db.Date
+  departmentId String?
+  department   Department? @relation(fields: [departmentId], references: [id], onDelete: SetNull)
+  locationId   String?
+  location     Location?   @relation(fields: [locationId], references: [id], onDelete: SetNull)
+  managerId    String?
+  manager      User?       @relation("Manager", fields: [managerId], references: [id], onDelete: SetNull)
+
+  // Privacy controls – which optional fields other employees may see.
+  showBirthday    Boolean @default(true)
+  showMobilePhone Boolean @default(false)
+  showHireDate    Boolean @default(true)
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([departmentId])
+  @@index([locationId])
+  @@index([lastName, firstName])
+}
+
+model Role {
+  id          String   @id @default(cuid())
+  key         String   @unique // e.g. "employee", "system_admin"
+  name        String
+  description String?
+  isSystem    Boolean  @default(false) // system roles cannot be deleted
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  permissions RolePermission[]
+  users       UserRole[]
+}
+
+model Permission {
+  id          String   @id @default(cuid())
+  key         String   @unique // e.g. "news:publish"
+  description String?
+  createdAt   DateTime @default(now())
+
+  roles RolePermission[]
+}
+
+model RolePermission {
+  roleId       String
+  role         Role       @relation(fields: [roleId], references: [id], onDelete: Cascade)
+  permissionId String
+  permission   Permission @relation(fields: [permissionId], references: [id], onDelete: Cascade)
+
+  @@id([roleId, permissionId])
+}
+
+/// A role assignment, optionally scoped to one department
+/// (e.g. Department Manager of "Operações").
+model UserRole {
+  id           String      @id @default(cuid())
+  userId       String
+  user         User        @relation(fields: [userId], references: [id], onDelete: Cascade)
+  roleId       String
+  role         Role        @relation(fields: [roleId], references: [id], onDelete: Cascade)
+  departmentId String?
+  department   Department? @relation(fields: [departmentId], references: [id], onDelete: Cascade)
+  assignedAt   DateTime    @default(now())
+  assignedById String?
+
+  @@unique([userId, roleId, departmentId])
+  @@index([userId])
+}
+
+model PasswordResetToken {
+  id        String    @id @default(cuid())
+  userId    String
+  user      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  tokenHash String    @unique
+  expiresAt DateTime
+  usedAt    DateTime?
+  createdAt DateTime  @default(now())
+
+  @@index([userId])
+}
+
+// ───────────────────────────── Organisation ─────────────────────────────
+
+model Department {
+  id          String       @id @default(cuid())
+  slug        String       @unique
+  name        String
+  description String?
+  parentId    String?
+  parent      Department?  @relation("DepartmentTree", fields: [parentId], references: [id], onDelete: SetNull)
+  children    Department[] @relation("DepartmentTree")
+  headId      String?
+  head        User?        @relation("DepartmentHead", fields: [headId], references: [id], onDelete: SetNull)
+  email       String?
+  phoneExt    String?
+  sortOrder   Int          @default(0)
+  isActive    Boolean      @default(true)
+  createdAt   DateTime     @default(now())
+  updatedAt   DateTime     @updatedAt
+
+  members          EmployeeProfile[]
+  roleAssignments  UserRole[]
+  articles         Article[]
+  articleAudiences ArticleAudience[]
+  documents        Document[]
+  documentRules    DocumentAccessRule[]
+  events           Event[]
+  eventAudiences   EventAudience[]
+  serviceLinks     ServiceLinkVisibility[]
+}
+
+model Location {
+  id        String   @id @default(cuid())
+  slug      String   @unique
+  name      String
+  city      String?
+  country   String   @default("MZ")
+  isActive  Boolean  @default(true)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  employees        EmployeeProfile[]
+  articleAudiences ArticleAudience[]
+  eventAudiences   EventAudience[]
+  events           Event[]
+}
+
+// ───────────────────────────── News & communications ─────────────────────────────
+
+enum ContentStatus {
+  DRAFT
+  IN_REVIEW
+  SCHEDULED
+  PUBLISHED
+  ARCHIVED
+}
+
+enum Urgency {
+  NORMAL
+  IMPORTANT
+  URGENT
+}
+
+enum AudienceType {
+  ALL
+  DEPARTMENT
+  LOCATION
+  ROLE
+}
+
+model Category {
+  id        String   @id @default(cuid())
+  slug      String   @unique
+  name      String
+  colour    String?
+  sortOrder Int      @default(0)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  articles Article[]
+}
+
+model Tag {
+  id        String   @id @default(cuid())
+  slug      String   @unique
+  name      String
+  createdAt DateTime @default(now())
+
+  articles  ArticleTag[]
+  documents DocumentTag[]
+}
+
+model MediaAsset {
+  id           String   @id @default(cuid())
+  storageKey   String   @unique
+  fileName     String
+  mimeType     String
+  sizeBytes    Int
+  width        Int?
+  height       Int?
+  altText      String?
+  uploadedById String?
+  createdAt    DateTime @default(now())
+
+  featuredIn         Article[]           @relation("ArticleFeaturedImage")
+  articleAttachments ArticleAttachment[]
+  eventAttachments   EventAttachment[]
+}
+
+model Article {
+  id                  String        @id @default(cuid())
+  slug                String        @unique
+  title               String
+  summary             String
+  body                String // sanitised HTML / rich text JSON
+  status              ContentStatus @default(DRAFT)
+  urgency             Urgency       @default(NORMAL)
+  isFeatured          Boolean       @default(false)
+  isPinned            Boolean       @default(false)
+  requiresReadConfirm Boolean       @default(false)
+  allowComments       Boolean       @default(false)
+  allowReactions      Boolean       @default(false)
+  authorId            String
+  author              User          @relation("ArticleAuthor", fields: [authorId], references: [id])
+  categoryId          String?
+  category            Category?     @relation(fields: [categoryId], references: [id], onDelete: SetNull)
+  departmentId        String?
+  department          Department?   @relation(fields: [departmentId], references: [id], onDelete: SetNull)
+  featuredImageId     String?
+  featuredImage       MediaAsset?   @relation("ArticleFeaturedImage", fields: [featuredImageId], references: [id], onDelete: SetNull)
+  scheduledFor        DateTime?
+  publishedAt         DateTime?
+  archivedAt          DateTime?
+  createdAt           DateTime      @default(now())
+  updatedAt           DateTime      @updatedAt
+  deletedAt           DateTime?
+
+  tags        ArticleTag[]
+  audiences   ArticleAudience[]
+  attachments ArticleAttachment[]
+  reads       ArticleRead[]
+  comments    Comment[]
+  reactions   Reaction[]
+
+  @@index([status, publishedAt(sort: Desc)])
+  @@index([categoryId])
+  @@index([departmentId])
+  @@index([isPinned, isFeatured])
+}
+
+model ArticleTag {
+  articleId String
+  article   Article @relation(fields: [articleId], references: [id], onDelete: Cascade)
+  tagId     String
+  tag       Tag     @relation(fields: [tagId], references: [id], onDelete: Cascade)
+
+  @@id([articleId, tagId])
+}
+
+model ArticleAudience {
+  id           String       @id @default(cuid())
+  articleId    String
+  article      Article      @relation(fields: [articleId], references: [id], onDelete: Cascade)
+  type         AudienceType
+  departmentId String?
+  department   Department?  @relation(fields: [departmentId], references: [id], onDelete: Cascade)
+  locationId   String?
+  location     Location?    @relation(fields: [locationId], references: [id], onDelete: Cascade)
+  roleKey      String?
+
+  @@index([articleId])
+}
+
+model ArticleAttachment {
+  articleId String
+  article   Article    @relation(fields: [articleId], references: [id], onDelete: Cascade)
+  assetId   String
+  asset     MediaAsset @relation(fields: [assetId], references: [id], onDelete: Cascade)
+  sortOrder Int        @default(0)
+
+  @@id([articleId, assetId])
+}
+
+model ArticleRead {
+  articleId   String
+  article     Article   @relation(fields: [articleId], references: [id], onDelete: Cascade)
+  userId      String
+  user        User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  readAt      DateTime  @default(now())
+  confirmedAt DateTime?
+
+  @@id([articleId, userId])
+}
+
+model Comment {
+  id        String    @id @default(cuid())
+  articleId String
+  article   Article   @relation(fields: [articleId], references: [id], onDelete: Cascade)
+  authorId  String
+  author    User      @relation(fields: [authorId], references: [id], onDelete: Cascade)
+  body      String
+  createdAt DateTime  @default(now())
+  updatedAt DateTime  @updatedAt
+  deletedAt DateTime?
+
+  @@index([articleId, createdAt])
+}
+
+model Reaction {
+  articleId String
+  article   Article  @relation(fields: [articleId], references: [id], onDelete: Cascade)
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  kind      String // "like", "celebrate", ...
+  createdAt DateTime @default(now())
+
+  @@id([articleId, userId])
+}
+
+// ───────────────────────────── Documents & policies ─────────────────────────────
+
+model Folder {
+  id        String   @id @default(cuid())
+  slug      String   @unique
+  name      String
+  parentId  String?
+  parent    Folder?  @relation("FolderTree", fields: [parentId], references: [id], onDelete: SetNull)
+  children  Folder[] @relation("FolderTree")
+  sortOrder Int      @default(0)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  documents Document[]
+}
+
+model Document {
+  id                  String      @id @default(cuid())
+  slug                String      @unique
+  title               String
+  description         String?
+  folderId            String?
+  folder              Folder?     @relation(fields: [folderId], references: [id], onDelete: SetNull)
+  ownerId             String
+  owner               User        @relation("DocumentOwner", fields: [ownerId], references: [id])
+  departmentId        String?
+  department          Department? @relation(fields: [departmentId], references: [id], onDelete: SetNull)
+  requiresAcknowledge Boolean     @default(false)
+  isSensitive         Boolean     @default(false) // enables access logging
+  effectiveDate       DateTime?   @db.Date
+  reviewDate          DateTime?   @db.Date
+  archivedAt          DateTime?
+  createdAt           DateTime    @default(now())
+  updatedAt           DateTime    @updatedAt
+  deletedAt           DateTime?
+
+  versions         DocumentVersion[]
+  tags             DocumentTag[]
+  accessRules      DocumentAccessRule[]
+  acknowledgements DocumentAcknowledgement[]
+  accessLog        DocumentAccessLog[]
+
+  @@index([folderId])
+  @@index([departmentId])
+  @@index([archivedAt])
+}
+
+model DocumentVersion {
+  id            String   @id @default(cuid())
+  documentId    String
+  document      Document @relation(fields: [documentId], references: [id], onDelete: Cascade)
+  versionNumber Int
+  storageKey    String   @unique
+  fileName      String
+  mimeType      String
+  sizeBytes     Int
+  checksum      String
+  changeNote    String?
+  uploadedById  String
+  uploadedBy    User     @relation(fields: [uploadedById], references: [id])
+  createdAt     DateTime @default(now())
+
+  @@unique([documentId, versionNumber])
+}
+
+model DocumentTag {
+  documentId String
+  document   Document @relation(fields: [documentId], references: [id], onDelete: Cascade)
+  tagId      String
+  tag        Tag      @relation(fields: [tagId], references: [id], onDelete: Cascade)
+
+  @@id([documentId, tagId])
+}
+
+model DocumentAccessRule {
+  id           String       @id @default(cuid())
+  documentId   String
+  document     Document     @relation(fields: [documentId], references: [id], onDelete: Cascade)
+  type         AudienceType
+  departmentId String?
+  department   Department?  @relation(fields: [departmentId], references: [id], onDelete: Cascade)
+  roleKey      String?
+
+  @@index([documentId])
+}
+
+model DocumentAcknowledgement {
+  documentId     String
+  document       Document @relation(fields: [documentId], references: [id], onDelete: Cascade)
+  userId         String
+  user           User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  versionNumber  Int
+  acknowledgedAt DateTime @default(now())
+
+  @@id([documentId, userId])
+}
+
+enum DocumentAction {
+  VIEW
+  DOWNLOAD
+}
+
+model DocumentAccessLog {
+  id         String         @id @default(cuid())
+  documentId String
+  document   Document       @relation(fields: [documentId], references: [id], onDelete: Cascade)
+  userId     String
+  user       User           @relation(fields: [userId], references: [id], onDelete: Cascade)
+  action     DocumentAction
+  ipAddress  String?
+  createdAt  DateTime       @default(now())
+
+  @@index([documentId, createdAt(sort: Desc)])
+}
+
+// ───────────────────────────── Events ─────────────────────────────
+
+enum EventKind {
+  MEETING
+  TRAINING
+  SOCIAL
+  CORPORATE
+  OTHER
+}
+
+enum RsvpStatus {
+  GOING
+  MAYBE
+  DECLINED
+}
+
+model Event {
+  id              String        @id @default(cuid())
+  slug            String        @unique
+  title           String
+  description     String
+  kind            EventKind     @default(OTHER)
+  startsAt        DateTime
+  endsAt          DateTime
+  isAllDay        Boolean       @default(false)
+  locationText    String?
+  locationId      String?
+  location        Location?     @relation(fields: [locationId], references: [id], onDelete: SetNull)
+  organiserId     String
+  organiser       User          @relation("EventOrganiser", fields: [organiserId], references: [id])
+  departmentId    String?
+  department      Department?   @relation(fields: [departmentId], references: [id], onDelete: SetNull)
+  status          ContentStatus @default(DRAFT)
+  rsvpEnabled     Boolean       @default(true)
+  capacity        Int?
+  reminderMinutes Int?
+  createdAt       DateTime      @default(now())
+  updatedAt       DateTime      @updatedAt
+  deletedAt       DateTime?
+
+  audiences   EventAudience[]
+  rsvps       EventRsvp[]
+  attachments EventAttachment[]
+
+  @@index([startsAt])
+  @@index([departmentId])
+}
+
+model EventAudience {
+  id           String       @id @default(cuid())
+  eventId      String
+  event        Event        @relation(fields: [eventId], references: [id], onDelete: Cascade)
+  type         AudienceType
+  departmentId String?
+  department   Department?  @relation(fields: [departmentId], references: [id], onDelete: Cascade)
+  locationId   String?
+  location     Location?    @relation(fields: [locationId], references: [id], onDelete: Cascade)
+  roleKey      String?
+
+  @@index([eventId])
+}
+
+model EventRsvp {
+  eventId   String
+  event     Event      @relation(fields: [eventId], references: [id], onDelete: Cascade)
+  userId    String
+  user      User       @relation(fields: [userId], references: [id], onDelete: Cascade)
+  status    RsvpStatus
+  note      String?
+  createdAt DateTime   @default(now())
+  updatedAt DateTime   @updatedAt
+
+  @@id([eventId, userId])
+}
+
+model EventAttachment {
+  eventId String
+  event   Event      @relation(fields: [eventId], references: [id], onDelete: Cascade)
+  assetId String
+  asset   MediaAsset @relation(fields: [assetId], references: [id], onDelete: Cascade)
+
+  @@id([eventId, assetId])
+}
+
+// ───────────────────────────── Services & quick links ─────────────────────────────
+
+model ServiceCategory {
+  id        String   @id @default(cuid())
+  slug      String   @unique
+  name      String
+  sortOrder Int      @default(0)
+  createdAt DateTime @default(now())
+
+  links ServiceLink[]
+}
+
+model ServiceLink {
+  id          String           @id @default(cuid())
+  title       String
+  description String?
+  icon        String? // lucide icon name
+  url         String
+  isExternal  Boolean          @default(false)
+  categoryId  String?
+  category    ServiceCategory? @relation(fields: [categoryId], references: [id], onDelete: SetNull)
+  sortOrder   Int              @default(0)
+  isActive    Boolean          @default(true)
+  createdAt   DateTime         @default(now())
+  updatedAt   DateTime         @updatedAt
+
+  visibility ServiceLinkVisibility[]
+
+  @@index([categoryId, sortOrder])
+}
+
+/// No rows = visible to everyone. Rows restrict visibility to the listed audiences.
+model ServiceLinkVisibility {
+  id           String       @id @default(cuid())
+  linkId       String
+  link         ServiceLink  @relation(fields: [linkId], references: [id], onDelete: Cascade)
+  type         AudienceType
+  departmentId String?
+  department   Department?  @relation(fields: [departmentId], references: [id], onDelete: Cascade)
+  roleKey      String?
+
+  @@index([linkId])
+}
+
+// ───────────────────────────── Feedback ─────────────────────────────
+
+enum FeedbackStatus {
+  RECEIVED
+  UNDER_REVIEW
+  IN_PROGRESS
+  RESOLVED
+  CLOSED
+}
+
+enum Priority {
+  LOW
+  MEDIUM
+  HIGH
+}
+
+model FeedbackCategory {
+  id        String   @id @default(cuid())
+  slug      String   @unique
+  name      String
+  sortOrder Int      @default(0)
+  createdAt DateTime @default(now())
+
+  feedback Feedback[]
+}
+
+/// Anonymous submissions store NO authorId. The flag is kept so the UI can
+/// explain why the author is unknown without any way to recover it.
+model Feedback {
+  id          String            @id @default(cuid())
+  reference   String            @unique // human-readable, e.g. FB-2026-00042
+  subject     String
+  body        String
+  categoryId  String?
+  category    FeedbackCategory? @relation(fields: [categoryId], references: [id], onDelete: SetNull)
+  priority    Priority          @default(MEDIUM)
+  status      FeedbackStatus    @default(RECEIVED)
+  isAnonymous Boolean           @default(false)
+  authorId    String?
+  author      User?             @relation("FeedbackAuthor", fields: [authorId], references: [id], onDelete: SetNull)
+  assigneeId  String?
+  resolvedAt  DateTime?
+  createdAt   DateTime          @default(now())
+  updatedAt   DateTime          @updatedAt
+
+  comments FeedbackComment[]
+
+  @@index([status, createdAt(sort: Desc)])
+  @@index([authorId])
+}
+
+model FeedbackComment {
+  id         String   @id @default(cuid())
+  feedbackId String
+  feedback   Feedback @relation(fields: [feedbackId], references: [id], onDelete: Cascade)
+  authorId   String
+  author     User     @relation(fields: [authorId], references: [id])
+  body       String
+  isInternal Boolean  @default(true) // internal notes vs. reply visible to submitter
+  createdAt  DateTime @default(now())
+
+  @@index([feedbackId, createdAt])
+}
+
+// ───────────────────────────── Recognition ─────────────────────────────
+
+enum RecognitionKind {
+  ACHIEVEMENT
+  BIRTHDAY
+  WORK_ANNIVERSARY
+  TEAM_MILESTONE
+  THANK_YOU
+}
+
+enum ModerationStatus {
+  PENDING
+  APPROVED
+  REJECTED
+}
+
+model RecognitionPost {
+  id            String           @id @default(cuid())
+  kind          RecognitionKind
+  title         String
+  body          String?
+  authorId      String
+  author        User             @relation("RecognitionAuthor", fields: [authorId], references: [id])
+  recipientId   String?
+  recipient     User?            @relation("RecognitionRecipient", fields: [recipientId], references: [id], onDelete: SetNull)
+  moderation    ModerationStatus @default(PENDING)
+  moderatedById String?
+  moderatedAt   DateTime?
+  publishedAt   DateTime?
+  createdAt     DateTime         @default(now())
+  updatedAt     DateTime         @updatedAt
+  deletedAt     DateTime?
+
+  @@index([moderation, publishedAt(sort: Desc)])
+}
+
+// ───────────────────────────── Platform ─────────────────────────────
+
+enum NotificationType {
+  ANNOUNCEMENT
+  DOCUMENT_ACK_REQUEST
+  EVENT_REMINDER
+  EVENT_RSVP
+  FEEDBACK_STATUS
+  RECOGNITION
+  SYSTEM
+}
+
+model Notification {
+  id        String           @id @default(cuid())
+  userId    String
+  user      User             @relation(fields: [userId], references: [id], onDelete: Cascade)
+  type      NotificationType
+  title     String
+  body      String?
+  href      String?
+  readAt    DateTime?
+  createdAt DateTime         @default(now())
+
+  @@index([userId, readAt, createdAt(sort: Desc)])
+}
+
+model NotificationPreference {
+  userId String
+  user   User             @relation(fields: [userId], references: [id], onDelete: Cascade)
+  type   NotificationType
+  inApp  Boolean          @default(true)
+  email  Boolean          @default(false)
+
+  @@id([userId, type])
+}
+
+model AuditLog {
+  id         String   @id @default(cuid())
+  actorId    String?
+  actor      User?    @relation("AuditActor", fields: [actorId], references: [id], onDelete: SetNull)
+  action     String // e.g. "auth.login.success", "role.assign"
+  entityType String?
+  entityId   String?
+  metadata   Json?
+  ipAddress  String?
+  userAgent  String?
+  createdAt  DateTime @default(now())
+
+  @@index([actorId, createdAt(sort: Desc)])
+  @@index([entityType, entityId])
+  @@index([action, createdAt(sort: Desc)])
+}
+
+model Setting {
+  key         String   @id
+  value       Json
+  updatedAt   DateTime @updatedAt
+  updatedById String?
+}

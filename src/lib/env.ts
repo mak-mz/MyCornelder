@@ -1,0 +1,37 @@
+import { z } from "zod";
+
+/**
+ * Server-side environment validation. Fails fast at startup when a required
+ * variable is missing, so misconfiguration never surfaces as a runtime bug.
+ */
+const serverEnvSchema = z.object({
+  NODE_ENV: z.enum(["development", "test", "production"]).default("development"),
+  DATABASE_URL: z.string().url(),
+  DIRECT_URL: z.string().url().optional(),
+  AUTH_SECRET: z.string().min(32, "AUTH_SECRET must be at least 32 characters"),
+  AUTH_URL: z.string().url().optional(),
+  // Object storage (Supabase Storage). Optional: uploads are disabled until set.
+  SUPABASE_URL: z.string().url().optional(),
+  SUPABASE_SERVICE_ROLE_KEY: z.string().min(20).optional(),
+  APP_NAME: z.string().default("MyCornelder"),
+  DEFAULT_LOCALE: z.enum(["pt", "en"]).default("pt"),
+});
+
+export type ServerEnv = z.infer<typeof serverEnvSchema>;
+
+let cached: ServerEnv | undefined;
+
+export function getEnv(): ServerEnv {
+  if (cached) return cached;
+  const parsed = serverEnvSchema.safeParse(process.env);
+  if (!parsed.success) {
+    const issues = parsed.error.issues
+      .map((issue) => `  - ${issue.path.join(".")}: ${issue.message}`)
+      .join("\n");
+    throw new Error(`Invalid environment configuration:\n${issues}`);
+  }
+  cached = parsed.data;
+  return cached;
+}
+
+export const isProduction = (): boolean => getEnv().NODE_ENV === "production";

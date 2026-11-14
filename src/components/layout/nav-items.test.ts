@@ -1,0 +1,34 @@
+import { describe, expect, it } from "vitest";
+import { NAV_ITEMS, isActivePath, visibleNavItems } from "./nav-items";
+
+describe("visibleNavItems", () => {
+  it("always shows Home and hides permission-gated items without permissions", () => {
+    const items = visibleNavItems(new Set());
+    expect(items.map((item) => item.key)).toEqual(["home"]);
+  });
+
+  it("shows exactly the items whose permission is held", () => {
+    const items = visibleNavItems(new Set(["news:view", "admin:access"]));
+    expect(items.map((item) => item.key)).toEqual(["home", "news", "admin"]);
+  });
+
+  it("preserves the declared order", () => {
+    const all = visibleNavItems(
+      new Set(NAV_ITEMS.flatMap((item) => (item.permission ? [item.permission] : []))),
+    );
+    expect(all.map((item) => item.key)).toEqual(NAV_ITEMS.map((item) => item.key));
+  });
+});
+
+describe("isActivePath", () => {
+  it("matches home only exactly", () => {
+    expect(isActivePath("/", "/")).toBe(true);
+    expect(isActivePath("/news", "/")).toBe(false);
+  });
+
+  it("matches a section and its sub-routes", () => {
+    expect(isActivePath("/news", "/news")).toBe(true);
+    expect(isActivePath("/news/abc", "/news")).toBe(true);
+    expect(isActivePath("/newsletter", "/news")).toBe(false);
+  });
+});

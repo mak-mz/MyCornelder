@@ -1,0 +1,170 @@
+import "server-only";
+import type { CurrentUser } from "@/lib/auth/principal";
+import { db } from "@/lib/db";
+import { can } from "@/modules/authorization/policy";
+import {
+  listPendingAcknowledgements,
+  listRecentDocuments,
+} from "@/modules/documents/queries";
+import { audienceWhere } from "@/modules/news/audience";
+import {
+  listDepartmentArticles,
+  listFeaturedArticles,
+  listPendingConfirmations,
+  listPublishedArticles,
+} from "@/modules/news/queries";
+
+const DAY_MS = 24 * 60 * 60 * 1000;
+const UPCOMING_DAYS = 14;
+const BIRTHDAY_WINDOW_DAYS = 7;
+const MAX_CELEBRATIONS = 6;
+
+export interface Celebration {
+  userId: string;
+  displayName: string;
+  jobTitle: string | null;
+  date: Date;
+  kind: "birthday" | "anniversary";
+  years?: number;
+}
+
+function nextOccurrence(date: Date, now: Date): Date {
+  const thisYear = new Date(
+    Date.UTC(now.getUTCFullYear(), date.getUTCMonth(), date.getUTCDate()),
+  );
+  if (thisYear >= now) return thisYear;
+  return new Date(
+    Date.UTC(now.getUTCFullYear() + 1, date.getUTCMonth(), date.getUTCDate()),
+  );
+}
+
+/** Birthdays and work anniversaries in the next week, respecting privacy flags. */
+async function listCelebrations(now: Date): Promise<Celebration[]> {
+  const profiles = await db.employeeProfile.findMany({
+    where: {
+      user: { status: "ACTIVE", deletedAt: null },
+      OR: [
+        { birthDate: { not: null }, showBirthday: true },
+        { hireDate: { not: null }, showHireDate: true },
+      ],
+    },
+    select: {
+      userId: true,
+      displayName: true,
+      jobTitle: true,
+      birthDate: true,
+      hireDate: true,
+      showBirthday: true,
+      showHireDate: true,
+    },
+  });
+
+  const today = new Date(
+    Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate()),
+  );
+  const windowEnd = new Date(today.getTime() + BIRTHDAY_WINDOW_DAYS * DAY_MS);
+
+  return profiles
+    .flatMap<Celebration>((profile) => {
+      const base = {
+        userId: profile.userId,
+        displayName: profile.displayName,
+        jobTitle: profile.jobTitle,
+      };
+      const entries: Celebration[] = [];
+      if (profile.showBirthday && profile.birthDate) {
+        entries.push({
+          ...base,
+          date: nextOccurrence(profile.birthDate, today),
+          kind: "birthday",
+        });
+      }
+      if (profile.showHireDate && profile.hireDate) {
+        const date = nextOccurrence(profile.hireDate, today);
+        const years = date.getUTCFullYear() - profile.hireDate.getUTCFullYear();
+        if (years > 0) entries.push({ ...base, date, kind: "anniversary", years });
+      }
+      return entries;
+    })
+    .filter((entry) => entry.date <= windowEnd)
+    .sort((a, b) => a.date.getTime() - b.date.getTime())
+    .slice(0, MAX_CELEBRATIONS);
+}
+
+export async function getDashboardData(user: CurrentUser) {
+  const { principal } = user;
+  const now = new Date();
+  const horizon = new Date(now.getTime() + UPCOMING_DAYS * DAY_MS);
+  const canSeeDocuments = can(principal, "documents:view");
+
+  const [
+    featured,
+    latest,
+    pendingReads,
+    pendingAcks,
+    recentDocuments,
+    departmentArticles,
+    events,
+    services,
+    celebrations,
+  ] = await Promise.all([
+    listFeaturedArticles(principal, 3),
+    listPublishedArticles(principal, {}, { page: 1, pageSize: 6, skip: 0, take: 6 }),
+    listPendingConfirmations(principal),
+    canSeeDocuments ? listPendingAcknowledgements(principal) : Promise.resolve([]),
+    canSeeDocuments ? listRecentDocuments(principal, 5) : Promise.resolve([]),
+    principal.departmentId
+      ? listDepartmentArticles(principal, principal.departmentId, 3)
+      : Promise.resolve([]),
+    db.event.findMany({
+      where: {
+        status: "PUBLISHED",
+        deletedAt: null,
+        startsAt: { gte: now, lte: horizon },
+        ...audienceWhere(principal),
+      },
+      select: {
+        id: true,
+        slug: true,
+        title: true,
+        startsAt: true,
+        locationText: true,
+        kind: true,
+      },
+      orderBy: { startsAt: "asc" },
+      take: 5,
+    }),
+    db.serviceLink.findMany({
+      where: {
+        isActive: true,
+        ...audienceWhere(principal, { relation: "visibility", withLocation: false }),
+      },
+      select: {
+        id: true,
+        title: true,
+        url: true,
+        icon: true,
+        isExternal: true,
+        description: true,
+      },
+      orderBy: [{ sortOrder: "asc" }, { title: "asc" }],
+      take: 8,
+    }),
+    can(principal, "recognition:view") ? listCelebrations(now) : Promise.resolve([]),
+  ]);
+
+  const featuredIds = new Set(featured.map((article) => article.id));
+  return {
+    featured,
+    latest: latest.items.filter((article) => !featuredIds.has(article.id)).slice(0, 4),
+    pendingReads,
+    pendingAcks,
+    recentDocuments,
+    departmentArticles,
+    events,
+    services,
+    celebrations,
+  };
+}
+
+export type DashboardData = Awaited<ReturnType<typeof getDashboardData>>;

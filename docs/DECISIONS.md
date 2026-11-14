@@ -1,0 +1,160 @@
+# Architecture decisions
+
+Short records of the non-obvious choices made while building MyCornelder.
+Add a new entry rather than rewriting an old one when a decision changes.
+
+## ADR-001 — Managed PostgreSQL on Supabase
+
+**Context.** The development machine has no Docker or local PostgreSQL. The
+organisation already runs its other CdM projects on Supabase.
+
+**Decision.** Use a dedicated Supabase project as the PostgreSQL instance for all
+environments. Prisma talks to it through the Supavisor pooler (`DATABASE_URL`,
+transaction mode) at runtime and the direct connection (`DIRECT_URL`) for
+migrations. Supabase Auth and RLS are **not** used: authorisation lives in the
+application (see ADR-003) so the data model stays portable to any PostgreSQL.
+
+**Consequences.** No local database to run; a per-developer Supabase branch or
+schema is recommended for isolated development. Supabase Storage is the natural
+candidate for the private document bucket in Phase 2.
+
+## ADR-002 — Next.js 16 with Cache Components disabled
+
+**Context.** `create-next-app` enables Cache Components (static shell +
+Suspense streaming) by default.
+
+**Decision.** `cacheComponents: false`. Every intranet page depends on the
+session and the user's permissions, so a static shell adds Suspense boundaries
+and `use cache: private` plumbing everywhere for little benefit. Pages render
+dynamically on demand.
+
+**Consequences.** Simpler mental model; revisit for genuinely public pages.
+Note Next.js 16 renames Middleware to **Proxy** (`src/proxy.ts`).
+
+## ADR-003 — Authorisation in a pure policy layer, loaded from the DB per request
+
+**Decision.** `src/modules/authorization/policy.ts` is framework-free and fully
+unit-tested. Roles and permissions are stored in the database (seeded from
+`permissions.ts`, which stays the single source of truth for keys). The session
+JWT carries **only** the user id; `getCurrentUser()` re-reads roles and
+permissions on every request (memoised per request with React `cache`).
+
+**Consequences.** Permission changes apply immediately without re-login; one
+extra indexed query per request; admins can later edit role→permission mappings
+in the UI without a deploy.
+
+## ADR-004 — Auth.js v5 credentials provider with Argon2id, SSO-ready
+
+**Decision.** Credentials provider now; Microsoft Entra ID can be added as a
+second provider in `src/lib/auth/index.ts` without touching the DAL. Passwords
+are hashed with Argon2id (OWASP parameters). Login is rate-limited per IP+e-mail
+and accounts lock for 15 minutes after 5 failures. Every outcome is audited.
+
+**Consequences.** The in-memory rate limiter is single-instance; swap the store
+for Redis behind the same interface before horizontal scaling.
+
+## ADR-005 — Portuguese first, cookie-based locale, no URL prefix
+
+**Decision.** `next-intl` without routing; locale comes from a cookie and
+defaults to `pt`. All UI strings live in `messages/*.json`.
+
+**Consequences.** Clean URLs; English can be enabled per user later via a
+profile setting that writes the cookie. (Implemented in Phase 2 on the profile page.)
+
+## ADR-006 — Markdown article bodies, sanitised on output
+
+**Context.** The brief asks for rich content with embedded media and
+attachments; a WYSIWYG editor is a large dependency with its own XSS surface.
+
+**Decision.** Articles are authored in Markdown (GFM) in a plain textarea and
+rendered with `marked` → `sanitize-html` using an allow-list of tags and
+attributes (`src/lib/markdown.ts`). Images only via `https:` URLs; links get
+`rel="noopener noreferrer"`. `h1` is not allowed so page structure stays intact.
+
+**Consequences.** Stored content can never execute script. A richer editor can
+be layered on later as long as it emits Markdown.
+
+## ADR-007 — Shared audience rules, lazy scheduled publishing
+
+**Decision.** News, events, documents and service links share one audience
+model (`ALL` / `DEPARTMENT` / `LOCATION` / `ROLE`, no rows = everyone) and one
+Prisma `where` builder (`audienceWhere`). Relations without a location column
+opt out with `withLocation: false`. Scheduled articles are promoted to
+`PUBLISHED` lazily by `publishDueArticles()` whenever the news list or dashboard
+is read, so Phase 2 needs no scheduler.
+
+**Consequences.** One tested function governs every visibility decision;
+search results can never leak targeted content. Phase 4 may add a cron for
+exact-minute publishing and notifications.
+
+## ADR-008 — Document files behind an authorising route
+
+**Decision.** Uploads go through a Server Action (body limit raised to 52 MB)
+into the private `documents` bucket with the key
+`<documentId>/v<n>/<safe file name>` and a SHA-256 checksum. Downloads are
+only reachable via `GET /documents/:slug/download?v=N`, which applies the
+access rules, writes `DocumentAccessLog` for sensitive documents, then 302s to
+a 60-second signed URL. MIME types are allow-listed; file names are sanitised.
+
+**Consequences.** No public URLs exist for protected files; access is auditable
+per user and version. Virus scanning and preview rendering are left for later.
+
+## ADR-009 — Playwright signs in once per run
+
+**Decision.** A `setup` project authenticates the seed administrator and stores
+the session; feature specs reuse it via `storageState`. The wrong-password test
+uses a non-existent account so it never trips the real lockout counter.
+
+**Consequences.** Fewer logins per run (no interference with the login
+rate-limiter/lockout) and faster suites.
+
+## ADR-011 — Anonymous feedback is anonymous by construction
+
+**Decision.** When a submission is anonymous (and the `feedback.allowAnonymous`
+setting permits it), `authorId` is never written, the audit entry has
+`actorId = null`, and no notification is ever addressed to the submitter. The
+submitter receives a reference (`FB-YYYY-NNNNN`) as their only handle.
+Reviewer queries map the author to `null` for anonymous rows before returning,
+and the reply option is replaced by internal notes only.
+
+**Consequences.** Nothing in the database can de-anonymise a submission, so no
+UI bug can leak it. The trade-off: anonymous submitters cannot see replies;
+the confirmation message tells them so. References are allocated with a
+retry-on-unique-violation loop because concurrent submissions can compute the
+same number.
+
+## ADR-012 — In-app notifications: targeted, not noisy
+
+**Decision.** Notifications are rows created by domain services through one
+helper (`notifyUsers` / `notifyAudience`), which de-duplicates recipients,
+skips the actor, and honours per-type opt-outs in `NotificationPreference`.
+Triggers: urgent/important or mandatory-read news on publish; mandatory
+documents on upload/new version; events on publish (audience) and RSVP
+(organiser); feedback submission (reviewers) and status/reply changes
+(named submitter); recognition (moderators, recipient, author). Routine news is
+not pushed. The unread badge is a server component rendered per request.
+
+**Consequences.** Email delivery can be added later as a second channel inside
+the same helper using the existing `email` preference flag.
+
+## ADR-010 — Brand tokens from the CdM Look & Feel guide
+
+**Context.** The official guide defines five colours (blue `#2E2E6F`, black
+`#1F140F`, grey `#A1A1AC`, orange `#FF9012`, white) and the Dax typeface with
+Fira Sans as web fallback.
+
+**Decision.** The semantic tokens keep their names (`--primary`, `--accent`,
+`--gold`, `--sidebar`, …) and are remapped: blue is primary and the sidebar
+surface, orange is the single accent/highlight colour, text is the brand black.
+Because orange on white is ~2.2:1, **links are blue** and orange is reserved for
+buttons, badges and icons, with dark text on orange surfaces. Muted text uses a
+darker derivative of the brand grey (`#62626E`) so it passes AA; the official
+grey is used only for borders and icons. Headings render in brand blue.
+
+**Consequences.** The whole UI re-themes from one file; the component code did
+not change apart from link classes. Dax is self-hosted through
+`next/font/local` from `public/fonts/dax/` (CdM-licensed TTF/OTF; convert to
+WOFF2 when tooling is available), with Fira Sans as fallback. The official
+logo PNGs (`public/brand/logo.png`, `logo-white.png`) are embedded with
+`next/image`; the traced white SVG was deliberately not used, as the guide
+warns it does not match the original.

@@ -1,0 +1,182 @@
+import { ArrowLeft, Pencil } from "lucide-react";
+import type { Metadata } from "next";
+import Link from "next/link";
+import { notFound } from "next/navigation";
+import { getLocale, getTranslations } from "next-intl/server";
+import { Avatar } from "@/components/ui/avatar";
+import { Badge } from "@/components/ui/badge";
+import { buttonVariants } from "@/components/ui/button";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { requirePermission } from "@/lib/auth/principal";
+import { formatDate } from "@/lib/format";
+import { getEmployeeDetail } from "@/modules/directory/queries";
+
+interface ProfilePageProps {
+  params: Promise<{ userId: string }>;
+}
+
+export async function generateMetadata({ params }: ProfilePageProps): Promise<Metadata> {
+  const { userId } = await params;
+  const viewer = await requirePermission("directory:view");
+  const employee = await getEmployeeDetail(userId, viewer.principal);
+  return { title: employee?.displayName ?? "" };
+}
+
+function birthdayLabel(date: Date, locale: string): string {
+  return new Intl.DateTimeFormat(locale === "en" ? "en-GB" : "pt-PT", {
+    day: "numeric",
+    month: "long",
+    timeZone: "UTC",
+  }).format(date);
+}
+
+export default async function EmployeeProfilePage({ params }: ProfilePageProps) {
+  const { userId } = await params;
+  const viewer = await requirePermission("directory:view");
+  const employee = await getEmployeeDetail(userId, viewer.principal);
+  if (!employee) notFound();
+
+  const locale = await getLocale();
+  const t = await getTranslations("directory");
+  const isSelf = viewer.id === employee.userId;
+
+  const facts: { label: string; value: string }[] = [
+    { label: t("fields.email"), value: employee.email },
+    ...(employee.phoneExt
+      ? [{ label: t("fields.extension"), value: employee.phoneExt }]
+      : []),
+    ...(employee.mobilePhone
+      ? [{ label: t("fields.mobile"), value: employee.mobilePhone }]
+      : []),
+    ...(employee.location
+      ? [{ label: t("fields.location"), value: employee.location.name }]
+      : []),
+    ...(employee.hireDate
+      ? [{ label: t("fields.hireDate"), value: formatDate(employee.hireDate, locale) }]
+      : []),
+    ...(employee.birthDate
+      ? [
+          {
+            label: t("fields.birthday"),
+            value: birthdayLabel(employee.birthDate, locale),
+          },
+        ]
+      : []),
+  ];
+
+  return (
+    <div className="space-y-6">
+      <Link
+        href="/directory"
+        className="text-primary inline-flex items-center gap-1 text-sm hover:underline"
+      >
+        <ArrowLeft className="size-4" aria-hidden="true" />
+        {t("backToDirectory")}
+      </Link>
+
+      <header className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+        <div className="flex items-center gap-4">
+          <Avatar name={employee.displayName} size="lg" />
+          <div>
+            <h1 className="text-2xl font-semibold tracking-tight">
+              {employee.displayName}
+            </h1>
+            {employee.jobTitle ? (
+              <p className="text-muted-foreground">{employee.jobTitle}</p>
+            ) : null}
+            {employee.department ? (
+              <Link
+                href={`/departments/${employee.department.slug}`}
+                className="mt-1 inline-block"
+              >
+                <Badge variant="info">{employee.department.name}</Badge>
+              </Link>
+            ) : null}
+          </div>
+        </div>
+        {isSelf ? (
+          <Link href="/profile" className={buttonVariants({ variant: "secondary" })}>
+            <Pencil aria-hidden="true" />
+            {t("editOwnProfile")}
+          </Link>
+        ) : null}
+      </header>
+
+      <div className="grid gap-6 lg:grid-cols-3">
+        <Card className="lg:col-span-2">
+          <CardHeader>
+            <CardTitle>{t("contact")}</CardTitle>
+          </CardHeader>
+          <CardContent>
+            <dl className="grid gap-x-6 gap-y-3 sm:grid-cols-2">
+              {facts.map((fact) => (
+                <div key={fact.label}>
+                  <dt className="text-muted-foreground text-xs uppercase">
+                    {fact.label}
+                  </dt>
+                  <dd className="text-sm">{fact.value}</dd>
+                </div>
+              ))}
+            </dl>
+            {employee.bio ? (
+              <p className="mt-5 text-sm whitespace-pre-line">{employee.bio}</p>
+            ) : null}
+            {employee.skills.length > 0 ? (
+              <ul className="mt-4 flex flex-wrap gap-1.5" aria-label={t("fields.skills")}>
+                {employee.skills.map((skill) => (
+                  <li key={skill}>
+                    <Badge>{skill}</Badge>
+                  </li>
+                ))}
+              </ul>
+            ) : null}
+          </CardContent>
+        </Card>
+
+        <Card>
+          <CardHeader>
+            <CardTitle>{t("reportingLine")}</CardTitle>
+          </CardHeader>
+          <CardContent className="space-y-4 text-sm">
+            <div>
+              <p className="text-muted-foreground text-xs uppercase">
+                {t("fields.manager")}
+              </p>
+              {employee.manager ? (
+                <Link
+                  href={`/directory/${employee.manager.userId}`}
+                  className="hover:underline"
+                >
+                  {employee.manager.displayName}
+                </Link>
+              ) : (
+                <p className="text-muted-foreground">—</p>
+              )}
+            </div>
+            <div>
+              <p className="text-muted-foreground text-xs uppercase">
+                {t("fields.reports")}
+              </p>
+              {employee.reports.length === 0 ? (
+                <p className="text-muted-foreground">—</p>
+              ) : (
+                <ul className="space-y-1">
+                  {employee.reports.map((report) => (
+                    <li key={report.userId}>
+                      <Link
+                        href={`/directory/${report.userId}`}
+                        className="hover:underline"
+                      >
+                        {report.displayName}
+                      </Link>
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </div>
+          </CardContent>
+        </Card>
+      </div>
+    </div>
+  );
+}

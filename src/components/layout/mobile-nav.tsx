@@ -1,0 +1,80 @@
+"use client";
+
+import { Menu, X } from "lucide-react";
+import { useTranslations } from "next-intl";
+import { useEffect, useId, useState } from "react";
+import { Button } from "@/components/ui/button";
+import { Brand } from "./brand";
+import type { NavItem } from "./nav-items";
+import { SidebarNav } from "./sidebar";
+
+interface MobileNavProps {
+  items: readonly NavItem[];
+}
+
+/** Off-canvas drawer for small screens. Closes on Escape and on navigation. */
+export function MobileNav({ items }: MobileNavProps) {
+  const [open, setOpen] = useState(false);
+  const t = useTranslations("nav");
+  const drawerId = useId();
+
+  useEffect(() => {
+    if (!open) return;
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key === "Escape") setOpen(false);
+    };
+    document.addEventListener("keydown", onKey);
+    document.body.style.overflow = "hidden";
+    return () => {
+      document.removeEventListener("keydown", onKey);
+      document.body.style.overflow = "";
+    };
+  }, [open]);
+
+  return (
+    <div className="lg:hidden">
+      <Button
+        variant="ghost"
+        size="icon"
+        aria-label={t("openMenu")}
+        aria-expanded={open}
+        aria-controls={drawerId}
+        onClick={() => setOpen(true)}
+      >
+        <Menu className="size-5" />
+      </Button>
+
+      {open ? (
+        <div className="fixed inset-0 z-50 flex">
+          {/* Backdrop: pointer-only dismiss; keyboard users have Escape and the close button. */}
+          <div
+            className="absolute inset-0 bg-black/50"
+            aria-hidden="true"
+            onClick={() => setOpen(false)}
+          />
+          <div
+            id={drawerId}
+            role="dialog"
+            aria-modal="true"
+            aria-label={t("mainNavigation")}
+            className="bg-sidebar relative flex h-full w-72 max-w-[85vw] flex-col shadow-xl"
+          >
+            <div className="border-sidebar-border flex h-16 items-center justify-between border-b px-4">
+              <Brand />
+              <Button
+                variant="ghost"
+                size="icon"
+                className="text-sidebar-foreground hover:bg-white/10 hover:text-white"
+                aria-label={t("closeMenu")}
+                onClick={() => setOpen(false)}
+              >
+                <X className="size-5" />
+              </Button>
+            </div>
+            <SidebarNav items={items} onNavigate={() => setOpen(false)} />
+          </div>
+        </div>
+      ) : null}
+    </div>
+  );
+}

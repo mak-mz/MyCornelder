@@ -1,0 +1,79 @@
+"use client";
+
+import Link from "next/link";
+import { usePathname } from "next/navigation";
+import { useTranslations } from "next-intl";
+import { cn } from "@/lib/utils";
+import { Brand } from "./brand";
+import { NAV_ICONS } from "./nav-icons";
+import { type NavItem, isActivePath } from "./nav-items";
+
+interface SidebarNavProps {
+  items: readonly NavItem[];
+  onNavigate?: () => void;
+}
+
+/** Navigation list shared by the desktop sidebar and the mobile drawer. */
+export function SidebarNav({ items, onNavigate }: SidebarNavProps) {
+  const pathname = usePathname();
+  const t = useTranslations("nav");
+
+  return (
+    <nav aria-label={t("mainNavigation")} className="flex-1 overflow-y-auto px-3 py-2">
+      <ul className="flex flex-col gap-0.5">
+        {items.map((item) => {
+          const active = isActivePath(pathname, item.href);
+          const Icon = NAV_ICONS[item.key];
+          return (
+            <li key={item.key}>
+              <Link
+                href={item.href}
+                onClick={onNavigate}
+                aria-current={active ? "page" : undefined}
+                className={cn(
+                  "group flex items-center gap-3 rounded-md px-3 py-2 text-sm font-medium transition-colors",
+                  active
+                    ? "bg-sidebar-active text-sidebar-active-foreground"
+                    : "text-sidebar-foreground hover:bg-white/8 hover:text-white",
+                )}
+              >
+                <Icon
+                  className={cn(
+                    "size-[18px] shrink-0",
+                    active
+                      ? "text-gold"
+                      : "text-sidebar-foreground/80 group-hover:text-white",
+                  )}
+                  aria-hidden="true"
+                />
+                {t(item.key)}
+              </Link>
+            </li>
+          );
+        })}
+      </ul>
+    </nav>
+  );
+}
+
+interface SidebarProps {
+  items: readonly NavItem[];
+}
+
+/** Fixed desktop sidebar (hidden below `lg`). */
+export function Sidebar({ items }: SidebarProps) {
+  const t = useTranslations("app");
+
+  return (
+    <aside className="lg:border-sidebar-border lg:bg-sidebar hidden lg:fixed lg:inset-y-0 lg:left-0 lg:flex lg:w-64 lg:flex-col lg:border-r">
+      <div className="border-sidebar-border flex h-16 items-center border-b px-5">
+        <Brand withTagline />
+      </div>
+      <SidebarNav items={items} />
+      <div className="border-sidebar-border text-sidebar-foreground/70 border-t px-5 py-4 text-[11px] leading-relaxed">
+        <p>{t("company")}</p>
+        <p>{t("tagline")}</p>
+      </div>
+    </aside>
+  );
+}

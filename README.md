@@ -1,36 +1,175 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# MyCornelder
 
-## Getting Started
+Corporate intranet for **Cornelder de Moçambique, S.A.**
 
-First, run the development server:
+> _Tudo o que precisa, num só lugar._ — _A nossa equipa. O nosso espaço._
+
+## Stack
+
+| Layer      | Choice                                                                            |
+| ---------- | --------------------------------------------------------------------------------- |
+| Framework  | Next.js 16 (App Router, Server Actions, Proxy) + TypeScript                       |
+| UI         | Tailwind CSS v4, in-house accessible component primitives, lucide icons           |
+| Data       | PostgreSQL on Supabase, Prisma 7 (`@prisma/adapter-pg`)                           |
+| Auth       | Auth.js v5 — credentials provider, Argon2id hashing, JWT sessions; Entra ID-ready |
+| Validation | Zod at every boundary (env, forms, actions)                                       |
+| i18n       | next-intl — `pt` default, `en` prepared                                           |
+| Tests      | Vitest (+ Testing Library), Playwright                                            |
+| Deploy     | Docker multi-stage image (Next standalone), `docker-compose.yml`                  |
+
+Architecture notes live in [`docs/DECISIONS.md`](docs/DECISIONS.md).
+
+## Project layout
+
+```
+prisma/               schema, migrations, seed
+messages/             UI strings (pt.json, en.json)
+src/app/              routes — (auth) login, (app) authenticated shell, api/auth
+src/components/ui     design-system primitives (button, input, card, badge, …)
+src/components/layout sidebar, topbar, mobile nav, user menu, nav config
+src/lib/              env, db, auth (config, provider, principal/DAL), audit, logger
+src/modules/          domain logic — authorization (permissions, pure policy)
+src/generated/prisma  Prisma client (generated, git-ignored)
+e2e/                  Playwright journeys
+```
+
+Authorisation rule of thumb: **the UI hides, the server denies.** Every page and
+action goes through `requireUser()` / `requirePermission()` in
+`src/lib/auth/principal.ts`, which re-reads roles from the database per request.
+
+## Local setup
+
+Prerequisites: Node.js 22+, npm 10+, a Supabase project (PostgreSQL 15+).
+
+```bash
+cp .env.example .env
+```
+
+Fill in `.env`:
+
+| Variable                                     | Purpose                                                                                                  |
+| -------------------------------------------- | -------------------------------------------------------------------------------------------------------- |
+| `DATABASE_URL`                               | Pooled connection (Supavisor, port 6543, `?pgbouncer=true`) used by the app                              |
+| `DIRECT_URL`                                 | Direct connection (port 5432) used by migrations and the seed                                            |
+| `AUTH_SECRET`                                | `openssl rand -base64 32`                                                                                |
+| `AUTH_URL`                                   | Public origin, e.g. `http://localhost:3000`                                                              |
+| `SEED_ADMIN_EMAIL` / `SEED_ADMIN_PASSWORD`   | First System Administrator created by the seed                                                           |
+| `SEED_DEFAULT_PASSWORD`                      | Password for the sample employees                                                                        |
+| `SUPABASE_URL` / `SUPABASE_SERVICE_ROLE_KEY` | Private object storage for documents (Project Settings → API). Optional: uploads stay disabled until set |
+
+Then:
+
+```bash
+npm install
+```
+
+```bash
+npm run db:migrate -- --name init
+```
+
+```bash
+npm run db:seed
+```
 
 ```bash
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Open <http://localhost:3000> and sign in with the seed administrator.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Scripts
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+| Script                                                                       | What it does                                                      |
+| ---------------------------------------------------------------------------- | ----------------------------------------------------------------- |
+| `npm run dev` / `build` / `start`                                            | Next.js lifecycle (`build` runs `prisma generate` first)          |
+| `npm run typecheck`                                                          | `tsc --noEmit`                                                    |
+| `npm run lint` / `format` / `format:check`                                   | ESLint / Prettier                                                 |
+| `npm test` / `test:watch` / `test:coverage`                                  | Vitest unit tests (80 % line threshold)                           |
+| `npm run test:e2e`                                                           | Playwright (needs `npx playwright install` once, and seeded data) |
+| `npm run db:generate` / `db:migrate` / `db:deploy` / `db:seed` / `db:studio` | Prisma                                                            |
+| `npm run check`                                                              | typecheck + lint + unit tests                                     |
 
-## Learn More
+## Seed data
 
-To learn more about Next.js, take a look at the following resources:
+The seed is idempotent. It creates all permissions and the six system roles
+(Colaborador, Gestor de Departamento, Recursos Humanos, Comunicação, Gestor
+Documental, Administrador de Sistema), two locations, nine departments, the
+administrator from `SEED_ADMIN_*`, six sample employees covering every role
+(with birthdays and hire dates for the celebrations widget), five document
+folders, four published news articles (one with mandatory read confirmation),
+eight service links across five categories, three upcoming events, two recognition
+posts, and the news / service / feedback categories.
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+## Document storage
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+Files live in the private Supabase Storage buckets `documents` (50 MB limit)
+and `media` (10 MB, images). The app is the only principal: every download goes
+through `GET /documents/:slug/download`, which checks the access rules
+server-side, logs sensitive access, and redirects to a 60-second signed URL.
+Storage keys are never rendered. Create the buckets once with:
 
-## Deploy on Vercel
+```sql
+insert into storage.buckets (id, name, public, file_size_limit)
+values ('documents', 'documents', false, 52428800), ('media', 'media', false, 10485760)
+on conflict (id) do nothing;
+```
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+## Brand (Look & Feel)
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+Tokens in `src/app/globals.css` follow the Cornelder de Moçambique guide:
+**Azul Cornelder `#2E2E6F`** dominates (headers, sidebar, headings, links),
+**Laranja `#FF9012`** is the accent (action buttons, highlights, active icons —
+never small text on white), **Preto `#1F140F`** is body text, **Cinzento
+`#A1A1AC`** is for lines and icons. Derived tints (muted text, soft
+backgrounds) are documented next to the tokens.
+
+Typography: the corporate typeface **Dax** (Light 300, Regular/Italic 400,
+Medium 500, Bold 700, Black 900) is self-hosted from `public/fonts/dax/` via
+`next/font/local` in `src/app/layout.tsx`, with **Fira Sans** as the approved
+fallback. The font files are licensed to Cornelder de Moçambique — keep the
+repository private.
+
+Logos: the official artwork is embedded, never redrawn —
+`public/brand/logo.png` (colour, on light surfaces) and
+`public/brand/logo-white.png` (exact white copy, on blue surfaces) through
+`src/components/layout/brand.tsx`; `src/app/favicon.ico` / `icon.png` carry the
+symbol. To replace them, overwrite the files and keep the aspect ratios.
+
+## Security
+
+- Argon2id password hashing; login rate-limiting (10 attempts / 15 min per IP+e-mail); lockout after 5 failed attempts.
+- Server-side authorisation on every page and action; JWT carries only the user id.
+- Audit log for authentication events (success, failure, lockout, rate-limit, logout).
+- Security headers (`X-Frame-Options`, `nosniff`, HSTS, Referrer-Policy, Permissions-Policy); `X-Powered-By` disabled.
+- Secrets only via environment variables, validated at startup (`src/lib/env.ts`).
+
+## Deployment
+
+```bash
+docker compose build
+```
+
+```bash
+docker compose run --rm migrate
+```
+
+```bash
+docker compose up -d
+```
+
+The image runs as a non-root user, exposes port 3000 and includes a health
+check on `/login`. Set `AUTH_URL` to the public HTTPS origin and keep
+`AUTH_TRUST_HOST=true` behind a reverse proxy.
+
+## Administrator setup
+
+1. Sign in with the `SEED_ADMIN_*` account and change its password (profile page — Phase 2).
+2. Create real employees and assign roles from **Administração** (Phase 4 UI; until then use Prisma Studio: `npm run db:studio`).
+3. Rotate `AUTH_SECRET` and all seed passwords before going live.
+
+## Roadmap
+
+- **Phase 1 — Foundation** ✅ project setup, schema, auth, RBAC, app shell
+- **Phase 2 — Core intranet** ✅ data-driven dashboard, news with editorial workflow and audience targeting, directory with privacy controls, department pages, document centre with versions, acknowledgements and signed downloads
+- **Phase 3 — Engagement** ✅ events with list/calendar views and RSVP (capacity-aware), configurable services and quick links, feedback with anonymous submissions and a reviewer workflow, moderated recognition wall, in-app notifications with unread badge
+- **Phase 4 — Administration & hardening** admin UI, audit viewer, search, a11y/perf/security review
