@@ -20,7 +20,7 @@
     "db:seed": "prisma db seed",
     "db:studio": "prisma studio",
     "check": "npm run typecheck && npm run lint && npm run test",
-    "vercel-build": "prisma generate && prisma migrate deploy && next build"
+    "vercel-build": "node scripts/check-deploy-env.mjs && prisma generate && prisma migrate deploy && next build"
   },
   "dependencies": {
     "@auth/prisma-adapter": "^2.11.3",
