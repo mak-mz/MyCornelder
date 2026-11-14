@@ -100,6 +100,11 @@ folders, four published news articles (one with mandatory read confirmation),
 eight service links across five categories, three upcoming events, two recognition
 posts, and the news / service / feedback categories.
 
+> **The seed resets role permissions.** Each run rewrites every system role's
+> permission list from `prisma/seed.ts`. Changes made in **Administração →
+> Funções e permissões** are lost when the seed is re-run. Run the seed only on
+> a fresh database, or copy permission changes into the seed first.
+
 ## Document storage
 
 Files live in the private Supabase Storage buckets `documents` (50 MB limit)
@@ -139,8 +144,10 @@ symbol. To replace them, overwrite the files and keep the aspect ratios.
 
 - Argon2id password hashing; login rate-limiting (10 attempts / 15 min per IP+e-mail); lockout after 5 failed attempts.
 - Server-side authorisation on every page and action; JWT carries only the user id.
-- Audit log for authentication events (success, failure, lockout, rate-limit, logout).
-- Security headers (`X-Frame-Options`, `nosniff`, HSTS, Referrer-Policy, Permissions-Policy); `X-Powered-By` disabled.
+- Audit log for authentication, user and role administration, settings, documents and content changes, with a filterable viewer at `/admin/audit`.
+- Content-Security-Policy with a per-request nonce, set in `src/proxy.ts`: scripts only from this origin with the nonce, no framing, no plugins, forms post only to this origin.
+- Static security headers (`X-Frame-Options`, `nosniff`, HSTS, Referrer-Policy, Permissions-Policy); `X-Powered-By` disabled.
+- Password lifecycle: administrators issue 14-character temporary passwords; the employee must change it at first sign-in. The policy requires 10+ characters, mixed case and a digit, and rejects the e-mail name. Changing or resetting a password ends every existing session.
 - Secrets only via environment variables, validated at startup (`src/lib/env.ts`).
 
 ## Deployment
@@ -163,13 +170,15 @@ check on `/login`. Set `AUTH_URL` to the public HTTPS origin and keep
 
 ## Administrator setup
 
-1. Sign in with the `SEED_ADMIN_*` account and change its password (profile page — Phase 2).
-2. Create real employees and assign roles from **Administração** (Phase 4 UI; until then use Prisma Studio: `npm run db:studio`).
-3. Rotate `AUTH_SECRET` and all seed passwords before going live.
+1. Sign in with the `SEED_ADMIN_*` account and change its password from the user menu (**Alterar palavra-passe**).
+2. In **Administração → Utilizadores**, create real employees and assign roles. Each new account shows a temporary password once; give it to the employee through a secure channel.
+3. Review **Funções e permissões**, **Departamentos** and **Definições** (anonymous feedback, recognition moderation, birthdays on the dashboard).
+4. Rotate `AUTH_SECRET` and deactivate or re-password every seed account before going live.
+5. If the dev server keeps reloading after a Prisma schema change, stop it and delete `.next`; the dev cache can hold the old client.
 
 ## Roadmap
 
 - **Phase 1 — Foundation** ✅ project setup, schema, auth, RBAC, app shell
 - **Phase 2 — Core intranet** ✅ data-driven dashboard, news with editorial workflow and audience targeting, directory with privacy controls, department pages, document centre with versions, acknowledgements and signed downloads
 - **Phase 3 — Engagement** ✅ events with list/calendar views and RSVP (capacity-aware), configurable services and quick links, feedback with anonymous submissions and a reviewer workflow, moderated recognition wall, in-app notifications with unread badge
-- **Phase 4 — Administration & hardening** admin UI, audit viewer, search, a11y/perf/security review
+- **Phase 4 — Administration & hardening** ✅ administration hub (users, roles and permissions, departments, settings), temporary-password lifecycle with forced change and session revocation, audit log viewer, global search across news, documents, people and events, nonce-based Content-Security-Policy, mobile search entry

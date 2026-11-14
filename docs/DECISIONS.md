@@ -158,3 +158,52 @@ WOFF2 when tooling is available), with Fira Sans as fallback. The official
 logo PNGs (`public/brand/logo.png`, `logo-white.png`) are embedded with
 `next/image`; the traced white SVG was deliberately not used, as the guide
 warns it does not match the original.
+
+## ADR-013 — Nonce-based Content-Security-Policy set in the proxy
+
+**Context.** A static policy cannot allow Next.js's inline bootstrap scripts
+without `'unsafe-inline'`, which defeats the point of a script policy.
+
+**Decision.** `src/proxy.ts` generates a nonce per request and sets the policy
+from `src/lib/security/csp.ts` on both the request (so Next.js stamps the nonce
+on its own scripts) and the response. Scripts need the nonce, with
+`'strict-dynamic'` so they can load their chunks. Styles keep `'unsafe-inline'`
+because React `style` attributes are inline styles and cannot execute code.
+Development adds only `'unsafe-eval'` and WebSocket connections for Fast
+Refresh. The static headers stay in `next.config.ts`.
+
+**Consequences.** Every page is rendered per request, which the app already
+does (ADR-002). Third-party scripts or embeds need an explicit policy change.
+
+## ADR-014 — Temporary passwords, forced change and session revocation
+
+**Context.** Administrators create accounts, and there is no e-mail delivery
+yet for invitation links.
+
+**Decision.** Creating a user or resetting a password generates a 14-character
+temporary password from a secure random source, shown once to the
+administrator, and sets `mustChangePassword`. The app layout sends such users
+to `/change-password` until they choose a password that passes the policy.
+Changing or resetting a password sets `passwordChangedAt`. The Data Access
+Layer rejects any session whose JWT was issued before that moment, with a two-
+second allowance for clock rounding, so old sessions end on their next request.
+
+**Consequences.** No session store is needed for revocation. The proxy only
+checks that a cookie exists, so the login page, not the proxy, decides whether a
+visitor is really signed in. Invitation e-mails can replace the on-screen
+password later without changing the lifecycle.
+
+## ADR-015 — Module behaviour switches in a typed settings table
+
+**Context.** Some behaviour is a business choice that administrators should be
+able to change without a deployment: anonymous feedback, recognition
+moderation, birthdays on the dashboard.
+
+**Decision.** `src/modules/settings/service.ts` declares each switch with a
+default of on. Values live in the `Setting` table and are read per request.
+Saving writes an audit entry. Modules read their switch through the service,
+never the table directly.
+
+**Consequences.** A new switch needs a code change to declare it, which keeps
+the list reviewed and typed. Turning a switch off never deletes existing data;
+for example, earlier anonymous feedback stays anonymous.

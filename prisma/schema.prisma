@@ -22,18 +22,21 @@ enum UserStatus {
 }
 
 model User {
-  id              String     @id @default(cuid())
-  email           String     @unique
-  passwordHash    String?
-  status          UserStatus @default(ACTIVE)
-  emailVerifiedAt DateTime?
-  lastLoginAt     DateTime?
-  failedLogins    Int        @default(0)
-  lockedUntil     DateTime?
-  locale          String     @default("pt")
-  createdAt       DateTime   @default(now())
-  updatedAt       DateTime   @updatedAt
-  deletedAt       DateTime?
+  id                 String     @id @default(cuid())
+  email              String     @unique
+  passwordHash       String?
+  status             UserStatus @default(ACTIVE)
+  emailVerifiedAt    DateTime?
+  lastLoginAt        DateTime?
+  failedLogins       Int        @default(0)
+  /// Set when an administrator issues a temporary password.
+  mustChangePassword Boolean    @default(false)
+  passwordChangedAt  DateTime?
+  lockedUntil        DateTime?
+  locale             String     @default("pt")
+  createdAt          DateTime   @default(now())
+  updatedAt          DateTime   @updatedAt
+  deletedAt          DateTime?
 
   profile             EmployeeProfile?
   roles               UserRole[]

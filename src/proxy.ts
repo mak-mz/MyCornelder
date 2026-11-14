@@ -1,10 +1,11 @@
 import NextAuth from "next-auth";
 import { NextResponse } from "next/server";
 import { authConfig } from "@/lib/auth/config";
+import { buildContentSecurityPolicy } from "@/lib/security/csp";
 
 const { auth } = NextAuth(authConfig);
 
-const PUBLIC_PATHS = ["/login", "/forgot-password", "/reset-password"];
+const PUBLIC_PATHS = ["/login"];
 
 function isPublicPath(pathname: string): boolean {
   return PUBLIC_PATHS.some(
@@ -13,9 +14,12 @@ function isPublicPath(pathname: string): boolean {
 }
 
 /**
- * Optimistic session check: redirects anonymous visitors to the login page and
- * signed-in users away from it. Real authorisation happens server-side in the
- * Data Access Layer (`@/lib/auth/principal`), never here.
+ * 1. Per-request nonce + Content-Security-Policy (Next applies the nonce to its
+ *    own scripts when it finds the policy on the request headers).
+ * 2. Optimistic session check: anonymous visitors go to the login page. Real
+ *    authorisation happens in the Data Access Layer, never here. Signed-in users
+ *    are *not* bounced away from /login here: a cookie can belong to a revoked or
+ *    deactivated session, which only the DAL can tell — the login page does it.
  */
 export const proxy = auth((request) => {
   const { pathname, search } = request.nextUrl;
@@ -27,11 +31,15 @@ export const proxy = auth((request) => {
     return NextResponse.redirect(loginUrl);
   }
 
-  if (isLoggedIn && pathname === "/login") {
-    return NextResponse.redirect(new URL("/", request.nextUrl.origin));
-  }
+  const nonce = Buffer.from(crypto.randomUUID()).toString("base64");
+  const policy = buildContentSecurityPolicy(nonce, process.env.NODE_ENV !== "production");
+  const requestHeaders = new Headers(request.headers);
+  requestHeaders.set("x-nonce", nonce);
+  requestHeaders.set("Content-Security-Policy", policy);
 
-  return NextResponse.next();
+  const response = NextResponse.next({ request: { headers: requestHeaders } });
+  response.headers.set("Content-Security-Policy", policy);
+  return response;
 });
 
 export const config = {

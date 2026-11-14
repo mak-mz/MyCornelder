@@ -1,6 +1,6 @@
 "use client";
 
-import { ChevronDown, LogOut, UserRound } from "lucide-react";
+import { ChevronDown, KeyRound, LogOut, UserRound } from "lucide-react";
 import Link from "next/link";
 import { useTranslations } from "next-intl";
 import { useEffect, useId, useRef, useState } from "react";
@@ -19,6 +19,7 @@ export function UserMenu({ displayName, jobTitle, photoUrl }: UserMenuProps) {
   const menuId = useId();
   const tUser = useTranslations("user");
   const tAuth = useTranslations("auth");
+  const tAccount = useTranslations("account");
 
   useEffect(() => {
     if (!open) return;
@@ -71,6 +72,15 @@ export function UserMenu({ displayName, jobTitle, photoUrl }: UserMenuProps) {
           >
             <UserRound className="text-muted-foreground size-4" aria-hidden="true" />
             {tUser("myProfile")}
+          </Link>
+          <Link
+            role="menuitem"
+            href="/change-password"
+            onClick={() => setOpen(false)}
+            className="hover:bg-surface-muted flex items-center gap-2 px-3 py-2 text-sm"
+          >
+            <KeyRound className="text-muted-foreground size-4" aria-hidden="true" />
+            {tAccount("link")}
           </Link>
           <form action={signOutAction}>
             <button

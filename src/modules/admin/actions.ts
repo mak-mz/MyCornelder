@@ -1,0 +1,179 @@
+"use server";
+
+import { revalidatePath } from "next/cache";
+import { redirect } from "next/navigation";
+import { getTranslations } from "next-intl/server";
+import { z } from "zod";
+import {
+  type ActionResult,
+  failure,
+  formDataToObject,
+  success,
+  zodFieldErrors,
+} from "@/lib/actions";
+import { writeAudit } from "@/lib/audit";
+import { requirePermission } from "@/lib/auth/principal";
+import { db } from "@/lib/db";
+import { logger } from "@/lib/logger";
+import { slugify, uniqueSlug } from "@/lib/slug";
+import { ALL_PERMISSION_KEYS } from "@/modules/authorization/permissions";
+import { BOOLEAN_SETTING_KEYS, saveBooleanSettings } from "@/modules/settings/service";
+
+const checkbox = z.preprocess((value) => value === "on" || value === true, z.boolean());
+const optionalText = (max: number) =>
+  z
+    .string()
+    .trim()
+    .max(max)
+    .transform((value) => (value === "" ? null : value))
+    .nullable();
+
+// ───────────────────────────── Role permissions ─────────────────────────────
+
+const rolePermissionsSchema = z.object({
+  roleKey: z.string().min(1),
+  permissions: z.preprocess(
+    (value) => (value === undefined ? [] : Array.isArray(value) ? value : [value]),
+    z.array(z.enum(ALL_PERMISSION_KEYS as [string, ...string[]])),
+  ),
+});
+
+/** The System Administrator role always keeps every permission (prevents lock-out). */
+export async function updateRolePermissionsAction(
+  _previous: ActionResult,
+  formData: FormData,
+): Promise<ActionResult> {
+  const admin = await requirePermission("admin:roles");
+  const t = await getTranslations("admin.roles");
+  const parsed = rolePermissionsSchema.safeParse(formDataToObject(formData));
+  if (!parsed.success || parsed.data.roleKey === "system_admin")
+    return failure(t("locked"));
+
+  const role = await db.role.findUnique({
+    where: { key: parsed.data.roleKey },
+    select: {
+      id: true,
+      permissions: { select: { permission: { select: { key: true } } } },
+    },
+  });
+  if (!role) return failure(t("error"));
+  const permissionIds = await db.permission.findMany({
+    where: { key: { in: parsed.data.permissions } },
+    select: { id: true },
+  });
+
+  try {
+    await db.$transaction([
+      db.rolePermission.deleteMany({ where: { roleId: role.id } }),
+      db.rolePermission.createMany({
+        data: permissionIds.map(({ id }) => ({ roleId: role.id, permissionId: id })),
+      }),
+    ]);
+    const before = role.permissions.map((p) => p.permission.key);
+    await writeAudit({
+      actorId: admin.id,
+      action: "role.permissions",
+      entityType: "Role",
+      entityId: role.id,
+      metadata: {
+        role: parsed.data.roleKey,
+        added: parsed.data.permissions.filter((key) => !before.includes(key)),
+        removed: before.filter((key) => !parsed.data.permissions.includes(key)),
+      },
+    });
+    revalidatePath("/admin/roles");
+    return success(undefined);
+  } catch (error: unknown) {
+    logger.error("admin.roles.update_failed", error);
+    return failure(t("error"));
+  }
+}
+
+// ───────────────────────────── Departments ─────────────────────────────
+
+const departmentSchema = z.object({
+  departmentId: z.string().optional(),
+  name: z.string().trim().min(2).max(120),
+  description: optionalText(2000),
+  parentId: optionalText(40),
+  headId: optionalText(40),
+  email: z
+    .string()
+    .trim()
+    .max(254)
+    .transform((value) => (value === "" ? null : value.toLowerCase()))
+    .pipe(z.string().email().nullable()),
+  phoneExt: optionalText(10),
+  sortOrder: z.coerce.number().int().min(0).max(9999).default(0),
+  isActive: checkbox,
+});
+
+export async function saveDepartmentAction(
+  _previous: ActionResult,
+  formData: FormData,
+): Promise<ActionResult> {
+  const admin = await requirePermission("departments:manage");
+  const t = await getTranslations("admin.departments");
+  const parsed = departmentSchema.safeParse(formDataToObject(formData));
+  if (!parsed.success) return failure(t("invalid"), zodFieldErrors(parsed.error));
+  const { departmentId, ...data } = parsed.data;
+  if (departmentId && data.parentId === departmentId) {
+    return failure(t("invalid"), { parentId: [t("selfParent")] });
+  }
+
+  try {
+    if (departmentId) {
+      await db.department.update({ where: { id: departmentId }, data });
+      await writeAudit({
+        actorId: admin.id,
+        action: "department.update",
+        entityType: "Department",
+        entityId: departmentId,
+      });
+    } else {
+      const base = slugify(data.name);
+      const taken = await db.department.findMany({
+        where: { slug: { startsWith: base } },
+        select: { slug: true },
+      });
+      const created = await db.department.create({
+        data: { ...data, slug: uniqueSlug(base, new Set(taken.map((row) => row.slug))) },
+        select: { id: true },
+      });
+      await writeAudit({
+        actorId: admin.id,
+        action: "department.create",
+        entityType: "Department",
+        entityId: created.id,
+      });
+    }
+    revalidatePath("/admin/departments");
+    revalidatePath("/departments");
+  } catch (error: unknown) {
+    logger.error("admin.departments.save_failed", error);
+    return failure(t("error"));
+  }
+  redirect("/admin/departments");
+}
+
+// ───────────────────────────── Settings ─────────────────────────────
+
+export async function saveSettingsAction(
+  _previous: ActionResult,
+  formData: FormData,
+): Promise<ActionResult> {
+  const admin = await requirePermission("admin:settings");
+  const t = await getTranslations("admin.settings");
+  const raw = formDataToObject(formData);
+  const values = Object.fromEntries(
+    BOOLEAN_SETTING_KEYS.map((key) => [key, raw[key] === "on"]),
+  ) as Record<(typeof BOOLEAN_SETTING_KEYS)[number], boolean>;
+  try {
+    await saveBooleanSettings(admin.id, values);
+    revalidatePath("/", "layout");
+    return success(undefined);
+  } catch (error: unknown) {
+    logger.error("admin.settings.save_failed", error);
+    return failure(t("error"));
+  }
+}

@@ -4,9 +4,9 @@ import createNextIntlPlugin from "next-intl/plugin";
 const withNextIntl = createNextIntlPlugin("./src/i18n/request.ts");
 
 /**
- * Security headers applied to every response.
- * CSP is kept moderate for Phase 1 (Next.js dev tooling needs inline scripts);
- * it is tightened with nonces in Phase 4 (hardening).
+ * Static security headers applied to every response. The Content-Security-
+ * Policy is not here: it carries a per-request nonce, so `src/proxy.ts` sets it
+ * (see `src/lib/security/csp.ts`).
  */
 const securityHeaders = [
   { key: "X-Frame-Options", value: "DENY" },

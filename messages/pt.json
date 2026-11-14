@@ -36,7 +36,8 @@
       "rateLimited": "Demasiadas tentativas. Tente novamente dentro de alguns minutos.",
       "accountLocked": "A conta está temporariamente bloqueada. Tente novamente mais tarde ou contacte o suporte de TI.",
       "generic": "Não foi possível iniciar sessão. Tente novamente."
-    }
+    },
+    "passwordChanged": "Palavra-passe alterada. Entre com a nova palavra-passe."
   },
   "user": {
     "myProfile": "O meu perfil",
@@ -50,7 +51,7 @@
     "upcomingEvents": "Próximos eventos",
     "quickLinks": "Acessos rápidos",
     "recentDocuments": "Documentos recentes",
-    "departmentUpdates": "Novidades do departamento",
+    "departmentUpdates": "Novidades de {department}",
     "pendingActions": "Acções pendentes",
     "noPendingActions": "Não tem acções pendentes.",
     "pendingRead": "Leitura obrigatória",
@@ -60,7 +61,6 @@
     "noEvents": "Sem eventos nas próximas duas semanas.",
     "noServices": "Ainda não há serviços configurados.",
     "noDocuments": "Ainda não há documentos disponíveis.",
-    "departmentUpdates": "Novidades de {department}",
     "noDepartmentNews": "Sem notícias do seu departamento.",
     "celebrations": "Aniversários e celebrações",
     "noCelebrations": "Sem celebrações esta semana.",
@@ -659,5 +659,236 @@
     "genericDescription": "Algo correu mal. Tente novamente ou contacte o suporte de TI.",
     "retry": "Tentar novamente",
     "goHome": "Ir para o início"
+  },
+  "account": {
+    "title": "Alterar palavra-passe",
+    "description": "Escolha uma palavra-passe nova e pessoal.",
+    "mustChange": "Está a usar uma palavra-passe temporária. Defina uma nova para continuar.",
+    "current": "Palavra-passe actual",
+    "new": "Nova palavra-passe",
+    "confirm": "Confirmar nova palavra-passe",
+    "policyHint": "Mínimo 10 caracteres, com maiúsculas, minúsculas e números. Não pode conter o seu nome de e-mail.",
+    "submit": "Alterar palavra-passe",
+    "saving": "A guardar…",
+    "back": "Voltar ao perfil",
+    "link": "Alterar palavra-passe",
+    "errors": {
+      "invalid": "Verifique os campos assinalados.",
+      "generic": "Não foi possível alterar a palavra-passe. Tente novamente.",
+      "currentWrong": "A palavra-passe actual está incorrecta.",
+      "mismatch": "As palavras-passe não coincidem.",
+      "same_as_current": "A nova palavra-passe tem de ser diferente da actual.",
+      "policy": {
+        "too_short": "Tem de ter pelo menos 10 caracteres.",
+        "mixed_case": "Tem de ter letras maiúsculas e minúsculas.",
+        "digit": "Tem de ter pelo menos um número.",
+        "contains_email": "Não pode conter o seu nome de e-mail."
+      }
+    }
+  },
+  "search": {
+    "title": "Pesquisa",
+    "label": "Pesquisar no MyCornelder",
+    "placeholder": "Notícias, documentos, colegas, eventos…",
+    "submit": "Pesquisar",
+    "tooShort": "Escreva pelo menos {min} caracteres.",
+    "empty": "Sem resultados para \"{q}\"",
+    "emptyHint": "Experimente outras palavras. Só aparecem conteúdos a que tem acesso.",
+    "count": "{count, plural, one {# resultado} other {# resultados}} para \"{q}\"",
+    "kinds": {
+      "news": "Notícias",
+      "document": "Documentos",
+      "person": "Pessoas",
+      "event": "Eventos"
+    }
+  },
+  "admin": {
+    "hub": {
+      "title": "Administração",
+      "description": "Gestão da plataforma, conteúdos e segurança.",
+      "links": {
+        "users": {
+          "title": "Utilizadores",
+          "description": "Contas, perfis, funções e palavras-passe."
+        },
+        "roles": {
+          "title": "Funções e permissões",
+          "description": "O que cada função pode fazer."
+        },
+        "departments": {
+          "title": "Departamentos",
+          "description": "Estrutura, responsáveis e estado."
+        },
+        "settings": {
+          "title": "Definições",
+          "description": "Feedback anónimo, moderação e painel."
+        },
+        "audit": {
+          "title": "Registo de auditoria",
+          "description": "Autenticação, alterações e acessos."
+        },
+        "news": {
+          "title": "Notícias",
+          "description": "Editorial, agendamentos e arquivo."
+        },
+        "documents": {
+          "title": "Documentos",
+          "description": "Carregar e gerir documentos."
+        },
+        "events": {
+          "title": "Eventos",
+          "description": "Criar e publicar eventos."
+        },
+        "services": {
+          "title": "Serviços",
+          "description": "Ligações rápidas e visibilidade."
+        },
+        "feedback": {
+          "title": "Feedback",
+          "description": "Triagem e resposta às submissões."
+        },
+        "recognition": {
+          "title": "Reconhecimento",
+          "description": "Moderação do mural."
+        }
+      }
+    },
+    "users": {
+      "title": "Utilizadores",
+      "description": "Crie contas, atribua funções e gira o acesso dos colaboradores.",
+      "new": "Novo utilizador",
+      "newDescription": "É gerada uma palavra-passe temporária que o colaborador terá de alterar no primeiro acesso.",
+      "searchPlaceholder": "Nome, e-mail ou n.º de colaborador…",
+      "allStatuses": "Todos os estados",
+      "allRoles": "Todas as funções",
+      "locked": "Bloqueado",
+      "never": "Nunca",
+      "created": "Utilizador criado.",
+      "saved": "Utilizador actualizado.",
+      "openUser": "Abrir utilizador",
+      "backToList": "Voltar aos utilizadores",
+      "create": "Criar utilizador",
+      "account": "Conta",
+      "failedLogins": "Tentativas falhadas",
+      "createdAt": "Criado em",
+      "resetPassword": "Gerar nova palavra-passe temporária",
+      "resetConfirm": "Gerar uma nova palavra-passe temporária? A actual deixa de funcionar e as sessões abertas terminam.",
+      "tempPasswordTitle": "Palavra-passe temporária",
+      "tempPasswordBody": "Comunique-a ao colaborador por um canal seguro. Só é mostrada agora e terá de ser alterada no primeiro acesso.",
+      "copy": "Copiar",
+      "copied": "Copiada",
+      "rolesReadOnly": "Apenas administradores com permissão de funções podem alterar as funções.",
+      "sameAsDepartment": "O departamento do colaborador",
+      "status": {
+        "ACTIVE": "Activo",
+        "SUSPENDED": "Suspenso",
+        "DEACTIVATED": "Desactivado",
+        "INVITED": "Convidado"
+      },
+      "columns": {
+        "user": "Utilizador",
+        "department": "Departamento",
+        "roles": "Funções",
+        "status": "Estado",
+        "lastLogin": "Último acesso"
+      },
+      "fields": {
+        "email": "E-mail",
+        "employeeNo": "N.º de colaborador",
+        "firstName": "Nome próprio",
+        "lastName": "Apelido",
+        "jobTitle": "Função",
+        "phoneExt": "Extensão",
+        "department": "Departamento",
+        "location": "Localização",
+        "manager": "Responsável directo",
+        "status": "Estado",
+        "birthDate": "Data de nascimento",
+        "hireDate": "Data de entrada",
+        "roles": "Funções",
+        "managedDepartment": "Departamento gerido"
+      },
+      "errors": {
+        "invalid": "Verifique os campos assinalados.",
+        "forbidden": "Não tem permissão para esta acção.",
+        "duplicateEmail": "Já existe um utilizador com este e-mail.",
+        "selfLockout": "Não pode desactivar a sua própria conta nem retirar-se a função de administrador.",
+        "roleRequired": "Seleccione pelo menos uma função.",
+        "generic": "Não foi possível concluir a acção. Tente novamente."
+      }
+    },
+    "roles": {
+      "title": "Funções e permissões",
+      "description": "As alterações aplicam-se de imediato a todos os utilizadores com a função.",
+      "permissions": "Permissões",
+      "editPermissions": "Ver e editar permissões ({count})",
+      "userCount": "{count, plural, one {# utilizador} other {# utilizadores}}",
+      "saved": "Permissões actualizadas.",
+      "locked": "A função Administrador de Sistema mantém sempre todas as permissões.",
+      "lockedHint": "Esta função tem sempre todas as permissões, para evitar que a plataforma fique sem administração.",
+      "error": "Não foi possível guardar. Tente novamente."
+    },
+    "departments": {
+      "title": "Gestão de departamentos",
+      "description": "Crie departamentos, defina responsáveis e a estrutura hierárquica.",
+      "new": "Novo departamento",
+      "members": "Membros",
+      "active": "Activo",
+      "inactive": "Inactivo",
+      "noParent": "Sem departamento superior",
+      "isActiveHint": "Departamentos inactivos deixam de aparecer no directório e nos filtros.",
+      "invalid": "Verifique os campos assinalados.",
+      "selfParent": "Um departamento não pode ser superior de si próprio.",
+      "error": "Não foi possível guardar. Tente novamente.",
+      "fields": {
+        "name": "Nome",
+        "parent": "Departamento superior",
+        "head": "Responsável",
+        "email": "E-mail",
+        "phoneExt": "Extensão",
+        "sortOrder": "Ordem",
+        "description": "Descrição",
+        "isActive": "Activo"
+      }
+    },
+    "settings": {
+      "title": "Definições",
+      "description": "Opções que controlam o comportamento dos módulos.",
+      "saved": "Definições guardadas.",
+      "error": "Não foi possível guardar. Tente novamente.",
+      "keys": {
+        "feedback_allowAnonymous": {
+          "label": "Permitir feedback anónimo",
+          "description": "Os colaboradores podem enviar submissões sem identificação."
+        },
+        "recognition_requireModeration": {
+          "label": "Moderar reconhecimentos",
+          "description": "Publicações de colaboradores aguardam aprovação antes de aparecer no mural."
+        },
+        "dashboard_showCelebrations": {
+          "label": "Mostrar aniversários no painel",
+          "description": "Respeita sempre as preferências de privacidade de cada colaborador."
+        }
+      }
+    },
+    "audit": {
+      "title": "Registo de auditoria",
+      "description": "Autenticação, administração, permissões, documentos e conteúdos.",
+      "category": "Categoria",
+      "allCategories": "Todas",
+      "actor": "Utilizador",
+      "actorPlaceholder": "Nome ou e-mail",
+      "from": "De",
+      "to": "Até",
+      "system": "Sistema / anónimo",
+      "view": "Ver",
+      "columns": {
+        "when": "Data",
+        "actor": "Utilizador",
+        "action": "Acção",
+        "entity": "Objecto",
+        "details": "Detalhes"
+      }
+    }
   }
 }

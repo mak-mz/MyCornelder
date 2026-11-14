@@ -2,6 +2,7 @@ import "server-only";
 import type { CurrentUser } from "@/lib/auth/principal";
 import { db } from "@/lib/db";
 import { can } from "@/modules/authorization/policy";
+import { getBooleanSetting } from "@/modules/settings/service";
 import {
   listPendingAcknowledgements,
   listRecentDocuments,
@@ -150,7 +151,10 @@ export async function getDashboardData(user: CurrentUser) {
       orderBy: [{ sortOrder: "asc" }, { title: "asc" }],
       take: 8,
     }),
-    can(principal, "recognition:view") ? listCelebrations(now) : Promise.resolve([]),
+    can(principal, "recognition:view") &&
+    (await getBooleanSetting("dashboard.showCelebrations"))
+      ? listCelebrations(now)
+      : Promise.resolve([]),
   ]);
 
   const featuredIds = new Set(featured.map((article) => article.id));

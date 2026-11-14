@@ -1,5 +1,7 @@
 import { Search } from "lucide-react";
+import Link from "next/link";
 import { useTranslations } from "next-intl";
+import { buttonVariants } from "@/components/ui/button";
 import type { CurrentUser } from "@/lib/auth/principal";
 import { Brand } from "./brand";
 import { MobileNav } from "./mobile-nav";
@@ -22,8 +24,12 @@ export function Topbar({ user, navItems }: TopbarProps) {
         <Brand tone="light" />
       </div>
 
-      {/* Global search lands in Phase 4; the control is present so the layout is final. */}
-      <div className="ml-auto hidden max-w-md flex-1 items-center md:flex">
+      <form
+        action="/search"
+        method="get"
+        role="search"
+        className="ml-auto hidden max-w-md flex-1 items-center md:flex"
+      >
         <label className="relative w-full">
           <span className="sr-only">{t("search")}</span>
           <Search
@@ -32,14 +38,26 @@ export function Topbar({ user, navItems }: TopbarProps) {
           />
           <input
             type="search"
-            disabled
+            name="q"
             placeholder={t("searchPlaceholder")}
-            className="border-border bg-surface-muted placeholder:text-muted-foreground h-10 w-full rounded-md border pr-3 pl-9 text-sm disabled:cursor-not-allowed"
+            className="border-border bg-surface-muted placeholder:text-muted-foreground focus-visible:border-ring focus-visible:outline-ring h-10 w-full rounded-md border pr-3 pl-9 text-sm focus-visible:outline-2"
           />
         </label>
-      </div>
+      </form>
 
       <div className="ml-auto flex items-center gap-1 md:ml-4">
+        {/* Small screens have no room for the search box; link to the search page. */}
+        <Link
+          href="/search"
+          aria-label={t("search")}
+          className={buttonVariants({
+            variant: "ghost",
+            size: "icon",
+            className: "md:hidden",
+          })}
+        >
+          <Search className="size-5" aria-hidden="true" />
+        </Link>
         <NotificationBell userId={user.id} />
         <UserMenu displayName={user.displayName} jobTitle={user.jobTitle} />
       </div>

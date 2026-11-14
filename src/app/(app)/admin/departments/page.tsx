@@ -1,0 +1,89 @@
+import { Plus } from "lucide-react";
+import type { Metadata } from "next";
+import Link from "next/link";
+import { getTranslations } from "next-intl/server";
+import { Badge } from "@/components/ui/badge";
+import { buttonVariants } from "@/components/ui/button";
+import { PageHeader } from "@/components/ui/page-header";
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeaderCell,
+  TableRow,
+} from "@/components/ui/table";
+import { requirePermission } from "@/lib/auth/principal";
+import { db } from "@/lib/db";
+
+export async function generateMetadata(): Promise<Metadata> {
+  const t = await getTranslations("admin.departments");
+  return { title: t("title") };
+}
+
+export default async function AdminDepartmentsPage() {
+  await requirePermission("departments:manage");
+  const [t, departments] = await Promise.all([
+    getTranslations("admin.departments"),
+    db.department.findMany({
+      select: {
+        id: true,
+        name: true,
+        isActive: true,
+        sortOrder: true,
+        parent: { select: { name: true } },
+        head: { select: { profile: { select: { displayName: true } } } },
+        _count: { select: { members: true } },
+      },
+      orderBy: [{ sortOrder: "asc" }, { name: "asc" }],
+    }),
+  ]);
+
+  return (
+    <div className="space-y-6">
+      <PageHeader
+        title={t("title")}
+        description={t("description")}
+        actions={
+          <Link href="/admin/departments/new" className={buttonVariants()}>
+            <Plus aria-hidden="true" />
+            {t("new")}
+          </Link>
+        }
+      />
+      <Table>
+        <TableHead>
+          <TableRow>
+            <TableHeaderCell>{t("fields.name")}</TableHeaderCell>
+            <TableHeaderCell>{t("fields.parent")}</TableHeaderCell>
+            <TableHeaderCell>{t("fields.head")}</TableHeaderCell>
+            <TableHeaderCell>{t("members")}</TableHeaderCell>
+            <TableHeaderCell>{t("fields.isActive")}</TableHeaderCell>
+          </TableRow>
+        </TableHead>
+        <TableBody>
+          {departments.map((department) => (
+            <TableRow key={department.id}>
+              <TableCell>
+                <Link
+                  href={`/admin/departments/${department.id}`}
+                  className="font-medium hover:underline"
+                >
+                  {department.name}
+                </Link>
+              </TableCell>
+              <TableCell>{department.parent?.name ?? "—"}</TableCell>
+              <TableCell>{department.head?.profile?.displayName ?? "—"}</TableCell>
+              <TableCell>{department._count.members}</TableCell>
+              <TableCell>
+                <Badge variant={department.isActive ? "success" : "neutral"}>
+                  {department.isActive ? t("active") : t("inactive")}
+                </Badge>
+              </TableCell>
+            </TableRow>
+          ))}
+        </TableBody>
+      </Table>
+    </div>
+  );
+}

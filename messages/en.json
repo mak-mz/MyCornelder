@@ -36,7 +36,8 @@
       "rateLimited": "Too many attempts. Please try again in a few minutes.",
       "accountLocked": "This account is temporarily locked. Try again later or contact IT support.",
       "generic": "Could not sign you in. Please try again."
-    }
+    },
+    "passwordChanged": "Password changed. Sign in with your new password."
   },
   "user": {
     "myProfile": "My profile",
@@ -50,7 +51,7 @@
     "upcomingEvents": "Upcoming events",
     "quickLinks": "Quick links",
     "recentDocuments": "Recent documents",
-    "departmentUpdates": "Department updates",
+    "departmentUpdates": "{department} updates",
     "pendingActions": "Pending actions",
     "noPendingActions": "You have no pending actions.",
     "pendingRead": "Required reading",
@@ -60,7 +61,6 @@
     "noEvents": "No events in the next two weeks.",
     "noServices": "No services configured yet.",
     "noDocuments": "No documents available yet.",
-    "departmentUpdates": "{department} updates",
     "noDepartmentNews": "No news from your department.",
     "celebrations": "Birthdays and celebrations",
     "noCelebrations": "No celebrations this week.",
@@ -659,5 +659,236 @@
     "genericDescription": "An unexpected error occurred. Try again or contact IT support.",
     "retry": "Try again",
     "goHome": "Go to home"
+  },
+  "account": {
+    "title": "Change password",
+    "description": "Choose a new, personal password.",
+    "mustChange": "You are using a temporary password. Set a new one to continue.",
+    "current": "Current password",
+    "new": "New password",
+    "confirm": "Confirm new password",
+    "policyHint": "At least 10 characters, with upper and lower case letters and a number. Must not contain your e-mail name.",
+    "submit": "Change password",
+    "saving": "Saving…",
+    "back": "Back to profile",
+    "link": "Change password",
+    "errors": {
+      "invalid": "Check the highlighted fields.",
+      "generic": "Could not change the password. Please try again.",
+      "currentWrong": "The current password is incorrect.",
+      "mismatch": "The passwords do not match.",
+      "same_as_current": "The new password must differ from the current one.",
+      "policy": {
+        "too_short": "Must be at least 10 characters.",
+        "mixed_case": "Must contain upper and lower case letters.",
+        "digit": "Must contain at least one number.",
+        "contains_email": "Must not contain your e-mail name."
+      }
+    }
+  },
+  "search": {
+    "title": "Search",
+    "label": "Search MyCornelder",
+    "placeholder": "News, documents, colleagues, events…",
+    "submit": "Search",
+    "tooShort": "Type at least {min} characters.",
+    "empty": "No results for \"{q}\"",
+    "emptyHint": "Try other words. Only content you can access is shown.",
+    "count": "{count, plural, one {# result} other {# results}} for \"{q}\"",
+    "kinds": {
+      "news": "News",
+      "document": "Documents",
+      "person": "People",
+      "event": "Events"
+    }
+  },
+  "admin": {
+    "hub": {
+      "title": "Administration",
+      "description": "Platform, content and security management.",
+      "links": {
+        "users": {
+          "title": "Users",
+          "description": "Accounts, profiles, roles and passwords."
+        },
+        "roles": {
+          "title": "Roles and permissions",
+          "description": "What each role can do."
+        },
+        "departments": {
+          "title": "Departments",
+          "description": "Structure, heads and status."
+        },
+        "settings": {
+          "title": "Settings",
+          "description": "Anonymous feedback, moderation, dashboard."
+        },
+        "audit": {
+          "title": "Audit log",
+          "description": "Authentication, changes and access."
+        },
+        "news": {
+          "title": "News",
+          "description": "Editorial, scheduling and archive."
+        },
+        "documents": {
+          "title": "Documents",
+          "description": "Upload and manage documents."
+        },
+        "events": {
+          "title": "Events",
+          "description": "Create and publish events."
+        },
+        "services": {
+          "title": "Services",
+          "description": "Quick links and visibility."
+        },
+        "feedback": {
+          "title": "Feedback",
+          "description": "Triage and reply to submissions."
+        },
+        "recognition": {
+          "title": "Recognition",
+          "description": "Wall moderation."
+        }
+      }
+    },
+    "users": {
+      "title": "Users",
+      "description": "Create accounts, assign roles and manage employee access.",
+      "new": "New user",
+      "newDescription": "A temporary password is generated; the employee must change it at first sign-in.",
+      "searchPlaceholder": "Name, e-mail or employee no.…",
+      "allStatuses": "All statuses",
+      "allRoles": "All roles",
+      "locked": "Locked",
+      "never": "Never",
+      "created": "User created.",
+      "saved": "User updated.",
+      "openUser": "Open user",
+      "backToList": "Back to users",
+      "create": "Create user",
+      "account": "Account",
+      "failedLogins": "Failed attempts",
+      "createdAt": "Created",
+      "resetPassword": "Issue new temporary password",
+      "resetConfirm": "Issue a new temporary password? The current one stops working and open sessions end.",
+      "tempPasswordTitle": "Temporary password",
+      "tempPasswordBody": "Give it to the employee through a secure channel. It is shown only now and must be changed at first sign-in.",
+      "copy": "Copy",
+      "copied": "Copied",
+      "rolesReadOnly": "Only administrators with role permissions can change roles.",
+      "sameAsDepartment": "The employee's department",
+      "status": {
+        "ACTIVE": "Active",
+        "SUSPENDED": "Suspended",
+        "DEACTIVATED": "Deactivated",
+        "INVITED": "Invited"
+      },
+      "columns": {
+        "user": "User",
+        "department": "Department",
+        "roles": "Roles",
+        "status": "Status",
+        "lastLogin": "Last sign-in"
+      },
+      "fields": {
+        "email": "E-mail",
+        "employeeNo": "Employee no.",
+        "firstName": "First name",
+        "lastName": "Last name",
+        "jobTitle": "Job title",
+        "phoneExt": "Extension",
+        "department": "Department",
+        "location": "Location",
+        "manager": "Line manager",
+        "status": "Status",
+        "birthDate": "Date of birth",
+        "hireDate": "Start date",
+        "roles": "Roles",
+        "managedDepartment": "Managed department"
+      },
+      "errors": {
+        "invalid": "Check the highlighted fields.",
+        "forbidden": "You are not allowed to perform this action.",
+        "duplicateEmail": "A user with this e-mail already exists.",
+        "selfLockout": "You cannot deactivate your own account or remove your own administrator role.",
+        "roleRequired": "Select at least one role.",
+        "generic": "The action could not be completed. Please try again."
+      }
+    },
+    "roles": {
+      "title": "Roles and permissions",
+      "description": "Changes apply immediately to every user with the role.",
+      "permissions": "Permissions",
+      "editPermissions": "View and edit permissions ({count})",
+      "userCount": "{count, plural, one {# user} other {# users}}",
+      "saved": "Permissions updated.",
+      "locked": "The System Administrator role always keeps every permission.",
+      "lockedHint": "This role always has every permission, so the platform can never be left without administration.",
+      "error": "Could not save. Please try again."
+    },
+    "departments": {
+      "title": "Department management",
+      "description": "Create departments, set heads and the hierarchy.",
+      "new": "New department",
+      "members": "Members",
+      "active": "Active",
+      "inactive": "Inactive",
+      "noParent": "No parent department",
+      "isActiveHint": "Inactive departments no longer appear in the directory or filters.",
+      "invalid": "Check the highlighted fields.",
+      "selfParent": "A department cannot be its own parent.",
+      "error": "Could not save. Please try again.",
+      "fields": {
+        "name": "Name",
+        "parent": "Parent department",
+        "head": "Head",
+        "email": "E-mail",
+        "phoneExt": "Extension",
+        "sortOrder": "Order",
+        "description": "Description",
+        "isActive": "Active"
+      }
+    },
+    "settings": {
+      "title": "Settings",
+      "description": "Options that control how modules behave.",
+      "saved": "Settings saved.",
+      "error": "Could not save. Please try again.",
+      "keys": {
+        "feedback_allowAnonymous": {
+          "label": "Allow anonymous feedback",
+          "description": "Employees can submit without identifying themselves."
+        },
+        "recognition_requireModeration": {
+          "label": "Moderate recognition",
+          "description": "Employee posts wait for approval before appearing on the wall."
+        },
+        "dashboard_showCelebrations": {
+          "label": "Show birthdays on the dashboard",
+          "description": "Always respects each employee's privacy preferences."
+        }
+      }
+    },
+    "audit": {
+      "title": "Audit log",
+      "description": "Authentication, administration, permissions, documents and content.",
+      "category": "Category",
+      "allCategories": "All",
+      "actor": "User",
+      "actorPlaceholder": "Name or e-mail",
+      "from": "From",
+      "to": "To",
+      "system": "System / anonymous",
+      "view": "View",
+      "columns": {
+        "when": "Date",
+        "actor": "User",
+        "action": "Action",
+        "entity": "Object",
+        "details": "Details"
+      }
+    }
   }
 }

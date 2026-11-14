@@ -1,5 +1,6 @@
 import "server-only";
 import { writeAudit } from "@/lib/audit";
+import { getBooleanSetting } from "@/modules/settings/service";
 import { db } from "@/lib/db";
 import { ForbiddenError, type Principal, can } from "@/modules/authorization/policy";
 import { notifyUsers, userIdsWithPermission } from "@/modules/notifications/service";
@@ -18,7 +19,9 @@ export async function createRecognition(
   if (input.recipientId === principal.userId)
     throw new ForbiddenError("recognition:create");
 
-  const approved = can(principal, "recognition:moderate");
+  const approved =
+    can(principal, "recognition:moderate") ||
+    !(await getBooleanSetting("recognition.requireModeration"));
   const now = new Date();
   const post = await db.recognitionPost.create({
     data: {

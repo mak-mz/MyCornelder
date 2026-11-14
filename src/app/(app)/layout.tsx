@@ -1,3 +1,4 @@
+import { redirect } from "next/navigation";
 import { getTranslations } from "next-intl/server";
 import type { ReactNode } from "react";
 import { visibleNavItems } from "@/components/layout/nav-items";
@@ -12,6 +13,7 @@ interface AppLayoutProps {
 /** Authenticated application shell: sidebar (desktop), topbar and content area. */
 export default async function AppLayout({ children }: AppLayoutProps) {
   const user = await requireUser();
+  if (user.mustChangePassword) redirect("/change-password");
   const t = await getTranslations("nav");
   const navItems = visibleNavItems(user.principal.permissions);
 

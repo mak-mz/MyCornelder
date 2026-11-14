@@ -37,7 +37,9 @@ export const authConfig = {
     },
     session({ session, token }) {
       if (token.sub) {
-        return { ...session, user: { ...session.user, id: token.sub } };
+        // `issuedAt` lets the DAL reject sessions created before a password change.
+        const issuedAt = typeof token.iat === "number" ? token.iat : 0;
+        return { ...session, issuedAt, user: { ...session.user, id: token.sub } };
       }
       return session;
     },
