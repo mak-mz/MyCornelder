@@ -1,5 +1,4 @@
-import { expect, test } from "@playwright/test";
-import { ADMIN_STORAGE_STATE } from "./helpers";
+import { ADMIN_STORAGE_STATE, expect, test } from "./helpers";
 
 /**
  * Phase 3 journeys: events + RSVP, services, anonymous feedback and review,
@@ -55,8 +54,15 @@ test.describe("phase 3 modules", () => {
     await expect(page.getByRole("link", { name: subject })).toHaveCount(0);
 
     // Reviewers see it marked anonymous, with no author and no reply option.
+    // The queue lists the oldest first, so page forward to the new item.
     await page.goto("/feedback/review");
     const row = page.getByRole("row").filter({ hasText: subject });
+    for (let pageTurns = 0; pageTurns < 20 && (await row.count()) === 0; pageTurns += 1) {
+      const next = page.getByRole("link", { name: "Seguinte" });
+      if ((await next.count()) === 0) break;
+      await next.click();
+      await page.waitForLoadState("domcontentloaded");
+    }
     await expect(row.getByText("Anónimo")).toBeVisible();
     await row.getByRole("link", { name: subject }).click();
     // The author line shows only "Submissão anónima" — never a name.

@@ -1,3 +1,5 @@
+import { TranslationStatus } from "@/components/translations/translation-status";
+import { translationStatus } from "@/modules/translations/service";
 import type { Metadata } from "next";
 import { getTranslations } from "next-intl/server";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -19,10 +21,12 @@ export async function generateMetadata(): Promise<Metadata> {
 
 export default async function AdminSettingsPage() {
   await requirePermission("admin:settings");
-  const [t, values, birthday] = await Promise.all([
+  const [t, tTranslation, values, birthday, translation] = await Promise.all([
     getTranslations("admin.settings"),
+    getTranslations("translation.admin"),
     getAllBooleanSettings(),
     getBirthdaySettings(),
+    translationStatus(),
   ]);
 
   return (
@@ -43,6 +47,14 @@ export default async function AdminSettingsPage() {
             periods={BIRTHDAY_PERIODS}
             maxTimes={MAX_BIRTHDAY_TIMES}
           />
+        </CardContent>
+      </Card>
+      <Card>
+        <CardHeader>
+          <CardTitle>{tTranslation("title")}</CardTitle>
+        </CardHeader>
+        <CardContent>
+          <TranslationStatus {...translation} />
         </CardContent>
       </Card>
     </div>

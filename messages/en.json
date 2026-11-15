@@ -1207,5 +1207,46 @@
       "name": "System administrator",
       "description": "Full administration of the platform."
     }
+  },
+  "translation": {
+    "title": "English version",
+    "description": "Translated automatically when saved. You can correct the text here.",
+    "status": {
+      "edited": "Edited by a person",
+      "automatic": "Automatic translation",
+      "pending": "Translation in progress…",
+      "off": "Automatic translation is off"
+    },
+    "outdated": "The Portuguese changed after this edit. Review the English or go back to automatic translation.",
+    "saved": "English version saved.",
+    "original": "Original: {text}",
+    "save": "Save English",
+    "reset": "Back to automatic translation",
+    "hint": "Empty fields show the Portuguese. An edited version is never replaced automatically.",
+    "fields": {
+      "title": "Title",
+      "summary": "Summary",
+      "body": "Text",
+      "description": "Description",
+      "locationText": "Location",
+      "name": "Name",
+      "ctaLabel": "Button text",
+      "subtitle": "Subtitle"
+    },
+    "errors": {
+      "generic": "Could not save. Please try again.",
+      "forbidden": "You are not allowed to edit this translation."
+    },
+    "admin": {
+      "title": "English translation",
+      "disabled": "Automatic translation is off. Set ANTHROPIC_API_KEY on the server (Vercel → Environments → Production) to turn it on.",
+      "progress": "{done} of {total} items translated ({edited} edited by people).",
+      "progressLabel": "Translation progress",
+      "batchDone": "{count} translated now. {remaining} left: click again to continue.",
+      "allDone": "{count} translated. All content is in English.",
+      "working": "Translating…",
+      "run": "Translate existing content",
+      "hint": "New content is translated when saved. This button translates what already existed, in batches."
+    }
   }
 }

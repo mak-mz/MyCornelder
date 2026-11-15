@@ -1,5 +1,6 @@
 import "server-only";
 import { db } from "@/lib/db";
+import { localize, localizeOne } from "@/modules/translations/service";
 
 export interface DepartmentListItem {
   id: string;
@@ -11,7 +12,7 @@ export interface DepartmentListItem {
 }
 
 export async function listDepartments(): Promise<DepartmentListItem[]> {
-  const rows = await db.department.findMany({
+  const source = await db.department.findMany({
     where: { isActive: true },
     orderBy: [{ sortOrder: "asc" }, { name: "asc" }],
     select: {
@@ -31,6 +32,7 @@ export async function listDepartments(): Promise<DepartmentListItem[]> {
       },
     },
   });
+  const rows = await localize("department", source);
   return rows.map((row) => ({
     id: row.id,
     slug: row.slug,
@@ -52,7 +54,7 @@ const memberSelect = {
 
 export async function getDepartmentBySlug(slug: string) {
   const now = new Date();
-  return db.department.findFirst({
+  const department = await db.department.findFirst({
     where: { slug, isActive: true },
     select: {
       id: true,
@@ -93,6 +95,14 @@ export async function getDepartmentBySlug(slug: string) {
       },
     },
   });
+  if (!department) return null;
+  const [localized, articles, documents, events] = await Promise.all([
+    localizeOne("department", department),
+    localize("article", department.articles),
+    localize("document", department.documents),
+    localize("event", department.events),
+  ]);
+  return { ...(localized ?? department), articles, documents, events };
 }
 
 export type DepartmentDetail = NonNullable<

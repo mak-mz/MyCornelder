@@ -5,6 +5,7 @@ import { db } from "@/lib/db";
 import { ForbiddenError, type Principal, can } from "@/modules/authorization/policy";
 import { notifyUsers, userIdsWithPermission } from "@/modules/notifications/service";
 import type { RecognitionInput } from "./schemas";
+import { translateAfterSave } from "@/modules/translations/service";
 
 /**
  * Posts from moderators are published immediately; everyone else's go to the
@@ -41,6 +42,7 @@ export async function createRecognition(
     entityId: post.id,
     metadata: { approved },
   });
+  translateAfterSave("recognition", post.id);
 
   if (approved) {
     if (input.recipientId) {

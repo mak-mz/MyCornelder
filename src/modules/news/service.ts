@@ -9,6 +9,7 @@ import { notifyAudience } from "@/modules/notifications/service";
 import { audienceRows, audienceSelectionFromRows } from "./audience";
 import type { ArticleInput } from "./schemas";
 import { canTransition, transitionData } from "./workflow";
+import { translateAfterSave } from "@/modules/translations/service";
 
 async function resolveSlug(title: string, currentId?: string): Promise<string> {
   const base = slugify(title);
@@ -109,6 +110,7 @@ export async function createArticle(
     entityType: "Article",
     entityId: article.id,
   });
+  translateAfterSave("article", article.id);
   return article.id;
 }
 
@@ -153,6 +155,7 @@ export async function updateArticle(
     entityType: "Article",
     entityId: articleId,
   });
+  translateAfterSave("article", articleId);
 }
 
 export async function changeArticleStatus(

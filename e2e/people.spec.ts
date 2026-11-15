@@ -1,7 +1,6 @@
 import ExcelJS from "exceljs";
 import sharp from "sharp";
-import { expect, test } from "@playwright/test";
-import { ADMIN_STORAGE_STATE } from "./helpers";
+import { ADMIN_STORAGE_STATE, expect, test } from "./helpers";
 
 /**
  * Profile photos (shown on cards and birthdays) and the Excel employee import.

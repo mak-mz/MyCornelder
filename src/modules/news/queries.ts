@@ -1,3 +1,4 @@
+import { localize, nestedRelation } from "@/modules/translations/service";
 import "server-only";
 import type { Prisma } from "@/generated/prisma/client";
 import type { ContentStatus } from "@/generated/prisma/enums";
@@ -23,13 +24,22 @@ const cardSelect = {
   isPinned: true,
   requiresReadConfirm: true,
   publishedAt: true,
-  category: { select: { slug: true, name: true, colour: true } },
+  category: { select: { id: true, slug: true, name: true, colour: true } },
   department: { select: { slug: true, name: true } },
   author: { select: { profile: { select: { displayName: true } } } },
   featuredImage: { select: { id: true, kind: true } },
 } satisfies Prisma.ArticleSelect;
 
 export type ArticleCard = Prisma.ArticleGetPayload<{ select: typeof cardSelect }>;
+
+/** Article text and category name in the reader's language. */
+function localizeArticles<T extends { id: string; category: { id: string } | null }>(
+  rows: readonly T[],
+): Promise<T[]> {
+  return localize("article", rows, [
+    nestedRelation<T, "category">("newsCategory", "category"),
+  ]);
+}
 
 /**
  * Promotes due scheduled articles. Called lazily from reads so no scheduler
@@ -85,7 +95,7 @@ export async function listPublishedArticles(
     }),
     db.article.count({ where }),
   ]);
-  return { items, meta: buildPageMeta(page, total) };
+  return { items: await localizeArticles(items), meta: buildPageMeta(page, total) };
 }
 
 export async function listFeaturedArticles(
@@ -94,7 +104,7 @@ export async function listFeaturedArticles(
 ): Promise<ArticleCard[]> {
   const now = new Date();
   await publishDueArticles(now);
-  return db.article.findMany({
+  const rows = await db.article.findMany({
     where: {
       ...publishedWhere(principal, now),
       OR: [{ isFeatured: true }, { isPinned: true }],
@@ -103,6 +113,7 @@ export async function listFeaturedArticles(
     orderBy: [{ isPinned: "desc" }, { urgency: "desc" }, { publishedAt: "desc" }],
     take,
   });
+  return localizeArticles(rows);
 }
 
 export async function listDepartmentArticles(
@@ -110,16 +121,17 @@ export async function listDepartmentArticles(
   departmentId: string,
   take = 4,
 ): Promise<ArticleCard[]> {
-  return db.article.findMany({
+  const rows = await db.article.findMany({
     where: { ...publishedWhere(principal, new Date()), departmentId },
     select: cardSelect,
     orderBy: { publishedAt: "desc" },
     take,
   });
+  return localizeArticles(rows);
 }
 
 export async function getPublishedArticle(slug: string, principal: Principal) {
-  return db.article.findFirst({
+  const article = await db.article.findFirst({
     where: { slug, ...publishedWhere(principal, new Date()) },
     select: {
       ...cardSelect,
@@ -133,6 +145,9 @@ export async function getPublishedArticle(slug: string, principal: Principal) {
       reads: { where: { userId: principal.userId }, select: { confirmedAt: true } },
     },
   });
+  if (!article) return null;
+  const [localized] = await localizeArticles([article]);
+  return localized ?? article;
 }
 
 export async function recordArticleRead(
@@ -258,9 +273,10 @@ export async function getArticleForEdit(id: string) {
 
 export type ArticleForEdit = NonNullable<Awaited<ReturnType<typeof getArticleForEdit>>>;
 
-export function listCategories() {
-  return db.category.findMany({
+export async function listCategories() {
+  const rows = await db.category.findMany({
     select: { id: true, slug: true, name: true, colour: true },
     orderBy: { sortOrder: "asc" },
   });
+  return localize("newsCategory", rows);
 }

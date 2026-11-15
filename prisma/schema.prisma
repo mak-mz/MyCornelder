@@ -150,6 +150,26 @@ model Campaign {
   @@index([isActive, startsAt])
 }
 
+/// English (and any later language) versions of database content. Filled
+/// automatically by Claude after each save; a person can correct them, and an
+/// edited translation is never overwritten automatically.
+model ContentTranslation {
+  id         String   @id @default(cuid())
+  /// Registry key, e.g. "article", "event", "service" (see translations/registry.ts)
+  entityType String
+  entityId   String
+  locale     String
+  /// Translated fields, e.g. { "title": "...", "summary": "..." }
+  fields     Json
+  /// Hash of the Portuguese fields this translation was made from.
+  sourceHash String
+  isEdited   Boolean  @default(false)
+  updatedAt  DateTime @updatedAt
+
+  @@unique([entityType, entityId, locale])
+  @@index([entityType, locale])
+}
+
 model Role {
   id          String   @id @default(cuid())
   key         String   @unique // e.g. "employee", "system_admin"

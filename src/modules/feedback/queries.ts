@@ -2,6 +2,7 @@ import "server-only";
 import type { Prisma } from "@/generated/prisma/client";
 import type { FeedbackStatus } from "@/generated/prisma/enums";
 import { db } from "@/lib/db";
+import { localize, localizeRelation } from "@/modules/translations/service";
 import { type PageRequest, type Paginated, buildPageMeta } from "@/lib/pagination";
 
 const listSelect = {
@@ -13,7 +14,7 @@ const listSelect = {
   isAnonymous: true,
   createdAt: true,
   updatedAt: true,
-  category: { select: { name: true } },
+  category: { select: { id: true, name: true } },
 } satisfies Prisma.FeedbackSelect;
 
 export type FeedbackListRow = Prisma.FeedbackGetPayload<{ select: typeof listSelect }>;
@@ -34,7 +35,10 @@ export async function listOwnFeedback(
     }),
     db.feedback.count({ where }),
   ]);
-  return { items, meta: buildPageMeta(page, total) };
+  return {
+    items: await localizeRelation("feedbackCategory", items, "category"),
+    meta: buildPageMeta(page, total),
+  };
 }
 
 export function getOwnFeedback(id: string, userId: string) {
@@ -93,7 +97,10 @@ export async function listFeedbackForReview(filters: ReviewFilters, page: PageRe
     ...row,
     authorName: row.isAnonymous ? null : (author?.profile?.displayName ?? null),
   }));
-  return { items, meta: buildPageMeta(page, total) };
+  return {
+    items: await localizeRelation("feedbackCategory", items, "category"),
+    meta: buildPageMeta(page, total),
+  };
 }
 
 export async function getFeedbackForReview(id: string) {
@@ -130,11 +137,12 @@ export type FeedbackForReview = NonNullable<
   Awaited<ReturnType<typeof getFeedbackForReview>>
 >;
 
-export function listFeedbackCategories() {
-  return db.feedbackCategory.findMany({
+export async function listFeedbackCategories() {
+  const rows = await db.feedbackCategory.findMany({
     select: { id: true, name: true },
     orderBy: { sortOrder: "asc" },
   });
+  return localize("feedbackCategory", rows);
 }
 
 export function listReviewers() {

@@ -1,6 +1,7 @@
 import "server-only";
 import type { Prisma } from "@/generated/prisma/client";
 import { db } from "@/lib/db";
+import { localize, localizeOne } from "@/modules/translations/service";
 import { type PageRequest, type Paginated, buildPageMeta } from "@/lib/pagination";
 import type { Principal } from "@/modules/authorization/policy";
 import { audienceWhere } from "@/modules/news/audience";
@@ -62,24 +63,25 @@ export async function listEvents(
     }),
     db.event.count({ where }),
   ]);
-  return { items, meta: buildPageMeta(page, total) };
+  return { items: await localize("event", items), meta: buildPageMeta(page, total) };
 }
 
 /** All visible events overlapping a month, for the calendar grid. */
-export function listEventsInRange(
+export async function listEventsInRange(
   principal: Principal,
   from: Date,
   to: Date,
 ): Promise<EventCard[]> {
-  return db.event.findMany({
+  const rows = await db.event.findMany({
     where: { ...visibleWhere(principal), startsAt: { lte: to }, endsAt: { gte: from } },
     select: cardSelect,
     orderBy: { startsAt: "asc" },
   });
+  return localize("event", rows);
 }
 
 export async function getEventBySlug(slug: string, principal: Principal) {
-  return db.event.findFirst({
+  const event = await db.event.findFirst({
     where: { slug, ...visibleWhere(principal) },
     select: {
       ...cardSelect,
@@ -107,6 +109,7 @@ export async function getEventBySlug(slug: string, principal: Principal) {
       },
     },
   });
+  return localizeOne("event", event);
 }
 
 export type EventDetail = NonNullable<Awaited<ReturnType<typeof getEventBySlug>>>;

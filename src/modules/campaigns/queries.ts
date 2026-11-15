@@ -1,5 +1,6 @@
 import "server-only";
 import { db } from "@/lib/db";
+import { localize } from "@/modules/translations/service";
 import { mediaUrl } from "@/lib/media";
 import type { CampaignFrequency } from "./schemas";
 
@@ -76,7 +77,7 @@ export async function listRunningCampaigns(now = new Date()): Promise<CampaignVi
     orderBy: { startsAt: "desc" },
     take: 5,
   });
-  return rows.map(toView);
+  return (await localize("campaign", rows)).map(toView);
 }
 
 export async function listCampaigns(): Promise<CampaignView[]> {

@@ -1,3 +1,4 @@
+import { TranslationPanel } from "@/components/translations/translation-panel";
 import { Trash2 } from "lucide-react";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
@@ -76,6 +77,7 @@ export default async function EditServicePage({ params }: EditServicePageProps) 
         departments={departments}
         roles={Object.entries(ROLES).map(([key, role]) => ({ key, name: role.name }))}
       />
+      <TranslationPanel type="service" id={service.id} />
     </div>
   );
 }

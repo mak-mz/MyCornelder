@@ -15,6 +15,7 @@ import { db } from "@/lib/db";
 import { logger } from "@/lib/logger";
 import { can, canInDepartment } from "@/modules/authorization/policy";
 import { updateDepartmentSchema } from "./schemas";
+import { translateAfterSave } from "@/modules/translations/service";
 
 /** Company-wide managers, or a Department Manager scoped to this department. */
 export async function canManageDepartment(departmentId: string): Promise<boolean> {
@@ -51,6 +52,7 @@ export async function updateDepartmentAction(
       entityId: departmentId,
       metadata: { fields: Object.keys(data) },
     });
+    translateAfterSave("department", departmentId);
     revalidatePath("/departments");
     revalidatePath(`/departments/${department.slug}`);
     return success(undefined);

@@ -1,5 +1,4 @@
-import { expect, test } from "@playwright/test";
-import { waitForInteractive } from "./helpers";
+import { waitForInteractive, expect, test } from "./helpers";
 
 /**
  * Critical journey: sign-in.

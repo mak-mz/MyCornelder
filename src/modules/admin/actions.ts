@@ -23,6 +23,7 @@ import {
   saveBirthdaySettings,
   saveBooleanSettings,
 } from "@/modules/settings/service";
+import { translateAfterSave } from "@/modules/translations/service";
 
 const checkbox = z.preprocess((value) => value === "on" || value === true, z.boolean());
 const optionalText = (max: number) =>
@@ -129,6 +130,7 @@ export async function saveDepartmentAction(
   try {
     if (departmentId) {
       await db.department.update({ where: { id: departmentId }, data });
+      translateAfterSave("department", departmentId);
       await writeAudit({
         actorId: admin.id,
         action: "department.update",
@@ -145,6 +147,7 @@ export async function saveDepartmentAction(
         data: { ...data, slug: uniqueSlug(base, new Set(taken.map((row) => row.slug))) },
         select: { id: true },
       });
+      translateAfterSave("department", created.id);
       await writeAudit({
         actorId: admin.id,
         action: "department.create",

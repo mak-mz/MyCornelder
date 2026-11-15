@@ -300,3 +300,24 @@ use it; "today" for birthdays is also the Maputo date.
 
 **Consequences.** Times are correct wherever the server runs. If the company
 ever needs other time zones, these helpers are the single place to change.
+
+## ADR-022 — Automatic, editable English translation of content
+
+**Context.** Switching the interface to English must also switch the content
+people write (news, events, services, documents, campaigns, posts) and the
+lists administrators maintain (categories, folders).
+
+**Decision.** `ContentTranslation` keeps one English version per record as
+JSON, with a fingerprint of the Portuguese it came from and an `isEdited` flag.
+After each save, `translateAfterSave` asks Claude Opus 5.5 (low effort,
+structured JSON output, server-side refusal fallback) to translate all of the
+record's fields at once, after the response is sent. Read queries overlay the
+English when the reader's language is English and fall back to Portuguese.
+Editors correct the English in a "Versão em inglês" panel; an edited version is
+never overwritten, and is flagged when the Portuguese later changes. Search
+also matches the English text. Department and place names stay as written.
+
+**Consequences.** Needs `ANTHROPIC_API_KEY`; without it everything works and
+content stays Portuguese until typed. Each save costs one small API call.
+Existing content is translated in batches from Definições. Private user text
+(feedback) and notifications are not translated.

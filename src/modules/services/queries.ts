@@ -1,6 +1,7 @@
 import "server-only";
 import type { Prisma } from "@/generated/prisma/client";
 import { db } from "@/lib/db";
+import { localize, nestedRelation } from "@/modules/translations/service";
 import type { Principal } from "@/modules/authorization/policy";
 import { audienceWhere } from "@/modules/news/audience";
 
@@ -45,7 +46,10 @@ export async function listVisibleServices(principal: Principal): Promise<Service
     select: linkSelect,
     orderBy: [{ sortOrder: "asc" }, { title: "asc" }],
   });
-  return groupByCategory(links);
+  const localized = await localize("service", links, [
+    nestedRelation<ServiceLinkRow, "category">("serviceCategory", "category"),
+  ]);
+  return groupByCategory(localized);
 }
 
 export function listAllServices(): Promise<ServiceLinkRow[]> {

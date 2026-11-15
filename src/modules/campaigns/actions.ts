@@ -14,6 +14,7 @@ import { requirePermission } from "@/lib/auth/principal";
 import { db } from "@/lib/db";
 import { logger } from "@/lib/logger";
 import { campaignSchema } from "./schemas";
+import { translateAfterSave } from "@/modules/translations/service";
 
 function refresh(): void {
   revalidatePath("/");
@@ -33,11 +34,13 @@ export async function saveCampaignAction(
   try {
     if (campaignId) {
       await db.campaign.update({ where: { id: campaignId }, data });
+      translateAfterSave("campaign", campaignId);
     } else {
       const created = await db.campaign.create({
         data: { ...data, createdById: admin.id },
         select: { id: true },
       });
+      translateAfterSave("campaign", created.id);
       await writeAudit({
         actorId: admin.id,
         action: "campaign.create",

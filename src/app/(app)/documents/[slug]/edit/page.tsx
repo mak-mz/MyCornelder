@@ -1,3 +1,4 @@
+import { TranslationPanel } from "@/components/translations/translation-panel";
 import { Archive, ArchiveRestore } from "lucide-react";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
@@ -100,6 +101,7 @@ export default async function EditDocumentPage({ params }: EditDocumentPageProps
           </CardContent>
         </Card>
       </div>
+      <TranslationPanel type="document" id={document.id} />
     </div>
   );
 }

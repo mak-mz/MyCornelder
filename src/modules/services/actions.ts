@@ -15,6 +15,7 @@ import { requirePermission } from "@/lib/auth/principal";
 import { db } from "@/lib/db";
 import { logger } from "@/lib/logger";
 import { type ServiceLinkInput, serviceLinkSchema } from "./schemas";
+import { translateAfterSave } from "@/modules/translations/service";
 
 function revalidateServices(): void {
   revalidatePath("/");
@@ -82,6 +83,7 @@ export async function saveServiceAction(
         entityType: "ServiceLink",
         entityId: serviceId,
       });
+      translateAfterSave("service", serviceId);
       revalidateServices();
       return success(undefined);
     }
@@ -98,6 +100,7 @@ export async function saveServiceAction(
       entityType: "ServiceLink",
       entityId: created.id,
     });
+    translateAfterSave("service", created.id);
     revalidateServices();
   } catch (error: unknown) {
     logger.error("services.save_failed", error);

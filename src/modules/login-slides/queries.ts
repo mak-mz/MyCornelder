@@ -1,5 +1,6 @@
 import "server-only";
 import { db } from "@/lib/db";
+import { localize } from "@/modules/translations/service";
 import { mediaUrl } from "@/lib/media";
 
 export interface SlideView {
@@ -47,7 +48,7 @@ export async function listActiveSlides(): Promise<SlideView[]> {
     select,
     orderBy: [{ sortOrder: "asc" }, { createdAt: "asc" }],
   });
-  return slides.map(toView);
+  return (await localize("loginSlide", slides)).map(toView);
 }
 
 export async function listAllSlides(): Promise<SlideView[]> {

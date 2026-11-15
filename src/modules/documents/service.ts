@@ -15,6 +15,7 @@ import {
 import { audienceSelectionFromRows } from "@/modules/news/audience";
 import { notifyAudience } from "@/modules/notifications/service";
 import type { DocumentMetaInput } from "./schemas";
+import { translateAfterSave } from "@/modules/translations/service";
 
 const BUCKET = "documents" as const;
 
@@ -114,6 +115,7 @@ export async function createDocument(
     select: { id: true },
   });
 
+  translateAfterSave("document", document.id);
   const stored = await storeFile(document.id, 1, file);
   await db.documentVersion.create({
     data: {
@@ -199,6 +201,7 @@ export async function updateDocumentMeta(
     entityType: "Document",
     entityId: documentId,
   });
+  translateAfterSave("document", documentId);
   return slug;
 }
 

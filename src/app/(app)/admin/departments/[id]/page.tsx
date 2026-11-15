@@ -1,3 +1,4 @@
+import { TranslationPanel } from "@/components/translations/translation-panel";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { getTranslations } from "next-intl/server";
@@ -72,6 +73,7 @@ export default async function DepartmentAdminPage({ params }: DepartmentAdminPag
           />
         </section>
       ) : null}
+      {department ? <TranslationPanel type="department" id={department.id} /> : null}
     </div>
   );
 }

@@ -12,6 +12,7 @@ import {
   manageableEventDepartmentIds,
 } from "./access";
 import type { EventInput } from "./schemas";
+import { translateAfterSave } from "@/modules/translations/service";
 
 export class EventFullError extends Error {
   constructor() {
@@ -93,6 +94,7 @@ export async function createEvent(
     entityType: "Event",
     entityId: event.id,
   });
+  translateAfterSave("event", event.id);
   return event.id;
 }
 
@@ -133,6 +135,7 @@ export async function updateEvent(
     entityType: "Event",
     entityId: eventId,
   });
+  translateAfterSave("event", eventId);
 }
 
 export async function setEventStatus(

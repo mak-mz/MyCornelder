@@ -47,15 +47,16 @@ cp .env.example .env
 
 Fill in `.env`:
 
-| Variable                                     | Purpose                                                                                                  |
-| -------------------------------------------- | -------------------------------------------------------------------------------------------------------- |
-| `DATABASE_URL`                               | Pooled connection (Supavisor, port 6543, `?pgbouncer=true`) used by the app                              |
-| `DIRECT_URL`                                 | Direct connection (port 5432) used by migrations and the seed                                            |
-| `AUTH_SECRET`                                | `openssl rand -base64 32`                                                                                |
-| `AUTH_URL`                                   | Public origin, e.g. `http://localhost:3000`                                                              |
-| `SEED_ADMIN_EMAIL` / `SEED_ADMIN_PASSWORD`   | First System Administrator created by the seed                                                           |
-| `SEED_DEFAULT_PASSWORD`                      | Password for the sample employees                                                                        |
-| `SUPABASE_URL` / `SUPABASE_SERVICE_ROLE_KEY` | Private object storage for documents (Project Settings → API). Optional: uploads stay disabled until set |
+| Variable                                     | Purpose                                                                                                      |
+| -------------------------------------------- | ------------------------------------------------------------------------------------------------------------ |
+| `DATABASE_URL`                               | Pooled connection (Supavisor, port 6543, `?pgbouncer=true`) used by the app                                  |
+| `DIRECT_URL`                                 | Direct connection (port 5432) used by migrations and the seed                                                |
+| `AUTH_SECRET`                                | `openssl rand -base64 32`                                                                                    |
+| `AUTH_URL`                                   | Public origin, e.g. `http://localhost:3000`                                                                  |
+| `SEED_ADMIN_EMAIL` / `SEED_ADMIN_PASSWORD`   | First System Administrator created by the seed                                                               |
+| `SEED_DEFAULT_PASSWORD`                      | Password for the sample employees                                                                            |
+| `SUPABASE_URL` / `SUPABASE_SERVICE_ROLE_KEY` | Private object storage for documents (Project Settings → API). Optional: uploads stay disabled until set     |
+| `ANTHROPIC_API_KEY`                          | Optional. Turns on automatic English translation of content; without it content stays Portuguese until typed |
 
 Then:
 
@@ -170,6 +171,7 @@ The app runs on Vercel with Supabase for PostgreSQL. Functions run in Dublin
    | `AUTH_URL`                  | the public address, for example `https://mycornelder.vercel.app`    |
    | `SUPABASE_URL`              | Supabase project URL, needed for document uploads                   |
    | `SUPABASE_SERVICE_ROLE_KEY` | Supabase service role key, needed for document uploads              |
+   | `ANTHROPIC_API_KEY`         | optional: automatic English translation of content                  |
 
 4. Deploy. Each push to `main` deploys again. The footer shows the version and commit.
 

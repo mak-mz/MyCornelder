@@ -8,6 +8,7 @@ import { writeAudit } from "@/lib/audit";
 import { requirePermission } from "@/lib/auth/principal";
 import { db } from "@/lib/db";
 import { logger } from "@/lib/logger";
+import { translateAfterSave } from "@/modules/translations/service";
 
 const optionalText = (max: number) =>
   z
@@ -48,6 +49,7 @@ export async function createSlideAction(
     entityType: "LoginSlide",
     entityId: slide.id,
   });
+  translateAfterSave("loginSlide", slide.id);
   refresh();
   return success(undefined);
 }

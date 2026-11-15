@@ -1,3 +1,4 @@
+import { TranslationPanel } from "@/components/translations/translation-panel";
 import { Eye } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
@@ -140,6 +141,7 @@ export default async function EditArticlePage({ params }: EditArticlePageProps) 
           </Card>
         </aside>
       </div>
+      <TranslationPanel type="article" id={article.id} />
     </div>
   );
 }

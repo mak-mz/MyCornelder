@@ -1,6 +1,7 @@
 import "server-only";
 import type { Prisma } from "@/generated/prisma/client";
 import { db } from "@/lib/db";
+import { localize, nestedRelation } from "@/modules/translations/service";
 import { type PageRequest, type Paginated, buildPageMeta } from "@/lib/pagination";
 import type { Principal } from "@/modules/authorization/policy";
 import { documentAccessWhere } from "./access";
@@ -23,7 +24,7 @@ const listSelect = {
   reviewDate: true,
   archivedAt: true,
   updatedAt: true,
-  folder: { select: { slug: true, name: true } },
+  folder: { select: { id: true, slug: true, name: true } },
   department: { select: { slug: true, name: true } },
   versions: {
     select: {
@@ -81,16 +82,17 @@ export async function listDocuments(
     }),
     db.document.count({ where }),
   ]);
-  return { items, meta: buildPageMeta(page, total) };
+  return { items: await localizeDocuments(items), meta: buildPageMeta(page, total) };
 }
 
-export function listRecentDocuments(principal: Principal, take = 5) {
-  return db.document.findMany({
+export async function listRecentDocuments(principal: Principal, take = 5) {
+  const rows = await db.document.findMany({
     where: baseWhere(principal, {}),
     select: listSelect,
     orderBy: { updatedAt: "desc" },
     take,
   });
+  return localizeDocuments(rows);
 }
 
 /** Mandatory documents the user has not yet acknowledged (for the latest version). */
@@ -117,7 +119,7 @@ export async function listPendingAcknowledgements(principal: Principal, take = 5
     orderBy: { updatedAt: "desc" },
     take: take * 3,
   });
-  return rows
+  const pending = rows
     .filter((row) => {
       const latest = row.versions[0]?.versionNumber ?? 0;
       const acknowledged = row.acknowledgements[0]?.versionNumber ?? 0;
@@ -125,10 +127,11 @@ export async function listPendingAcknowledgements(principal: Principal, take = 5
     })
     .slice(0, take)
     .map((row) => ({ id: row.id, slug: row.slug, title: row.title }));
+  return localize("document", pending);
 }
 
 export async function getDocumentBySlug(slug: string, principal: Principal) {
-  return db.document.findFirst({
+  const document = await db.document.findFirst({
     where: {
       slug,
       deletedAt: null,
@@ -158,6 +161,16 @@ export async function getDocumentBySlug(slug: string, principal: Principal) {
       _count: { select: { acknowledgements: true } },
     },
   });
+  if (!document) return null;
+  const [localized] = await localizeDocuments([document]);
+  return localized ?? document;
+}
+
+/** Document title, description and folder name in the reader's language. */
+function localizeDocuments<T extends { id: string; folder: { id: string } | null }>(
+  rows: readonly T[],
+): Promise<T[]> {
+  return localize("document", rows, [nestedRelation<T, "folder">("folder", "folder")]);
 }
 
 export type DocumentDetail = NonNullable<Awaited<ReturnType<typeof getDocumentBySlug>>>;
@@ -197,8 +210,8 @@ export async function getDocumentForManage(slug: string) {
   });
 }
 
-export function listFolders() {
-  return db.folder.findMany({
+export async function listFolders() {
+  const rows = await db.folder.findMany({
     select: {
       id: true,
       slug: true,
@@ -208,4 +221,5 @@ export function listFolders() {
     },
     orderBy: [{ sortOrder: "asc" }, { name: "asc" }],
   });
+  return localize("folder", rows);
 }

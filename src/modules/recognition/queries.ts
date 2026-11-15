@@ -1,6 +1,7 @@
 import "server-only";
 import type { Prisma } from "@/generated/prisma/client";
 import { db } from "@/lib/db";
+import { localize } from "@/modules/translations/service";
 import { type PageRequest, type Paginated, buildPageMeta } from "@/lib/pagination";
 
 const postSelect = {
@@ -43,7 +44,10 @@ export async function listApprovedRecognition(
     }),
     db.recognitionPost.count({ where }),
   ]);
-  return { items, meta: buildPageMeta(page, total) };
+  return {
+    items: await localize("recognition", items),
+    meta: buildPageMeta(page, total),
+  };
 }
 
 export function listPendingRecognition(): Promise<RecognitionRow[]> {

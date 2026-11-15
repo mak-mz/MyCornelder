@@ -1207,5 +1207,46 @@
       "name": "Administrador de Sistema",
       "description": "Administração total da plataforma."
     }
+  },
+  "translation": {
+    "title": "Versão em inglês",
+    "description": "Traduzida automaticamente ao guardar. Pode corrigir o texto aqui.",
+    "status": {
+      "edited": "Editada por uma pessoa",
+      "automatic": "Tradução automática",
+      "pending": "Tradução em curso…",
+      "off": "Tradução automática desligada"
+    },
+    "outdated": "O texto em português mudou depois desta edição. Reveja o inglês ou volte à tradução automática.",
+    "saved": "Versão em inglês guardada.",
+    "original": "Original: {text}",
+    "save": "Guardar inglês",
+    "reset": "Voltar à tradução automática",
+    "hint": "Campos vazios mostram o português. Uma versão editada nunca é substituída automaticamente.",
+    "fields": {
+      "title": "Título",
+      "summary": "Resumo",
+      "body": "Texto",
+      "description": "Descrição",
+      "locationText": "Local",
+      "name": "Nome",
+      "ctaLabel": "Texto do botão",
+      "subtitle": "Subtítulo"
+    },
+    "errors": {
+      "generic": "Não foi possível guardar. Tente novamente.",
+      "forbidden": "Não tem permissão para editar esta tradução."
+    },
+    "admin": {
+      "title": "Tradução para inglês",
+      "disabled": "A tradução automática está desligada. Defina ANTHROPIC_API_KEY no servidor (Vercel → Environments → Production) para a activar.",
+      "progress": "{done} de {total} conteúdos traduzidos ({edited} editados por pessoas).",
+      "progressLabel": "Progresso da tradução",
+      "batchDone": "{count} traduzidos agora. Faltam {remaining}: clique novamente para continuar.",
+      "allDone": "{count} traduzidos. Todo o conteúdo está em inglês.",
+      "working": "A traduzir…",
+      "run": "Traduzir conteúdo existente",
+      "hint": "O conteúdo novo é traduzido ao guardar. Este botão traduz o que já existia, por lotes."
+    }
   }
 }

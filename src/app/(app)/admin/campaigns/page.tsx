@@ -1,3 +1,4 @@
+import { TranslationPanel } from "@/components/translations/translation-panel";
 import { Megaphone, Pencil, Power, Trash2 } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
@@ -164,6 +165,11 @@ export default async function CampaignsPage({
             <CampaignForm values={formValues(editing)} />
           </CardContent>
         </Card>
+        {editing ? (
+          <div className="lg:col-start-2">
+            <TranslationPanel type="campaign" id={editing.id} />
+          </div>
+        ) : null}
       </div>
     </div>
   );

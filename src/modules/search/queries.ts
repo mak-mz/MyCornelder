@@ -1,3 +1,4 @@
+import { englishTextMatches, localize } from "@/modules/translations/service";
 import "server-only";
 import type { Prisma } from "@/generated/prisma/client";
 import { db } from "@/lib/db";
@@ -30,8 +31,13 @@ export async function globalSearch(
   const q = rawQuery.trim().slice(0, 100);
   if (q.length < SEARCH_MIN_LENGTH) return [];
   const now = new Date();
+  const english = await englishTextMatches(["article", "document", "event"], q);
+  const alsoIds = (type: "article" | "document" | "event") => {
+    const ids = english.get(type) ?? [];
+    return ids.length > 0 ? [{ id: { in: ids } }] : [];
+  };
 
-  const [news, documents, people, events] = await Promise.all([
+  const [rawNews, rawDocuments, people, rawEvents] = await Promise.all([
     can(principal, "news:view")
       ? db.article.findMany({
           where: {
@@ -45,6 +51,7 @@ export async function globalSearch(
                   { title: contains(q) },
                   { summary: contains(q) },
                   { body: contains(q) },
+                  ...alsoIds("article"),
                 ],
               },
             ],
@@ -60,7 +67,15 @@ export async function globalSearch(
             deletedAt: null,
             archivedAt: null,
             ...(documentAccessWhere(principal) as Prisma.DocumentWhereInput),
-            AND: [{ OR: [{ title: contains(q) }, { description: contains(q) }] }],
+            AND: [
+              {
+                OR: [
+                  { title: contains(q) },
+                  { description: contains(q) },
+                  ...alsoIds("document"),
+                ],
+              },
+            ],
           },
           select: {
             id: true,
@@ -94,7 +109,15 @@ export async function globalSearch(
             status: "PUBLISHED",
             deletedAt: null,
             ...audienceWhere(principal),
-            AND: [{ OR: [{ title: contains(q) }, { description: contains(q) }] }],
+            AND: [
+              {
+                OR: [
+                  { title: contains(q) },
+                  { description: contains(q) },
+                  ...alsoIds("event"),
+                ],
+              },
+            ],
           },
           select: {
             id: true,
@@ -107,6 +130,11 @@ export async function globalSearch(
           take: PER_SOURCE,
         })
       : Promise.resolve([]),
+  ]);
+  const [news, documents, events] = await Promise.all([
+    localize("article", rawNews),
+    localize("document", rawDocuments),
+    localize("event", rawEvents),
   ]);
 
   return [

@@ -1,6 +1,6 @@
 import sharp from "sharp";
-import { type Browser, type Page, expect, test } from "@playwright/test";
-import { ADMIN_STORAGE_STATE, waitForInteractive } from "./helpers";
+import { type Browser, type Page } from "@playwright/test";
+import { ADMIN_STORAGE_STATE, waitForInteractive, expect, test } from "./helpers";
 
 /**
  * Shell and engagement features: collapsible menu, top bar (clock, language),
@@ -168,6 +168,40 @@ test.describe("engagement administration", () => {
       .getByRole("button", { name: "Apagar" })
       .click();
     await expect(page.getByText(title)).toHaveCount(0);
+  });
+
+  test("an editor's English version is shown when the interface is in English", async ({
+    page,
+  }) => {
+    const englishTitle = `English headline ${stamp}`;
+    await page.goto("/news");
+    await page
+      .locator('main a[href^="/news/"]:not([href^="/news/manage"])')
+      .first()
+      .click();
+    await page.getByRole("link", { name: "Editar" }).first().click();
+
+    const panel = page.locator("form").filter({
+      has: page.getByRole("button", { name: "Guardar inglês" }),
+    });
+    await panel.getByRole("textbox", { name: "Título" }).fill(englishTitle);
+    await panel.getByRole("button", { name: "Guardar inglês" }).click();
+    await expect(panel.getByText("Versão em inglês guardada.")).toBeVisible();
+    const editUrl = page.url();
+
+    try {
+      await page.goto("/news");
+      await waitForInteractive(page);
+      await page.getByRole("button", { name: "EN", exact: true }).click();
+      await expect(page.getByRole("link", { name: englishTitle })).toBeVisible();
+      await page.getByRole("button", { name: "PT", exact: true }).click();
+      await expect(page.getByRole("link", { name: englishTitle })).toHaveCount(0);
+    } finally {
+      // Hand the article back to automatic translation.
+      await page.goto(editUrl);
+      await panel.getByRole("button", { name: "Voltar à tradução automática" }).click();
+      await expect(panel.getByText("Versão em inglês guardada.")).toBeVisible();
+    }
   });
 
   test("signing in plays the welcome animation, then opens the intranet", async ({

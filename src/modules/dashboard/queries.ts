@@ -1,6 +1,7 @@
 import "server-only";
 import type { CurrentUser } from "@/lib/auth/principal";
 import { db } from "@/lib/db";
+import { localize } from "@/modules/translations/service";
 import { profilePhotoUrl } from "@/lib/photos";
 import { can } from "@/modules/authorization/policy";
 import { getBooleanSetting } from "@/modules/settings/service";
@@ -119,8 +120,8 @@ export async function getDashboardData(user: CurrentUser) {
     pendingAcks,
     recentDocuments,
     departmentArticles,
-    events,
-    services,
+    rawEvents,
+    rawServices,
     celebrations,
   ] = await Promise.all([
     listFeaturedArticles(principal, 3),
@@ -171,6 +172,10 @@ export async function getDashboardData(user: CurrentUser) {
       : Promise.resolve([]),
   ]);
 
+  const [events, services] = await Promise.all([
+    localize("event", rawEvents),
+    localize("service", rawServices),
+  ]);
   const featuredIds = new Set(featured.map((article) => article.id));
   const todayTime = maputoToday(now).getTime();
   return {

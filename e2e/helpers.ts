@@ -1,4 +1,4 @@
-import { type Page, expect } from "@playwright/test";
+import { type Page, test as base, expect } from "@playwright/test";
 
 /** Shared constants for the e2e suite (not a test file). */
 export const ADMIN_STORAGE_STATE = "playwright/.auth/admin.json";
@@ -11,3 +11,25 @@ export const ADMIN_STORAGE_STATE = "playwright/.auth/admin.json";
 export async function waitForInteractive(page: Page): Promise<void> {
   await expect(page.locator("header time").first()).toBeAttached({ timeout: 30_000 });
 }
+
+/**
+ * The suite's `test`: whenever a campaign pop-up (created by administrators,
+ * possibly real ones) covers the page, it is closed before the next action, so
+ * journeys never depend on which campaigns happen to be running.
+ */
+export const test = base.extend({
+  page: async ({ page }, use) => {
+    await page.addLocatorHandler(
+      page.locator('[role="dialog"][aria-labelledby="campaign-title"]'),
+      async (dialog) => {
+        await dialog
+          .getByRole("button", { name: /Fechar|Close/ })
+          .first()
+          .click();
+      },
+    );
+    await use(page);
+  },
+});
+
+export { expect };
