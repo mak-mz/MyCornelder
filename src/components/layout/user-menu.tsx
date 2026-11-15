@@ -49,7 +49,7 @@ export function UserMenu({ displayName, jobTitle, photoUrl }: UserMenuProps) {
         className="hover:bg-surface-muted flex items-center gap-2 rounded-md p-1 pr-2 text-left"
       >
         <Avatar name={displayName} src={photoUrl} size="sm" />
-        <span className="hidden flex-col leading-tight md:flex">
+        <span className="hidden flex-col leading-tight xl:flex">
           <span className="text-sm font-medium">{displayName}</span>
           {jobTitle ? (
             <span className="text-muted-foreground text-xs">{jobTitle}</span>

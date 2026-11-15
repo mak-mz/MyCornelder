@@ -1181,5 +1181,31 @@
   "campaign": {
     "close": "Fechar",
     "dismiss": "Fechar"
+  },
+  "roles": {
+    "employee": {
+      "name": "Colaborador",
+      "description": "Acesso base a notícias, documentos, eventos e directório."
+    },
+    "department_manager": {
+      "name": "Gestor de Departamento",
+      "description": "Publica e gere conteúdos do seu departamento."
+    },
+    "hr_team": {
+      "name": "Recursos Humanos",
+      "description": "Gere perfis, directório, reconhecimento e documentos de RH."
+    },
+    "communications_team": {
+      "name": "Comunicação",
+      "description": "Cria, agenda e publica notícias, campanhas e media."
+    },
+    "document_manager": {
+      "name": "Gestor Documental",
+      "description": "Carrega, organiza e controla o acesso a documentos."
+    },
+    "system_admin": {
+      "name": "Administrador de Sistema",
+      "description": "Administração total da plataforma."
+    }
   }
 }

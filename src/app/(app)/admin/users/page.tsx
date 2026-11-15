@@ -53,9 +53,10 @@ export default async function AdminUsersPage({
 }) {
   await requirePermission("employees:manage");
   const params = await searchParams;
-  const [t, tCommon, locale, roles] = await Promise.all([
+  const [t, tCommon, tRoles, locale, roles] = await Promise.all([
     getTranslations("admin.users"),
     getTranslations("common"),
+    getTranslations("roles"),
     getLocale(),
     listRoleOptions(),
   ]);
@@ -135,7 +136,7 @@ export default async function AdminUsersPage({
             <option value="">{t("allRoles")}</option>
             {roles.map((role) => (
               <option key={role.key} value={role.key}>
-                {role.name}
+                {tRoles(`${role.key}.name`)}
               </option>
             ))}
           </Select>
@@ -186,7 +187,7 @@ export default async function AdminUsersPage({
                       .filter(({ role }) => role.key !== "employee")
                       .map(({ role }) => (
                         <Badge key={role.key} variant="info">
-                          {role.name}
+                          {tRoles(`${role.key}.name`)}
                         </Badge>
                       ))}
                   </div>

@@ -31,6 +31,7 @@ export function AudienceFields({
   idPrefix = "aud",
 }: AudienceFieldsProps) {
   const t = useTranslations("audience");
+  const tRoles = useTranslations("roles");
   const [mode, setMode] = useState<AudienceMode>(value.mode);
 
   return (
@@ -92,7 +93,7 @@ export function AudienceFields({
               name="audienceRoleKeys"
               value={role.key}
               defaultChecked={value.roleKeys.includes(role.key)}
-              label={role.name}
+              label={tRoles(`${role.key}.name`)}
             />
           ))}
         </fieldset>

@@ -1181,5 +1181,31 @@
   "campaign": {
     "close": "Close",
     "dismiss": "Close"
+  },
+  "roles": {
+    "employee": {
+      "name": "Employee",
+      "description": "Basic access to news, documents, events and the directory."
+    },
+    "department_manager": {
+      "name": "Department manager",
+      "description": "Publishes and manages their department’s content."
+    },
+    "hr_team": {
+      "name": "Human Resources",
+      "description": "Manages profiles, the directory, recognition and HR documents."
+    },
+    "communications_team": {
+      "name": "Communications",
+      "description": "Creates, schedules and publishes news, campaigns and media."
+    },
+    "document_manager": {
+      "name": "Document manager",
+      "description": "Uploads, organises and controls access to documents."
+    },
+    "system_admin": {
+      "name": "System administrator",
+      "description": "Full administration of the platform."
+    }
   }
 }

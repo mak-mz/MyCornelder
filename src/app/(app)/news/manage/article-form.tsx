@@ -61,6 +61,7 @@ export function ArticleForm({
   canPublish,
 }: ArticleFormProps) {
   const t = useTranslations("news.form");
+  const tRoles = useTranslations("roles");
   const tCommon = useTranslations("common");
   const [state, formAction, pending] = useActionState(saveArticleAction, initialState);
   const [audienceMode, setAudienceMode] = useState<AudienceMode>(values.audience.mode);
@@ -242,7 +243,7 @@ export function ArticleForm({
                 name="audienceRoleKeys"
                 value={role.key}
                 defaultChecked={values.audience.roleKeys.includes(role.key)}
-                label={role.name}
+                label={tRoles(`${role.key}.name`)}
               />
             ))}
           </fieldset>

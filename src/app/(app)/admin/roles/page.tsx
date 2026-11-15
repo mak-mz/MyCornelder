@@ -27,8 +27,9 @@ function groupPermissions() {
 
 export default async function AdminRolesPage() {
   await requirePermission("admin:roles");
-  const [t, roles] = await Promise.all([
+  const [t, tRoles, roles] = await Promise.all([
     getTranslations("admin.roles"),
+    getTranslations("roles"),
     db.role.findMany({
       select: {
         key: true,
@@ -49,10 +50,10 @@ export default async function AdminRolesPage() {
         <Card key={role.key}>
           <CardHeader className="flex-row items-start justify-between gap-4">
             <div>
-              <CardTitle>{role.name}</CardTitle>
-              {role.description ? (
-                <p className="text-muted-foreground text-sm">{role.description}</p>
-              ) : null}
+              <CardTitle>{tRoles(`${role.key}.name`)}</CardTitle>
+              <p className="text-muted-foreground text-sm">
+                {tRoles(`${role.key}.description`)}
+              </p>
             </div>
             <Badge>{t("userCount", { count: role._count.users })}</Badge>
           </CardHeader>

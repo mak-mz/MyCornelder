@@ -60,6 +60,7 @@ export function DocumentForm({
   storageConfigured,
 }: DocumentFormProps) {
   const t = useTranslations("documents.form");
+  const tRoles = useTranslations("roles");
   const tCommon = useTranslations("common");
   const isEdit = Boolean(values.id);
   const [state, formAction, pending] = useActionState(
@@ -216,7 +217,7 @@ export function DocumentForm({
                 name="accessRoleKeys"
                 value={role.key}
                 defaultChecked={values.accessRoleKeys.includes(role.key)}
-                label={role.name}
+                label={tRoles(`${role.key}.name`)}
               />
             ))}
           </fieldset>

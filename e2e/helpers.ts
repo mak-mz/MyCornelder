@@ -9,5 +9,5 @@ export const ADMIN_STORAGE_STATE = "playwright/.auth/admin.json";
  * paint by seconds; click client controls only after this.
  */
 export async function waitForInteractive(page: Page): Promise<void> {
-  await expect(page.locator("header time")).toBeAttached({ timeout: 30_000 });
+  await expect(page.locator("header time").first()).toBeAttached({ timeout: 30_000 });
 }

@@ -61,6 +61,7 @@ export function UserForm({
   canAssignRoles,
 }: UserFormProps) {
   const t = useTranslations("admin.users");
+  const tRoles = useTranslations("roles");
   const tCommon = useTranslations("common");
   const isEdit = Boolean(values.id);
   const [state, formAction, pending] = useActionState(
@@ -259,8 +260,8 @@ export function UserForm({
               value={role.key}
               checked={selectedRoles.includes(role.key)}
               onChange={(event) => toggleRole(role.key, event.target.checked)}
-              label={role.name}
-              description={role.description ?? undefined}
+              label={tRoles(`${role.key}.name`)}
+              description={tRoles(`${role.key}.description`)}
             />
           ))}
         </div>
