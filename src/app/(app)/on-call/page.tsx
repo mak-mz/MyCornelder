@@ -87,9 +87,7 @@ export default async function OnCallPage({
                   <div className="flex flex-wrap items-center gap-2">
                     <h2 className="text-lg font-semibold">{label}</h2>
                     <span className="text-muted-foreground text-sm">{range}</span>
-                    {roster.isFresh ? (
-                      <Badge variant="warning">{t("new")}</Badge>
-                    ) : null}
+                    {roster.isFresh ? <Badge variant="warning">{t("new")}</Badge> : null}
                   </div>
                   {roster.notes ? (
                     <p className="text-muted-foreground text-sm">{roster.notes}</p>

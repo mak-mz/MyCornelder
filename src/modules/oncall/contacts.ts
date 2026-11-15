@@ -9,8 +9,7 @@ const MAX_LABEL = 60;
 const PHONE = /^\+?[\d\s()-]{3,24}$/;
 
 export type ParsedContacts =
-  | { ok: true; contacts: EmergencyContact[] }
-  | { ok: false; line: number };
+  { ok: true; contacts: EmergencyContact[] } | { ok: false; line: number };
 
 /** Reads one "name | number" pair per line; reports the first bad line. */
 export function parseContacts(text: string): ParsedContacts {

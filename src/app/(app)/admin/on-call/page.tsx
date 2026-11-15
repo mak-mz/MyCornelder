@@ -76,7 +76,11 @@ export default async function AdminOnCallPage({
         <section aria-label={t("rosters")} className="space-y-3">
           <h2 className="text-lg font-semibold">{t("rosters")}</h2>
           {rosters.length === 0 ? (
-            <EmptyState icon={PhoneCall} title={t("empty")} description={t("emptyHint")} />
+            <EmptyState
+              icon={PhoneCall}
+              title={t("empty")}
+              description={t("emptyHint")}
+            />
           ) : (
             rosters.map((roster) => (
               <article
@@ -120,7 +124,12 @@ export default async function AdminOnCallPage({
                       {t("edit")}
                     </Link>
                     <form action={deleteRosterAction.bind(null, roster.id)}>
-                      <Button type="submit" variant="ghost" size="sm" className="text-danger">
+                      <Button
+                        type="submit"
+                        variant="ghost"
+                        size="sm"
+                        className="text-danger"
+                      >
                         <Trash2 aria-hidden="true" />
                         {t("delete")}
                       </Button>

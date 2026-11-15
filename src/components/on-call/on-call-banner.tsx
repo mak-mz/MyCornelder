@@ -48,7 +48,10 @@ export async function OnCallBanner({
           ))}
         </ul>
       </div>
-      <Link href="/on-call" className={cn(buttonVariants({ variant: "accent" }), "shrink-0")}>
+      <Link
+        href="/on-call"
+        className={cn(buttonVariants({ variant: "accent" }), "shrink-0")}
+      >
         {t("view")}
         <ArrowRight aria-hidden="true" />
       </Link>

@@ -28,9 +28,10 @@ describe("parseContacts", () => {
   });
 
   it(`refuses more than ${MAX_CONTACTS} contacts`, () => {
-    const text = Array.from({ length: MAX_CONTACTS + 1 }, (_, i) => `C${i} | 19${i}`).join(
-      "\n",
-    );
+    const text = Array.from(
+      { length: MAX_CONTACTS + 1 },
+      (_, i) => `C${i} | 19${i}`,
+    ).join("\n");
 
     expect(parseContacts(text)).toEqual({ ok: false, line: MAX_CONTACTS + 1 });
   });

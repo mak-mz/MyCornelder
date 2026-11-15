@@ -77,7 +77,10 @@ export async function getRosterHighlights(
   return rosterHighlights(await listRosters(now), maputoToday(now));
 }
 
-export async function getRoster(id: string, now = new Date()): Promise<RosterView | null> {
+export async function getRoster(
+  id: string,
+  now = new Date(),
+): Promise<RosterView | null> {
   const row = await db.onCallRoster.findUnique({ where: { id }, select });
   return row ? toView(row, now) : null;
 }
