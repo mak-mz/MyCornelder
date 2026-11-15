@@ -11,6 +11,7 @@ import Link from "next/link";
 import { getLocale, getTranslations } from "next-intl/server";
 import { CampaignPopup } from "@/components/campaigns/campaign-popup";
 import { CelebrationsCard } from "@/components/dashboard/celebrations-card";
+import { OnCallBanner } from "@/components/on-call/on-call-banner";
 import { StatementsCarousel } from "@/components/dashboard/statements-carousel";
 import { ArticleCard } from "@/components/news/article-card";
 import { Badge } from "@/components/ui/badge";
@@ -19,19 +20,22 @@ import { requireUser } from "@/lib/auth/principal";
 import { formatDate, formatDateTime } from "@/lib/format";
 import { listRunningCampaigns } from "@/modules/campaigns/queries";
 import { getDashboardData } from "@/modules/dashboard/queries";
+import { getRosterHighlights } from "@/modules/oncall/queries";
 import { getBirthdaySettings } from "@/modules/settings/service";
 import { listActiveStatements } from "@/modules/statements/queries";
 
 export default async function DashboardPage() {
   const user = await requireUser();
-  const [data, t, locale, campaigns, birthdayFrequency, statements] = await Promise.all([
-    getDashboardData(user),
-    getTranslations("dashboard"),
-    getLocale(),
-    listRunningCampaigns(),
-    getBirthdaySettings(),
-    listActiveStatements(),
-  ]);
+  const [data, t, locale, campaigns, birthdayFrequency, statements, onCall] =
+    await Promise.all([
+      getDashboardData(user),
+      getTranslations("dashboard"),
+      getLocale(),
+      listRunningCampaigns(),
+      getBirthdaySettings(),
+      listActiveStatements(),
+      getRosterHighlights(),
+    ]);
   const pendingCount = data.pendingReads.length + data.pendingAcks.length;
 
   return (
@@ -63,6 +67,8 @@ export default async function DashboardPage() {
           </div>
         ) : null}
       </header>
+
+      <OnCallBanner highlights={onCall} />
 
       <StatementsCarousel
         statements={statements.map(({ id, kind, title, body, imageUrl }) => ({

@@ -10,9 +10,11 @@ import {
   type LucideIcon,
   Megaphone,
   Newspaper,
+  PhoneCall,
   Quote,
   ScrollText,
   SlidersHorizontal,
+  Trophy,
   Users,
 } from "lucide-react";
 import type { Metadata } from "next";
@@ -65,6 +67,12 @@ const LINKS: AdminLink[] = [
     permissions: ["admin:settings"],
   },
   {
+    key: "onCall",
+    href: "/admin/on-call",
+    icon: PhoneCall,
+    permissions: ["oncall:manage"],
+  },
+  {
     key: "audit",
     href: "/admin/audit",
     icon: ScrollText,
@@ -105,6 +113,12 @@ const LINKS: AdminLink[] = [
     href: "/recognition/moderate",
     icon: Award,
     permissions: ["recognition:moderate"],
+  },
+  {
+    key: "play",
+    href: "/play/admin",
+    icon: Trophy,
+    permissions: ["play:manage", "play:validate"],
   },
 ];
 

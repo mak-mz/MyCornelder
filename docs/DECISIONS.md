@@ -321,3 +321,29 @@ also matches the English text. Department and place names stay as written.
 content stays Portuguese until typed. Each save costs one small API call.
 Existing content is translated in batches from Definições. Private user text
 (feedback) and notifications are not translated.
+
+## ADR-023 — CdM Play: an append-only XP ledger behind app permissions
+
+**Context.** The CdM Play brief assumes Supabase Row Level Security and
+supabase-js. This intranet never talks to Supabase from the browser: every query
+runs on the server through Prisma, under the authorisation layer of ADR-003.
+
+**Decision.** CdM Play lives in `src/modules/play` and `/play`. Security comes
+from four new permission keys (`play:view`, `play:participate`, `play:validate`,
+`play:manage`), checked with `requirePermission` in every page and action and
+again inside every service function. XP is written only by `recordXp`
+(`ledger.ts`) into `gamification_points`, an append-only ledger: a database
+trigger refuses updates to amounts, recipients, sources, reasons and dates, and a
+unique `participationId` makes a second award for the same participation
+impossible. Corrections are new `ADJUSTMENT` rows with the author and the
+reason. `gamification_profiles.totalXp` is a cache recomputed from the ledger in
+the same transaction, under a row lock. Quizzes are scored on the server; the
+answer key never leaves it. Nobody can validate their own participation or
+change their own XP. Time-based notices (new challenge, deadline in 48 hours)
+are sent lazily when CdM Play is opened, claimed with a conditional update so
+each goes out once. Audit entries go to the shared `AuditLog`.
+
+**Consequences.** No RLS policies are added: the application role is the only
+database client. RLS could be added later as defence in depth without changing
+the code. There is no cron job; if nobody opens CdM Play, a reminder is sent on
+the next visit.

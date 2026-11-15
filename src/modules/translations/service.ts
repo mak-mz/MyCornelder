@@ -134,6 +134,44 @@ const LOADERS: Record<TranslatableType, Loader> = {
         select: { id: true, title: true, body: true },
       }),
     ),
+  playChallenge: async (ids) =>
+    toSources(
+      "playChallenge",
+      await db.playChallenge.findMany({
+        where: byIds(ids),
+        select: {
+          id: true,
+          title: true,
+          description: true,
+          instructions: true,
+          requirements: true,
+        },
+      }),
+    ),
+  playCategory: async (ids) =>
+    toSources(
+      "playCategory",
+      await db.playCategory.findMany({
+        where: byIds(ids),
+        select: { id: true, name: true, description: true },
+      }),
+    ),
+  playBadge: async (ids) =>
+    toSources(
+      "playBadge",
+      await db.playBadge.findMany({
+        where: byIds(ids),
+        select: { id: true, name: true, description: true },
+      }),
+    ),
+  playLevel: async (ids) =>
+    toSources(
+      "playLevel",
+      await db.playLevel.findMany({
+        where: byIds(ids),
+        select: { id: true, name: true, description: true },
+      }),
+    ),
 };
 
 async function existingFor(type: TranslatableType, ids: readonly string[]) {

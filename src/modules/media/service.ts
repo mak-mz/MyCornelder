@@ -13,35 +13,68 @@ export const MEDIA_PURPOSES = {
     anyOf: ["news:create", "news:manage_department"],
     box: { maxWidth: 1600 },
     video: true,
+    pdf: false,
     isPublic: false,
   },
   recognition: {
     anyOf: ["recognition:create"],
     box: { maxWidth: 1200 },
     video: false,
+    pdf: false,
     isPublic: false,
   },
   loginSlide: {
     anyOf: ["admin:settings"],
     box: { maxWidth: 1920 },
     video: true,
+    pdf: false,
     isPublic: true,
   },
   campaign: {
     anyOf: ["admin:settings"],
     box: { maxWidth: 1200 },
     video: true,
+    pdf: false,
     isPublic: false,
   },
   statement: {
     anyOf: ["admin:settings"],
     box: { maxWidth: 1200 },
     video: false,
+    pdf: false,
+    isPublic: false,
+  },
+  playCover: {
+    anyOf: ["play:manage"],
+    box: { maxWidth: 1600 },
+    video: false,
+    pdf: false,
+    isPublic: false,
+  },
+  playEvidence: {
+    anyOf: ["play:participate"],
+    box: { maxWidth: 1600 },
+    video: false,
+    pdf: false,
+    isPublic: false,
+  },
+  /** Weekly on-call table: a wide image stays readable, or the emailed PDF. */
+  onCall: {
+    anyOf: ["oncall:manage"],
+    box: { maxWidth: 2400, maxHeight: 3200 },
+    video: false,
+    pdf: true,
     isPublic: false,
   },
 } as const satisfies Record<
   string,
-  { anyOf: readonly PermissionKey[]; box: MediaBox; video: boolean; isPublic: boolean }
+  {
+    anyOf: readonly PermissionKey[];
+    box: MediaBox;
+    video: boolean;
+    pdf: boolean;
+    isPublic: boolean;
+  }
 >;
 
 export type MediaPurpose = keyof typeof MEDIA_PURPOSES;
@@ -50,9 +83,11 @@ export function isMediaPurpose(value: unknown): value is MediaPurpose {
   return typeof value === "string" && value in MEDIA_PURPOSES;
 }
 
+const FILE_EXTENSIONS = { image: "webp", video: "webm", pdf: "pdf" } as const;
+
 export interface SavedMedia {
   id: string;
-  kind: "image" | "video";
+  kind: "image" | "video" | "pdf";
 }
 
 export async function saveMedia(
@@ -67,6 +102,7 @@ export async function saveMedia(
   const prepared = await prepareMedia(
     { bytes: new Uint8Array(await file.arrayBuffer()), type: file.type },
     rules.box,
+    rules.pdf,
   );
   if (prepared.kind === "video" && !rules.video) throw new MediaValidationError("type");
 
@@ -80,7 +116,7 @@ export async function saveMedia(
       width: prepared.width,
       height: prepared.height,
       isPublic: rules.isPublic,
-      fileName: `${baseName}.${prepared.kind === "image" ? "webp" : "webm"}`,
+      fileName: `${baseName}.${FILE_EXTENSIONS[prepared.kind]}`,
       uploadedById: principal.userId,
     },
     select: { id: true },

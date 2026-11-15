@@ -23,7 +23,9 @@
     "mainNavigation": "Main navigation",
     "skipToContent": "Skip to content",
     "expandMenu": "Expand menu",
-    "collapseMenu": "Collapse menu"
+    "collapseMenu": "Collapse menu",
+    "play": "CdM Play",
+    "onCall": "On call"
   },
   "auth": {
     "signInTitle": "Sign in to MyCornelder",
@@ -431,7 +433,8 @@
       "EVENT_RSVP": "Event",
       "FEEDBACK_STATUS": "Feedback",
       "RECOGNITION": "Recognition",
-      "SYSTEM": "System"
+      "SYSTEM": "System",
+      "PLAY": "CdM Play"
     }
   },
   "audience": {
@@ -803,6 +806,14 @@
         "statements": {
           "title": "Mission, vision and values",
           "description": "Texts of the carousel at the top of the home page."
+        },
+        "play": {
+          "title": "CdM Play",
+          "description": "Challenges, validations, points, achievements and reports."
+        },
+        "onCall": {
+          "title": "On call and emergency",
+          "description": "Weekly on-call table and emergency contacts."
         }
       }
     },
@@ -1178,6 +1189,42 @@
         "generic": "Could not save. Please try again."
       },
       "image": "Image (optional)"
+    },
+    "onCall": {
+      "title": "On call and emergency",
+      "description": "Publish the weekly on-call table and keep the emergency contacts up to date.",
+      "rosters": "Published tables",
+      "empty": "There are no on-call tables yet.",
+      "emptyHint": "Upload the table that is sent on Fridays.",
+      "new": "Publish table",
+      "editTitle": "Edit table",
+      "create": "Publish and notify everyone",
+      "update": "Save changes",
+      "edit": "Edit",
+      "delete": "Delete",
+      "savedRoster": "On-call table saved.",
+      "savedContacts": "Emergency contacts saved.",
+      "current": "Current",
+      "upcoming": "Next",
+      "notifyHint": "Publishing notifies every employee.",
+      "fields": {
+        "weekStart": "Start",
+        "weekEnd": "End",
+        "notes": "Note (optional)",
+        "file": "Table (image or PDF)"
+      },
+      "contacts": "Emergency contacts",
+      "contactsHint": "One contact per line, as: Name | number. Up to 12.",
+      "saveContacts": "Save contacts",
+      "errors": {
+        "invalid": "Check the highlighted fields.",
+        "generic": "Could not save. Please try again.",
+        "invalid_date": "Invalid date.",
+        "ends_before_start": "The end must be after the start.",
+        "too_long": "A table covers at most 31 days.",
+        "file_required": "Upload the table.",
+        "contactLine": "Line {line} is not in the “Name | number” format."
+      }
     }
   },
   "photo": {
@@ -1238,7 +1285,10 @@
       "unsupported": "This browser cannot convert video to WebM. Use Chrome, Edge or Firefox, or upload a WebM file.",
       "too_long": "The video is too long for 4 MB. Use a shorter video.",
       "failed": "The video could not be converted."
-    }
+    },
+    "chooseFile": "Choose image or PDF",
+    "hintWithPdf": "Image (converted to WebP) or PDF, up to 4 MB.",
+    "openPdf": "Open PDF"
   },
   "campaign": {
     "close": "Close",
@@ -1293,7 +1343,9 @@
       "locationText": "Location",
       "name": "Name",
       "ctaLabel": "Button text",
-      "subtitle": "Subtitle"
+      "subtitle": "Subtitle",
+      "instructions": "Instructions",
+      "requirements": "Requirements"
     },
     "errors": {
       "generic": "Could not save. Please try again.",
@@ -1347,5 +1399,579 @@
       "notCelebrating": "This celebration is no longer active.",
       "generic": "Could not send the congratulations. Please try again."
     }
+  },
+  "play": {
+    "name": "CdM Play",
+    "tagline": "Take part. Learn. Achieve.",
+    "nav": {
+      "label": "CdM Play sections",
+      "overview": "Overview",
+      "challenges": "Challenges",
+      "leaderboard": "Leaderboard",
+      "achievements": "Achievements",
+      "progress": "My progress",
+      "rules": "Rules and rewards",
+      "admin": "Management",
+      "adminLabel": "CdM Play management",
+      "adminDashboard": "Dashboard",
+      "adminChallenges": "Challenges",
+      "adminSubmissions": "Validations",
+      "adminEmployees": "Employees",
+      "adminPoints": "Points",
+      "adminBadges": "Achievements",
+      "adminRules": "Rules and levels",
+      "adminReports": "Reports",
+      "adminSettings": "Settings"
+    },
+    "state": {
+      "draft": "Draft",
+      "scheduled": "Scheduled",
+      "active": "Active",
+      "ended": "Ended",
+      "closed": "Closed"
+    },
+    "types": {
+      "QUIZ": "Quiz",
+      "PARTICIPATION": "Participation",
+      "KNOWLEDGE": "Knowledge"
+    },
+    "scope": {
+      "INDIVIDUAL": "Individual",
+      "DEPARTMENT": "Team (department)"
+    },
+    "validation": {
+      "QUIZ": "Automatic (quiz)",
+      "APPROVAL": "Approval by a validator"
+    },
+    "participation": {
+      "PENDING": "Awaiting validation",
+      "APPROVED": "Completed",
+      "REJECTED": "Not approved"
+    },
+    "source": {
+      "CHALLENGE": "Challenge",
+      "BONUS": "Bonus",
+      "ADJUSTMENT": "Correction"
+    },
+    "block": {
+      "not_active": "This challenge is not open for participation right now.",
+      "full": "This challenge has reached its maximum number of participants.",
+      "no_attempts_left": "You have used all attempts for this quiz.",
+      "already_participating": "You are already taking part in this challenge."
+    },
+    "criteria": {
+      "TOTAL_COMPLETIONS": "{count, plural, one {Complete # challenge} other {Complete # challenges}}",
+      "CATEGORY_COMPLETIONS": "{count, plural, one {Complete # {category} challenge} other {Complete # {category} challenges}}",
+      "TEAM_COMPLETIONS": "{count, plural, one {Take part in # team challenge} other {Take part in # team challenges}}",
+      "ACTIVE_MONTHS": "Take part in challenges in {count} different months",
+      "TOTAL_XP": "Earn {count} XP",
+      "MANUAL": "Awarded by the administration"
+    },
+    "criteriaNames": {
+      "TOTAL_COMPLETIONS": "Challenges completed",
+      "CATEGORY_COMPLETIONS": "Challenges completed in a category",
+      "TEAM_COMPLETIONS": "Team challenges completed",
+      "ACTIVE_MONTHS": "Months with participation",
+      "TOTAL_XP": "Total XP",
+      "MANUAL": "Manual award"
+    },
+    "overview": {
+      "level": "Level: {name}",
+      "totalXp": "total XP",
+      "monthXp": "{xp} XP this month",
+      "progressLabel": "Progress to the next level",
+      "toNext": "{xp} XP to go for the {name} level.",
+      "topLevel": "You have reached the highest CdM Play level.",
+      "statsLabel": "Summary",
+      "position": "Overall position",
+      "completed": "Challenges completed",
+      "badges": "Achievements",
+      "thisMonth": "This month",
+      "featured": "Featured challenges",
+      "allChallenges": "See all challenges",
+      "noChallenges": "No active challenges",
+      "noChallengesHint": "New challenges appear here when they are published.",
+      "activity": "Recent activity",
+      "recentXp": "Latest points",
+      "history": "Full history",
+      "noXp": "No points recorded yet."
+    },
+    "activity": {
+      "empty": "No activity yet. Take part in a challenge to get started.",
+      "xp": "+{points} XP · {label}",
+      "xpNegative": "{points} XP · {label}",
+      "badge": "New achievement: {label}",
+      "submitted": "Participation sent: {label}",
+      "approved": "Participation approved: {label}",
+      "rejected": "Participation not approved: {label}"
+    },
+    "card": {
+      "reward": "Reward",
+      "deadline": "Deadline",
+      "participants": "Participants",
+      "until": "Until {date}",
+      "placesOf": "{count} of {max} places",
+      "participantCount": "{count, plural, =0 {No participants} one {# participant} other {# participants}}",
+      "team": "Team",
+      "view": "View challenge",
+      "pending": "View status",
+      "startQuiz": "Start quiz",
+      "participate": "Take part"
+    },
+    "challenges": {
+      "filterLabel": "Challenge status",
+      "categoryLabel": "Categories",
+      "allCategories": "All categories",
+      "filters": {
+        "active": "Active",
+        "upcoming": "Coming soon",
+        "finished": "Finished",
+        "mine": "Mine"
+      },
+      "empty": "No challenges found",
+      "emptyHint": "Try another category or status."
+    },
+    "detail": {
+      "back": "Back to challenges",
+      "learn": "Learning content",
+      "instructions": "Instructions",
+      "requirements": "Participation requirements",
+      "departments": "Participation by department",
+      "departmentsHint": "Team challenge: counts each department's validated participations without identifying anyone.",
+      "noDepartments": "No validated participations yet.",
+      "validated": "{count, plural, one {# validated participation} other {# validated participations}}",
+      "period": "From {start} to {end}",
+      "from": "From {start}",
+      "quizRules": "{count, plural, one {# question} other {# questions}} · pass mark {score}% · {attempts, plural, one {# attempt} other {# attempts}}",
+      "approvalRule": "Points are awarded once a validator confirms the participation.",
+      "yourParticipation": "Your participation",
+      "completed": "Challenge completed. Your points have been awarded.",
+      "pending": "Your participation is awaiting validation.",
+      "rejected": "Your participation was not approved",
+      "lastAttempt": "Last attempt: {score}% ({used} of {max} attempts used).",
+      "cannotParticipate": "Your account is not allowed to take part in challenges.",
+      "quizBelow": "Answer the questions below. The result is calculated on the server."
+    },
+    "quiz": {
+      "title": "Quiz",
+      "submit": "Submit answers",
+      "submitting": "Marking…",
+      "passed": "Well done, you passed the quiz!",
+      "failed": "Not this time",
+      "score": "Result: {score}% ({correct} of {total} correct answers).",
+      "earned": "You earned {xp} XP.",
+      "attemptsLeft": "{count, plural, =0 {No attempts left.} one {# attempt left.} other {# attempts left.}}",
+      "retry": "Try again"
+    },
+    "participate": {
+      "hint": "Register your participation. A validator confirms it before points are awarded.",
+      "resubmitHint": "You can correct the information and send your participation again.",
+      "note": "Comment (optional)",
+      "notePlaceholder": "E.g. the date and place you took part.",
+      "evidence": "Photo or proof (optional)",
+      "submit": "Register participation",
+      "resubmit": "Send again",
+      "sent": "Participation registered. You will be notified when it is validated."
+    },
+    "leaderboard": {
+      "viewLabel": "Leaderboard type",
+      "periodLabel": "Period",
+      "individual": "Individual",
+      "departments": "Departments",
+      "periods": {
+        "month": "This month",
+        "previous": "Last month",
+        "year": "This year",
+        "all": "All time"
+      },
+      "yourPosition": "Your position: #{position} with {xp} XP.",
+      "notRanked": "You have no points in this period yet.",
+      "you": "you",
+      "empty": "No points in this period",
+      "emptyHint": "The leaderboard appears once points are awarded.",
+      "columns": {
+        "position": "Position",
+        "employee": "Employee",
+        "department": "Department",
+        "xp": "XP",
+        "participants": "Participants",
+        "rate": "Participation"
+      },
+      "privacyNote": "Only validated points count. Anyone who prefers not to appear can choose so in “My progress”.",
+      "departmentNote": "Department totals: validated XP and the share of employees who took part in the period.",
+      "hiddenTitle": "Leaderboard unavailable",
+      "hiddenHint": "The CdM Play administration has temporarily turned the leaderboard off.",
+      "managerPreview": "Management preview: part of this leaderboard is hidden from employees."
+    },
+    "achievements": {
+      "summary": "{earned} of {total} achievements unlocked.",
+      "locked": "Locked",
+      "category": "Category",
+      "general": "General",
+      "criteria": "Criterion",
+      "status": "Status",
+      "earnedOn": "Earned on {date}",
+      "notYet": "Not earned yet"
+    },
+    "progress": {
+      "levels": "Levels",
+      "current": "Current level: {name} · {xp} XP",
+      "privacy": "Leaderboard privacy",
+      "visible": "Your name appears on the individual leaderboard.",
+      "hidden": "Your name does not appear on the individual leaderboard. Your points still count for your department.",
+      "hideMe": "Hide my name",
+      "showMe": "Show my name",
+      "privacySaved": "Privacy preference saved.",
+      "participations": "Participations",
+      "noParticipations": "No participations yet.",
+      "history": "Points history",
+      "by": "Recorded by {name}",
+      "columns": {
+        "date": "Date",
+        "description": "Description",
+        "source": "Source",
+        "points": "Points"
+      }
+    },
+    "rules": {
+      "principleTitle": "Safety comes first",
+      "principle": "CdM Play never rewards operational speed, fewer incident reports or working outside safety procedures. Always report incidents and near misses.",
+      "howTitle": "How it works",
+      "how1": "Choose an active challenge and read the instructions.",
+      "how2": "Answer the quiz or register your participation.",
+      "how3": "Quizzes are marked automatically; participations are confirmed by a validator.",
+      "how4": "Each participation earns points only once. Points raise your level and unlock achievements.",
+      "scoringTitle": "Points per activity",
+      "special": "Special campaigns",
+      "configurable": "Set for each campaign",
+      "levelsTitle": "Levels",
+      "categoriesTitle": "Categories",
+      "badgesTitle": "Achievements",
+      "fairness": "Every point is recorded with its date, source and reason. Corrections are new adjustment entries; the history is never erased."
+    },
+    "errors": {
+      "generic": "The operation could not be completed. Please try again.",
+      "invalid": "Check the highlighted fields.",
+      "forbidden": "You are not allowed to do this.",
+      "not_found": "The challenge or record no longer exists.",
+      "not_active": "This challenge is not open right now.",
+      "already_participating": "You already have a participation in this challenge.",
+      "full": "The challenge has reached its maximum number of participants.",
+      "no_attempts_left": "You have used all attempts for this quiz.",
+      "wrong_method": "This challenge does not accept this type of participation.",
+      "already_reviewed": "This participation has already been validated by someone else.",
+      "own_submission": "You cannot validate your own participation.",
+      "own_xp": "You cannot change your own points or achievements.",
+      "invalid_evidence": "The proof you sent is not valid.",
+      "already_published": "This month's leaderboard has already been published.",
+      "no_questions": "Add at least one question before publishing the quiz.",
+      "has_participations": "Not possible: this challenge already has participations. You can close it instead.",
+      "invalid_levels": "Levels must start at 0 XP and have different XP values.",
+      "base_level": "The starting level (0 XP) cannot be deleted."
+    },
+    "fieldErrors": {
+      "invalid": "invalid value",
+      "tooSmall": "too short or too low",
+      "tooBig": "too long or too high",
+      "required": "required",
+      "invalid_date": "invalid date",
+      "ends_before_start": "must be after the start",
+      "correct_out_of_range": "choose an option that is filled in",
+      "reason_required": "give the reason for rejecting",
+      "category_required": "choose a category",
+      "zero": "cannot be 0"
+    },
+    "fields": {
+      "title": "Title",
+      "description": "Description",
+      "instructions": "Instructions / content",
+      "requirements": "Participation requirements",
+      "categoryId": "Category",
+      "type": "Challenge type",
+      "scope": "Scope",
+      "validationMethod": "Validation",
+      "scoringRuleId": "Scoring rule",
+      "xpReward": "Custom XP",
+      "startsAt": "Start",
+      "endsAt": "End",
+      "maxParticipants": "Maximum participants",
+      "passingScore": "Quiz pass mark (%)",
+      "maxAttempts": "Attempts per employee",
+      "coverMediaId": "Cover image",
+      "isFeatured": "Feature on the overview",
+      "reviewNote": "Comment",
+      "points": "Points",
+      "reason": "Reason",
+      "name": "Name",
+      "icon": "Icon",
+      "criterion": "Criterion",
+      "threshold": "Criterion value",
+      "isActive": "Active",
+      "minimumXp": "Minimum XP",
+      "prompt": "Question",
+      "options": "Options",
+      "correctIndex": "Correct answer",
+      "note": "Comment",
+      "entryId": "Entry",
+      "userId": "Employee",
+      "badgeId": "Achievement"
+    },
+    "notify": {
+      "newChallenge": "New CdM Play challenge: {title}",
+      "newChallengeBody": "Take part and earn {xp} XP.",
+      "deadline": "Deadline approaching: {title}",
+      "deadlineBody": "The challenge ends on {date}.",
+      "submission": "New participation to validate: {title}",
+      "approved": "Participation approved: {title}",
+      "approvedBody": "You received {xp} XP.",
+      "rejected": "Participation not approved: {title}",
+      "xpAwarded": "You received {xp} XP in CdM Play",
+      "xpCorrected": "Points correction: {xp} XP",
+      "badge": "New achievement unlocked: {name}",
+      "level": "You reached a new level: {name}",
+      "ranking": "{month} leaderboard published"
+    },
+    "admin": {
+      "save": "Save",
+      "add": "Add",
+      "edit": "Edit",
+      "notices": {
+        "saved": "Changes saved.",
+        "deleted": "Challenge deleted.",
+        "publish": "Challenge published.",
+        "unpublish": "Challenge unpublished.",
+        "close": "Challenge closed.",
+        "reopen": "Challenge reopened.",
+        "badge": "Achievement awarded.",
+        "published": "Leaderboard published. Employees have been notified."
+      },
+      "dashboard": {
+        "statsLabel": "Indicators",
+        "participants": "Participants",
+        "active": "Active challenges",
+        "finished": "Finished challenges",
+        "completions": "Completed participations",
+        "pending": "To validate",
+        "totalXp": "XP distributed",
+        "newChallenge": "New challenge",
+        "review": "{count, plural, =0 {Validations} one {Validate # participation} other {Validate # participations}}",
+        "reports": "Reports",
+        "popular": "Most popular challenges",
+        "byDepartment": "Participation by department",
+        "noDepartment": "No department",
+        "trend": "Monthly engagement",
+        "trendRow": "{month} · {people} people · {completions} completed",
+        "noData": "No data yet."
+      },
+      "challenges": {
+        "new": "New challenge",
+        "createDraft": "Create draft",
+        "empty": "No challenges yet",
+        "emptyHint": "Create the first challenge. It stays a draft until you publish it.",
+        "details": "Challenge details",
+        "view": "View as employee",
+        "publish": "Publish",
+        "unpublish": "Unpublish",
+        "close": "Close",
+        "reopen": "Reopen",
+        "delete": "Delete",
+        "approvalInfo": "Participations in this challenge are validated in",
+        "columns": {
+          "title": "Challenge",
+          "type": "Type",
+          "state": "Status",
+          "dates": "Dates",
+          "participants": "Completed"
+        }
+      },
+      "form": {
+        "descriptionHint": "Short summary shown on the cards.",
+        "instructionsHint": "Markdown is supported. For knowledge challenges, this is the content to learn before the quiz.",
+        "typeHint": "Quiz and knowledge challenges can have questions; participation needs validation.",
+        "validationHint": "Only applies to knowledge challenges.",
+        "scopeHint": "In team challenges, participation counts for the department.",
+        "ruleHint": "With a rule, points follow the value configured in the rules.",
+        "customXp": "Special campaign (custom XP)",
+        "xpHint": "Used when there is no scoring rule.",
+        "maxHint": "Leave empty for no limit.",
+        "passingHint": "Quizzes only.",
+        "featuredHint": "Shown first on the employees' overview."
+      },
+      "quiz": {
+        "title": "{count, plural, =0 {Quiz questions} one {Quiz questions (#)} other {Quiz questions (#)}}",
+        "empty": "No questions yet.",
+        "prompt": "Question",
+        "kind": "Question type",
+        "kindHint": "True/false uses the first two options.",
+        "kinds": {
+          "SINGLE_CHOICE": "Multiple choice",
+          "TRUE_FALSE": "True or false"
+        },
+        "correct": "Correct answer",
+        "options": "Answer options",
+        "optionN": "Option {n}",
+        "optionalOption": "Optional option",
+        "save": "Save question",
+        "saved": "Question saved.",
+        "delete": "Delete question",
+        "add": "New question",
+        "addButton": "Add question"
+      },
+      "submissions": {
+        "pending": "{count, plural, =0 {No participations to validate} one {# participation to validate} other {# participations to validate}}",
+        "empty": "All validated",
+        "emptyHint": "New participations appear here.",
+        "noNote": "No comment.",
+        "evidence": "View proof",
+        "decision": "Decision",
+        "approve": "Approve and award points",
+        "reject": "Reject",
+        "noteHint": "Required when rejecting; the employee sees this comment.",
+        "confirm": "Confirm decision",
+        "reviewed": "Recently validated",
+        "noneReviewed": "No validations yet.",
+        "columns": {
+          "employee": "Employee",
+          "challenge": "Challenge",
+          "decision": "Decision",
+          "validator": "Validated by"
+        }
+      },
+      "employees": {
+        "search": "Search by name or e-mail",
+        "searchButton": "Search",
+        "empty": "No employees found.",
+        "back": "Back to employees",
+        "visible": "Appears on the individual leaderboard.",
+        "hidden": "Chose not to appear on the individual leaderboard.",
+        "bonus": "Award bonus XP",
+        "bonusHint": "Between 1 and 1000. Recorded with your name and the reason.",
+        "award": "Award XP",
+        "awarded": "XP awarded.",
+        "badges": "{count, plural, =0 {Achievements} other {Achievements (#)}}",
+        "noBadges": "No achievements yet.",
+        "grant": "Award achievement",
+        "columns": {
+          "employee": "Employee",
+          "department": "Department",
+          "completions": "Completed",
+          "badges": "Achievements"
+        }
+      },
+      "points": {
+        "intro": "Every XP entry. No entry is ever changed or deleted: corrections are new adjustment entries, with their author and reason.",
+        "filter": "Source",
+        "all": "All",
+        "automatic": "Automatic",
+        "corrected": "{count, plural, one {# correction} other {# corrections}}",
+        "columns": {
+          "employee": "Employee",
+          "by": "Recorded by"
+        }
+      },
+      "adjust": {
+        "open": "Correct",
+        "points": "Adjustment (XP)",
+        "pointsHint": "Negative to remove, positive to add.",
+        "reason": "Reason for the correction",
+        "submit": "Record correction",
+        "done": "Correction recorded."
+      },
+      "badges": {
+        "new": "New achievement",
+        "edit": "Edit achievement",
+        "inactive": "Inactive",
+        "holders": "{count, plural, =0 {nobody has it} one {# employee} other {# employees}}"
+      },
+      "rules": {
+        "scoring": "Scoring rules",
+        "scoringHint": "Changing a rule changes the points of future participations; points already awarded do not change.",
+        "newRule": "New rule",
+        "levels": "Levels",
+        "levelsHint": "The first level must start at 0 XP. The order follows the minimum XP.",
+        "levelN": "Level {n}",
+        "newLevel": "New level",
+        "deleteLevel": "Delete level"
+      },
+      "reports": {
+        "export": "Export to Excel",
+        "totals": "Totals",
+        "departments": "Participation by department",
+        "challenges": "Completion rate by challenge",
+        "categories": "Most popular categories",
+        "months": "Monthly engagement (12 months)",
+        "privacy": "Reports show aggregated values only.",
+        "sheets": {
+          "summary": "Summary"
+        },
+        "columns": {
+          "metric": "Indicator",
+          "value": "Value",
+          "awarded": "XP awarded",
+          "adjustments": "Corrections",
+          "net": "Net XP",
+          "entries": "Entries",
+          "department": "Department",
+          "participants": "Participants",
+          "completions": "Completed",
+          "xp": "XP",
+          "challenge": "Challenge",
+          "category": "Category",
+          "engaged": "Took part",
+          "completed": "Completed",
+          "rate": "Rate",
+          "month": "Month",
+          "activeEmployees": "Active employees"
+        }
+      },
+      "settings": {
+        "visibility": "Leaderboard visibility",
+        "individual": "Show the individual leaderboard",
+        "individualHint": "Employees can always hide their name.",
+        "departments": "Show the department leaderboard",
+        "departmentsHint": "Shows department totals only.",
+        "ranking": "Monthly leaderboard",
+        "rankingHint": "Publishing sends a notification to every employee, once per month.",
+        "month": "Month",
+        "publish": "Publish leaderboard",
+        "allPublished": "The leaderboards of recent months have already been published.",
+        "publishedList": "Published"
+      }
+    }
+  },
+  "onCall": {
+    "title": "On call",
+    "description": "Weekly on-call table, published every Friday.",
+    "thisWeek": "On call this week",
+    "nextWeek": "On call next week",
+    "week": "Week of {week}",
+    "new": "New",
+    "view": "View table",
+    "openPdf": "Open PDF",
+    "openImage": "Open full size",
+    "none": "There is no on-call table for this week yet.",
+    "noneHint": "The table is published every Friday.",
+    "previous": "Previous weeks",
+    "tableAlt": "On-call table, week of {week}",
+    "emergency": "Emergency contacts",
+    "noContacts": "There are no emergency contacts yet.",
+    "call": "Call {label}",
+    "notification": {
+      "title": "New on-call table",
+      "body": "The on-call table for the week of {week} is available."
+    }
+  },
+  "spotlight": {
+    "label": "Highlights",
+    "goTo": "Show: {title}",
+    "pause": "Pause highlights",
+    "play": "Resume highlights",
+    "onCall": "On call",
+    "campaign": "Campaign",
+    "calendar": "Calendar",
+    "emergency": "Emergency",
+    "openCalendar": "Open calendar",
+    "eventDay": "Day with events",
+    "today": "Today"
   }
 }

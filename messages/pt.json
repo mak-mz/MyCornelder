@@ -23,7 +23,9 @@
     "mainNavigation": "Navegação principal",
     "skipToContent": "Saltar para o conteúdo",
     "expandMenu": "Expandir menu",
-    "collapseMenu": "Recolher menu"
+    "collapseMenu": "Recolher menu",
+    "play": "CdM Play",
+    "onCall": "Piquete"
   },
   "auth": {
     "signInTitle": "Entrar no MyCornelder",
@@ -431,7 +433,8 @@
       "EVENT_RSVP": "Evento",
       "FEEDBACK_STATUS": "Feedback",
       "RECOGNITION": "Reconhecimento",
-      "SYSTEM": "Sistema"
+      "SYSTEM": "Sistema",
+      "PLAY": "CdM Play"
     }
   },
   "audience": {
@@ -803,6 +806,14 @@
         "statements": {
           "title": "Missão, visão e valores",
           "description": "Textos do carrossel no topo da página inicial."
+        },
+        "play": {
+          "title": "CdM Play",
+          "description": "Desafios, validações, pontos, conquistas e relatórios."
+        },
+        "onCall": {
+          "title": "Piquete e emergência",
+          "description": "Tabela de piquete semanal e contactos de emergência."
         }
       }
     },
@@ -1178,6 +1189,42 @@
         "generic": "Não foi possível guardar. Tente novamente."
       },
       "image": "Imagem (opcional)"
+    },
+    "onCall": {
+      "title": "Piquete e emergência",
+      "description": "Publique a tabela de piquete semanal e mantenha os contactos de emergência.",
+      "rosters": "Tabelas publicadas",
+      "empty": "Ainda não há tabelas de piquete.",
+      "emptyHint": "Carregue a tabela que é enviada às sextas-feiras.",
+      "new": "Publicar tabela",
+      "editTitle": "Editar tabela",
+      "create": "Publicar e notificar todos",
+      "update": "Guardar alterações",
+      "edit": "Editar",
+      "delete": "Eliminar",
+      "savedRoster": "Tabela de piquete guardada.",
+      "savedContacts": "Contactos de emergência guardados.",
+      "current": "Em vigor",
+      "upcoming": "Próxima",
+      "notifyHint": "Ao publicar, todos os colaboradores recebem uma notificação.",
+      "fields": {
+        "weekStart": "Início",
+        "weekEnd": "Fim",
+        "notes": "Nota (opcional)",
+        "file": "Tabela (imagem ou PDF)"
+      },
+      "contacts": "Contactos de emergência",
+      "contactsHint": "Um contacto por linha, no formato: Nome | número. Até 12.",
+      "saveContacts": "Guardar contactos",
+      "errors": {
+        "invalid": "Verifique os campos assinalados.",
+        "generic": "Não foi possível guardar. Tente novamente.",
+        "invalid_date": "Data inválida.",
+        "ends_before_start": "O fim tem de ser depois do início.",
+        "too_long": "Uma tabela cobre no máximo 31 dias.",
+        "file_required": "Carregue a tabela.",
+        "contactLine": "A linha {line} não está no formato «Nome | número»."
+      }
     }
   },
   "photo": {
@@ -1238,7 +1285,10 @@
       "unsupported": "Este navegador não converte vídeo para WebM. Use Chrome, Edge ou Firefox, ou carregue um ficheiro WebM.",
       "too_long": "O vídeo é demasiado longo para 4 MB. Use um vídeo mais curto.",
       "failed": "Não foi possível converter o vídeo."
-    }
+    },
+    "chooseFile": "Escolher imagem ou PDF",
+    "hintWithPdf": "Imagem (convertida para WebP) ou PDF, até 4 MB.",
+    "openPdf": "Abrir PDF"
   },
   "campaign": {
     "close": "Fechar",
@@ -1293,7 +1343,9 @@
       "locationText": "Local",
       "name": "Nome",
       "ctaLabel": "Texto do botão",
-      "subtitle": "Subtítulo"
+      "subtitle": "Subtítulo",
+      "instructions": "Instruções",
+      "requirements": "Requisitos"
     },
     "errors": {
       "generic": "Não foi possível guardar. Tente novamente.",
@@ -1347,5 +1399,579 @@
       "notCelebrating": "Esta celebração já não está activa.",
       "generic": "Não foi possível enviar os parabéns. Tente novamente."
     }
+  },
+  "play": {
+    "name": "CdM Play",
+    "tagline": "Participar. Aprender. Conquistar.",
+    "nav": {
+      "label": "Secções do CdM Play",
+      "overview": "Visão geral",
+      "challenges": "Desafios",
+      "leaderboard": "Classificação",
+      "achievements": "Conquistas",
+      "progress": "O meu progresso",
+      "rules": "Regras e recompensas",
+      "admin": "Gestão",
+      "adminLabel": "Gestão do CdM Play",
+      "adminDashboard": "Painel",
+      "adminChallenges": "Desafios",
+      "adminSubmissions": "Validações",
+      "adminEmployees": "Colaboradores",
+      "adminPoints": "Pontos",
+      "adminBadges": "Conquistas",
+      "adminRules": "Regras e níveis",
+      "adminReports": "Relatórios",
+      "adminSettings": "Definições"
+    },
+    "state": {
+      "draft": "Rascunho",
+      "scheduled": "Agendado",
+      "active": "Activo",
+      "ended": "Terminado",
+      "closed": "Encerrado"
+    },
+    "types": {
+      "QUIZ": "Quiz",
+      "PARTICIPATION": "Participação",
+      "KNOWLEDGE": "Conhecimento"
+    },
+    "scope": {
+      "INDIVIDUAL": "Individual",
+      "DEPARTMENT": "Equipa (departamento)"
+    },
+    "validation": {
+      "QUIZ": "Automática (quiz)",
+      "APPROVAL": "Aprovação por um validador"
+    },
+    "participation": {
+      "PENDING": "Em validação",
+      "APPROVED": "Concluído",
+      "REJECTED": "Não aprovado"
+    },
+    "source": {
+      "CHALLENGE": "Desafio",
+      "BONUS": "Bónus",
+      "ADJUSTMENT": "Correcção"
+    },
+    "block": {
+      "not_active": "Este desafio não está aberto a participações neste momento.",
+      "full": "Este desafio atingiu o número máximo de participantes.",
+      "no_attempts_left": "Já utilizou todas as tentativas deste quiz.",
+      "already_participating": "Já está a participar neste desafio."
+    },
+    "criteria": {
+      "TOTAL_COMPLETIONS": "{count, plural, one {Concluir # desafio} other {Concluir # desafios}}",
+      "CATEGORY_COMPLETIONS": "{count, plural, one {Concluir # desafio de {category}} other {Concluir # desafios de {category}}}",
+      "TEAM_COMPLETIONS": "{count, plural, one {Participar em # desafio de equipa} other {Participar em # desafios de equipa}}",
+      "ACTIVE_MONTHS": "Participar em desafios em {count} meses diferentes",
+      "TOTAL_XP": "Acumular {count} XP",
+      "MANUAL": "Atribuída pela administração"
+    },
+    "criteriaNames": {
+      "TOTAL_COMPLETIONS": "Desafios concluídos",
+      "CATEGORY_COMPLETIONS": "Desafios concluídos numa categoria",
+      "TEAM_COMPLETIONS": "Desafios de equipa concluídos",
+      "ACTIVE_MONTHS": "Meses com participação",
+      "TOTAL_XP": "XP acumulado",
+      "MANUAL": "Atribuição manual"
+    },
+    "overview": {
+      "level": "Nível: {name}",
+      "totalXp": "XP acumulado",
+      "monthXp": "{xp} XP este mês",
+      "progressLabel": "Progresso para o próximo nível",
+      "toNext": "Faltam {xp} XP para o nível {name}.",
+      "topLevel": "Atingiu o nível mais alto do CdM Play.",
+      "statsLabel": "Resumo",
+      "position": "Posição geral",
+      "completed": "Desafios concluídos",
+      "badges": "Conquistas",
+      "thisMonth": "Este mês",
+      "featured": "Desafios em destaque",
+      "allChallenges": "Ver todos os desafios",
+      "noChallenges": "Sem desafios activos",
+      "noChallengesHint": "Quando forem publicados novos desafios, aparecem aqui.",
+      "activity": "Actividade recente",
+      "recentXp": "Últimos pontos",
+      "history": "Histórico completo",
+      "noXp": "Ainda não há pontos registados."
+    },
+    "activity": {
+      "empty": "Ainda não há actividade. Participe num desafio para começar.",
+      "xp": "+{points} XP · {label}",
+      "xpNegative": "{points} XP · {label}",
+      "badge": "Nova conquista: {label}",
+      "submitted": "Participação enviada: {label}",
+      "approved": "Participação aprovada: {label}",
+      "rejected": "Participação não aprovada: {label}"
+    },
+    "card": {
+      "reward": "Recompensa",
+      "deadline": "Prazo",
+      "participants": "Participantes",
+      "until": "Até {date}",
+      "placesOf": "{count} de {max} lugares",
+      "participantCount": "{count, plural, =0 {Sem participantes} one {# participante} other {# participantes}}",
+      "team": "Equipa",
+      "view": "Ver desafio",
+      "pending": "Ver estado",
+      "startQuiz": "Iniciar quiz",
+      "participate": "Participar"
+    },
+    "challenges": {
+      "filterLabel": "Estado dos desafios",
+      "categoryLabel": "Categorias",
+      "allCategories": "Todas as categorias",
+      "filters": {
+        "active": "Activos",
+        "upcoming": "Brevemente",
+        "finished": "Terminados",
+        "mine": "Os meus"
+      },
+      "empty": "Nenhum desafio encontrado",
+      "emptyHint": "Experimente outra categoria ou outro estado."
+    },
+    "detail": {
+      "back": "Voltar aos desafios",
+      "learn": "Conteúdo para aprender",
+      "instructions": "Instruções",
+      "requirements": "Requisitos de participação",
+      "departments": "Participação por departamento",
+      "departmentsHint": "Desafio de equipa: conta o número de participações validadas de cada departamento, sem identificar pessoas.",
+      "noDepartments": "Ainda não há participações validadas.",
+      "validated": "{count, plural, one {# participação validada} other {# participações validadas}}",
+      "period": "De {start} a {end}",
+      "from": "A partir de {start}",
+      "quizRules": "{count, plural, one {# pergunta} other {# perguntas}} · aprovação com {score}% · {attempts, plural, one {# tentativa} other {# tentativas}}",
+      "approvalRule": "Os pontos são atribuídos depois de um validador confirmar a participação.",
+      "yourParticipation": "A sua participação",
+      "completed": "Desafio concluído. Os pontos já foram atribuídos.",
+      "pending": "A sua participação está a aguardar validação.",
+      "rejected": "A participação não foi aprovada",
+      "lastAttempt": "Última tentativa: {score}% ({used} de {max} tentativas usadas).",
+      "cannotParticipate": "A sua conta não tem permissão para participar em desafios.",
+      "quizBelow": "Responda às perguntas abaixo. O resultado é calculado no servidor."
+    },
+    "quiz": {
+      "title": "Quiz",
+      "submit": "Enviar respostas",
+      "submitting": "A corrigir…",
+      "passed": "Parabéns, passou no quiz!",
+      "failed": "Ainda não foi desta vez",
+      "score": "Resultado: {score}% ({correct} de {total} respostas certas).",
+      "earned": "Ganhou {xp} XP.",
+      "attemptsLeft": "{count, plural, =0 {Não restam tentativas.} one {Resta # tentativa.} other {Restam # tentativas.}}",
+      "retry": "Tentar de novo"
+    },
+    "participate": {
+      "hint": "Registe a sua participação. Um validador confirma-a antes de os pontos serem atribuídos.",
+      "resubmitHint": "Pode corrigir a informação e enviar a participação de novo.",
+      "note": "Comentário (opcional)",
+      "notePlaceholder": "Ex.: data e local em que participou.",
+      "evidence": "Fotografia ou comprovativo (opcional)",
+      "submit": "Registar participação",
+      "resubmit": "Enviar de novo",
+      "sent": "Participação registada. Será notificado quando for validada."
+    },
+    "leaderboard": {
+      "viewLabel": "Tipo de classificação",
+      "periodLabel": "Período",
+      "individual": "Individual",
+      "departments": "Departamentos",
+      "periods": {
+        "month": "Este mês",
+        "previous": "Mês anterior",
+        "year": "Este ano",
+        "all": "Desde sempre"
+      },
+      "yourPosition": "A sua posição: {position}.º com {xp} XP.",
+      "notRanked": "Ainda não tem pontos neste período.",
+      "you": "você",
+      "empty": "Sem pontos neste período",
+      "emptyHint": "A classificação aparece quando forem atribuídos pontos.",
+      "columns": {
+        "position": "Posição",
+        "employee": "Colaborador",
+        "department": "Departamento",
+        "xp": "XP",
+        "participants": "Participantes",
+        "rate": "Participação"
+      },
+      "privacyNote": "Só contam pontos validados. Quem preferir não aparecer pode escolher isso em «O meu progresso».",
+      "departmentNote": "Totais por departamento: XP validado e percentagem de colaboradores que participaram no período.",
+      "hiddenTitle": "Classificação indisponível",
+      "hiddenHint": "A administração do CdM Play desactivou a classificação temporariamente.",
+      "managerPreview": "Pré-visualização de gestão: parte desta classificação está oculta para os colaboradores."
+    },
+    "achievements": {
+      "summary": "{earned} de {total} conquistas desbloqueadas.",
+      "locked": "Por desbloquear",
+      "category": "Categoria",
+      "general": "Geral",
+      "criteria": "Critério",
+      "status": "Estado",
+      "earnedOn": "Conquistada a {date}",
+      "notYet": "Ainda não conquistada"
+    },
+    "progress": {
+      "levels": "Níveis",
+      "current": "Nível actual: {name} · {xp} XP",
+      "privacy": "Privacidade na classificação",
+      "visible": "O seu nome aparece na classificação individual.",
+      "hidden": "O seu nome não aparece na classificação individual. Os seus pontos continuam a contar para o seu departamento.",
+      "hideMe": "Não mostrar o meu nome",
+      "showMe": "Mostrar o meu nome",
+      "privacySaved": "Preferência de privacidade guardada.",
+      "participations": "Participações",
+      "noParticipations": "Ainda não participou em desafios.",
+      "history": "Histórico de pontos",
+      "by": "Registado por {name}",
+      "columns": {
+        "date": "Data",
+        "description": "Descrição",
+        "source": "Origem",
+        "points": "Pontos"
+      }
+    },
+    "rules": {
+      "principleTitle": "Segurança em primeiro lugar",
+      "principle": "O CdM Play nunca premeia rapidez operacional, menos registo de incidentes nem trabalho fora dos procedimentos de segurança. Reporte sempre incidentes e quase-acidentes.",
+      "howTitle": "Como funciona",
+      "how1": "Escolha um desafio activo e leia as instruções.",
+      "how2": "Responda ao quiz ou registe a sua participação.",
+      "how3": "Os quizzes são corrigidos automaticamente; as participações são confirmadas por um validador.",
+      "how4": "Cada participação dá pontos uma única vez. Os pontos acumulados fazem subir de nível e desbloqueiam conquistas.",
+      "scoringTitle": "Pontos por actividade",
+      "special": "Campanhas especiais",
+      "configurable": "Definido em cada campanha",
+      "levelsTitle": "Níveis",
+      "categoriesTitle": "Categorias",
+      "badgesTitle": "Conquistas",
+      "fairness": "Todos os pontos ficam registados com data, origem e motivo. Correcções são feitas com novos registos de ajuste, nunca apagando o histórico."
+    },
+    "errors": {
+      "generic": "Não foi possível concluir a operação. Tente novamente.",
+      "invalid": "Verifique os campos assinalados.",
+      "forbidden": "Não tem permissão para esta acção.",
+      "not_found": "O desafio ou registo já não existe.",
+      "not_active": "Este desafio não está aberto neste momento.",
+      "already_participating": "Já existe uma participação sua neste desafio.",
+      "full": "O desafio atingiu o número máximo de participantes.",
+      "no_attempts_left": "Já utilizou todas as tentativas deste quiz.",
+      "wrong_method": "Este desafio não aceita este tipo de participação.",
+      "already_reviewed": "Esta participação já foi validada por outra pessoa.",
+      "own_submission": "Não pode validar a sua própria participação.",
+      "own_xp": "Não pode alterar os seus próprios pontos ou conquistas.",
+      "invalid_evidence": "O comprovativo enviado não é válido.",
+      "already_published": "A classificação deste mês já foi publicada.",
+      "no_questions": "Adicione pelo menos uma pergunta antes de publicar o quiz.",
+      "has_participations": "Não é possível: este desafio já tem participações. Pode encerrá-lo.",
+      "invalid_levels": "Os níveis têm de começar em 0 XP e ter valores de XP diferentes.",
+      "base_level": "O nível inicial (0 XP) não pode ser apagado."
+    },
+    "fieldErrors": {
+      "invalid": "valor inválido",
+      "tooSmall": "valor demasiado curto ou baixo",
+      "tooBig": "valor demasiado longo ou alto",
+      "required": "obrigatório",
+      "invalid_date": "data inválida",
+      "ends_before_start": "tem de ser depois do início",
+      "correct_out_of_range": "escolha uma opção preenchida",
+      "reason_required": "indique o motivo da recusa",
+      "category_required": "escolha uma categoria",
+      "zero": "não pode ser 0"
+    },
+    "fields": {
+      "title": "Título",
+      "description": "Descrição",
+      "instructions": "Instruções / conteúdo",
+      "requirements": "Requisitos de participação",
+      "categoryId": "Categoria",
+      "type": "Tipo de desafio",
+      "scope": "Âmbito",
+      "validationMethod": "Validação",
+      "scoringRuleId": "Regra de pontuação",
+      "xpReward": "XP personalizado",
+      "startsAt": "Início",
+      "endsAt": "Fim",
+      "maxParticipants": "Máximo de participantes",
+      "passingScore": "Nota mínima do quiz (%)",
+      "maxAttempts": "Tentativas por colaborador",
+      "coverMediaId": "Imagem de capa",
+      "isFeatured": "Destacar na visão geral",
+      "reviewNote": "Comentário",
+      "points": "Pontos",
+      "reason": "Motivo",
+      "name": "Nome",
+      "icon": "Ícone",
+      "criterion": "Critério",
+      "threshold": "Valor do critério",
+      "isActive": "Activa",
+      "minimumXp": "XP mínimo",
+      "prompt": "Pergunta",
+      "options": "Opções",
+      "correctIndex": "Resposta certa",
+      "note": "Comentário",
+      "entryId": "Registo",
+      "userId": "Colaborador",
+      "badgeId": "Conquista"
+    },
+    "notify": {
+      "newChallenge": "Novo desafio CdM Play: {title}",
+      "newChallengeBody": "Participe e ganhe {xp} XP.",
+      "deadline": "Prazo a terminar: {title}",
+      "deadlineBody": "O desafio termina a {date}.",
+      "submission": "Nova participação para validar: {title}",
+      "approved": "Participação aprovada: {title}",
+      "approvedBody": "Recebeu {xp} XP.",
+      "rejected": "Participação não aprovada: {title}",
+      "xpAwarded": "Recebeu {xp} XP no CdM Play",
+      "xpCorrected": "Correcção de pontos: {xp} XP",
+      "badge": "Nova conquista desbloqueada: {name}",
+      "level": "Subiu de nível: {name}",
+      "ranking": "Classificação de {month} publicada"
+    },
+    "admin": {
+      "save": "Guardar",
+      "add": "Adicionar",
+      "edit": "Editar",
+      "notices": {
+        "saved": "Alterações guardadas.",
+        "deleted": "Desafio apagado.",
+        "publish": "Desafio publicado.",
+        "unpublish": "Desafio retirado de publicação.",
+        "close": "Desafio encerrado.",
+        "reopen": "Desafio reaberto.",
+        "badge": "Conquista atribuída.",
+        "published": "Classificação publicada. Os colaboradores foram notificados."
+      },
+      "dashboard": {
+        "statsLabel": "Indicadores",
+        "participants": "Participantes",
+        "active": "Desafios activos",
+        "finished": "Desafios terminados",
+        "completions": "Participações concluídas",
+        "pending": "Por validar",
+        "totalXp": "XP distribuído",
+        "newChallenge": "Novo desafio",
+        "review": "{count, plural, =0 {Validações} one {Validar # participação} other {Validar # participações}}",
+        "reports": "Relatórios",
+        "popular": "Desafios mais populares",
+        "byDepartment": "Participação por departamento",
+        "noDepartment": "Sem departamento",
+        "trend": "Envolvimento mensal",
+        "trendRow": "{month} · {people} pessoas · {completions} concluídos",
+        "noData": "Ainda sem dados."
+      },
+      "challenges": {
+        "new": "Novo desafio",
+        "createDraft": "Criar rascunho",
+        "empty": "Ainda não há desafios",
+        "emptyHint": "Crie o primeiro desafio. Fica em rascunho até o publicar.",
+        "details": "Dados do desafio",
+        "view": "Ver como colaborador",
+        "publish": "Publicar",
+        "unpublish": "Retirar de publicação",
+        "close": "Encerrar",
+        "reopen": "Reabrir",
+        "delete": "Apagar",
+        "approvalInfo": "As participações neste desafio são validadas em",
+        "columns": {
+          "title": "Desafio",
+          "type": "Tipo",
+          "state": "Estado",
+          "dates": "Datas",
+          "participants": "Concluídos"
+        }
+      },
+      "form": {
+        "descriptionHint": "Resumo curto mostrado nos cartões.",
+        "instructionsHint": "Aceita Markdown. Nos desafios de conhecimento, é o conteúdo a aprender antes do quiz.",
+        "typeHint": "Quiz e conhecimento podem ter perguntas; participação exige validação.",
+        "validationHint": "Só se aplica a desafios de conhecimento.",
+        "scopeHint": "Nos desafios de equipa, a participação conta para o departamento.",
+        "ruleHint": "Com uma regra, os pontos seguem o valor configurado nas regras.",
+        "customXp": "Campanha especial (XP personalizado)",
+        "xpHint": "Usado quando não há regra de pontuação.",
+        "maxHint": "Deixe vazio para não limitar.",
+        "passingHint": "Só para quizzes.",
+        "featuredHint": "Aparece primeiro na visão geral dos colaboradores."
+      },
+      "quiz": {
+        "title": "{count, plural, =0 {Perguntas do quiz} one {Perguntas do quiz (#)} other {Perguntas do quiz (#)}}",
+        "empty": "Ainda não há perguntas.",
+        "prompt": "Pergunta",
+        "kind": "Tipo de pergunta",
+        "kindHint": "Verdadeiro/falso usa as duas primeiras opções.",
+        "kinds": {
+          "SINGLE_CHOICE": "Escolha múltipla",
+          "TRUE_FALSE": "Verdadeiro ou falso"
+        },
+        "correct": "Resposta certa",
+        "options": "Opções de resposta",
+        "optionN": "Opção {n}",
+        "optionalOption": "Opção opcional",
+        "save": "Guardar pergunta",
+        "saved": "Pergunta guardada.",
+        "delete": "Apagar pergunta",
+        "add": "Nova pergunta",
+        "addButton": "Adicionar pergunta"
+      },
+      "submissions": {
+        "pending": "{count, plural, =0 {Sem participações por validar} one {# participação por validar} other {# participações por validar}}",
+        "empty": "Tudo validado",
+        "emptyHint": "As novas participações aparecem aqui.",
+        "noNote": "Sem comentário.",
+        "evidence": "Ver comprovativo",
+        "decision": "Decisão",
+        "approve": "Aprovar e atribuir pontos",
+        "reject": "Recusar",
+        "noteHint": "Obrigatório ao recusar; o colaborador vê este comentário.",
+        "confirm": "Confirmar decisão",
+        "reviewed": "Validadas recentemente",
+        "noneReviewed": "Ainda não há validações.",
+        "columns": {
+          "employee": "Colaborador",
+          "challenge": "Desafio",
+          "decision": "Decisão",
+          "validator": "Validado por"
+        }
+      },
+      "employees": {
+        "search": "Pesquisar por nome ou e-mail",
+        "searchButton": "Pesquisar",
+        "empty": "Nenhum colaborador encontrado.",
+        "back": "Voltar aos colaboradores",
+        "visible": "Aparece na classificação individual.",
+        "hidden": "Optou por não aparecer na classificação individual.",
+        "bonus": "Atribuir XP de bónus",
+        "bonusHint": "Entre 1 e 1000. Fica registado com o seu nome e o motivo.",
+        "award": "Atribuir XP",
+        "awarded": "XP atribuído.",
+        "badges": "{count, plural, =0 {Conquistas} other {Conquistas (#)}}",
+        "noBadges": "Ainda sem conquistas.",
+        "grant": "Atribuir conquista",
+        "columns": {
+          "employee": "Colaborador",
+          "department": "Departamento",
+          "completions": "Concluídos",
+          "badges": "Conquistas"
+        }
+      },
+      "points": {
+        "intro": "Todos os registos de XP. Nenhum registo é alterado ou apagado: as correcções são novos registos de ajuste, com o autor e o motivo.",
+        "filter": "Origem",
+        "all": "Todos",
+        "automatic": "Automático",
+        "corrected": "{count, plural, one {# correcção} other {# correcções}}",
+        "columns": {
+          "employee": "Colaborador",
+          "by": "Registado por"
+        }
+      },
+      "adjust": {
+        "open": "Corrigir",
+        "points": "Ajuste (XP)",
+        "pointsHint": "Negativo para retirar, positivo para acrescentar.",
+        "reason": "Motivo da correcção",
+        "submit": "Registar correcção",
+        "done": "Correcção registada."
+      },
+      "badges": {
+        "new": "Nova conquista",
+        "edit": "Editar conquista",
+        "inactive": "Inactiva",
+        "holders": "{count, plural, =0 {ninguém a tem} one {# colaborador} other {# colaboradores}}"
+      },
+      "rules": {
+        "scoring": "Regras de pontuação",
+        "scoringHint": "Alterar uma regra muda os pontos de futuras participações; os pontos já atribuídos não mudam.",
+        "newRule": "Nova regra",
+        "levels": "Níveis",
+        "levelsHint": "O primeiro nível tem de começar em 0 XP. A ordem segue o XP mínimo.",
+        "levelN": "Nível {n}",
+        "newLevel": "Novo nível",
+        "deleteLevel": "Apagar nível"
+      },
+      "reports": {
+        "export": "Exportar Excel",
+        "totals": "Totais",
+        "departments": "Participação por departamento",
+        "challenges": "Taxa de conclusão por desafio",
+        "categories": "Categorias mais populares",
+        "months": "Envolvimento mensal (12 meses)",
+        "privacy": "Os relatórios mostram apenas valores agregados.",
+        "sheets": {
+          "summary": "Resumo"
+        },
+        "columns": {
+          "metric": "Indicador",
+          "value": "Valor",
+          "awarded": "XP atribuído",
+          "adjustments": "Correcções",
+          "net": "XP líquido",
+          "entries": "Registos",
+          "department": "Departamento",
+          "participants": "Participantes",
+          "completions": "Concluídos",
+          "xp": "XP",
+          "challenge": "Desafio",
+          "category": "Categoria",
+          "engaged": "Participaram",
+          "completed": "Concluíram",
+          "rate": "Taxa",
+          "month": "Mês",
+          "activeEmployees": "Colaboradores activos"
+        }
+      },
+      "settings": {
+        "visibility": "Visibilidade da classificação",
+        "individual": "Mostrar a classificação individual",
+        "individualHint": "Os colaboradores podem sempre ocultar o seu nome.",
+        "departments": "Mostrar a classificação por departamento",
+        "departmentsHint": "Mostra apenas totais por departamento.",
+        "ranking": "Classificação mensal",
+        "rankingHint": "Publicar envia uma notificação a todos os colaboradores, uma única vez por mês.",
+        "month": "Mês",
+        "publish": "Publicar classificação",
+        "allPublished": "As classificações dos últimos meses já foram publicadas.",
+        "publishedList": "Publicadas"
+      }
+    }
+  },
+  "onCall": {
+    "title": "Piquete",
+    "description": "Tabela de piquete semanal, publicada todas as sextas-feiras.",
+    "thisWeek": "Piquete desta semana",
+    "nextWeek": "Piquete da próxima semana",
+    "week": "Semana de {week}",
+    "new": "Novo",
+    "view": "Ver tabela",
+    "openPdf": "Abrir PDF",
+    "openImage": "Abrir em tamanho real",
+    "none": "Ainda não há tabela de piquete para esta semana.",
+    "noneHint": "A tabela é publicada todas as sextas-feiras.",
+    "previous": "Semanas anteriores",
+    "tableAlt": "Tabela de piquete, semana de {week}",
+    "emergency": "Contactos de emergência",
+    "noContacts": "Ainda não há contactos de emergência.",
+    "call": "Ligar para {label}",
+    "notification": {
+      "title": "Nova tabela de piquete",
+      "body": "Já está disponível o piquete da semana de {week}."
+    }
+  },
+  "spotlight": {
+    "label": "Em destaque",
+    "goTo": "Ver: {title}",
+    "pause": "Pausar destaques",
+    "play": "Retomar destaques",
+    "onCall": "Piquete",
+    "campaign": "Campanha",
+    "calendar": "Agenda",
+    "emergency": "Emergência",
+    "openCalendar": "Ver agenda",
+    "eventDay": "Dia com eventos",
+    "today": "Hoje"
   }
 }

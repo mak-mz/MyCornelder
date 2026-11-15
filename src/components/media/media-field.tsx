@@ -1,6 +1,6 @@
 "use client";
 
-import { ImagePlus, Trash2 } from "lucide-react";
+import { FileText, ImagePlus, Trash2 } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useId, useState, useTransition } from "react";
 import { Alert } from "@/components/ui/alert";
@@ -21,6 +21,8 @@ interface MediaFieldProps {
   purpose: MediaPurpose;
   label: string;
   allowVideo?: boolean;
+  /** Also accept a PDF, stored as it is (e.g. the weekly on-call table). */
+  allowPdf?: boolean;
   defaultValue?: MediaValue | null;
 }
 
@@ -34,6 +36,7 @@ export function MediaField({
   purpose,
   label,
   allowVideo = false,
+  allowPdf = false,
   defaultValue = null,
 }: MediaFieldProps) {
   const t = useTranslations("media");
@@ -75,7 +78,17 @@ export function MediaField({
       <span className="block text-sm font-medium">{label}</span>
       {value ? (
         <div className="border-border overflow-hidden rounded-lg border">
-          {value.kind === "video" ? (
+          {value.kind === "pdf" ? (
+            <a
+              href={mediaUrl(value.id)}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="hover:bg-surface-muted flex items-center gap-2 p-3 text-sm font-medium"
+            >
+              <FileText className="text-accent size-5" aria-hidden="true" />
+              {t("openPdf")}
+            </a>
+          ) : value.kind === "video" ? (
             <video
               src={mediaUrl(value.id)}
               controls
@@ -104,14 +117,22 @@ export function MediaField({
               ? t("uploading")
               : value
                 ? t("replace")
-                : t("choose")}
+                : allowPdf
+                  ? t("chooseFile")
+                  : t("choose")}
         </label>
         <input
           id={inputId}
           type="file"
           className="sr-only"
           disabled={busy}
-          accept={allowVideo ? "image/*,video/*" : "image/*"}
+          accept={[
+            "image/*",
+            allowVideo ? "video/*" : null,
+            allowPdf ? "application/pdf" : null,
+          ]
+            .filter(Boolean)
+            .join(",")}
           onChange={(event) => {
             const file = event.currentTarget.files?.[0];
             event.currentTarget.value = "";
@@ -126,7 +147,7 @@ export function MediaField({
         ) : null}
       </div>
       <p className="text-muted-foreground text-xs">
-        {allowVideo ? t("hintWithVideo") : t("hint")}
+        {allowPdf ? t("hintWithPdf") : allowVideo ? t("hintWithVideo") : t("hint")}
       </p>
       {error ? <Alert variant="danger">{error}</Alert> : null}
     </div>

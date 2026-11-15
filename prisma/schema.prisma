@@ -66,6 +66,16 @@ model User {
   managedReports    EmployeeProfile[]         @relation("Manager")
   headOfDepartments Department[]              @relation("DepartmentHead")
 
+  // CdM Play
+  playProfile           PlayProfile?
+  playParticipations    PlayParticipation[] @relation("PlayParticipant")
+  playValidations       PlayParticipation[] @relation("PlayValidator")
+  playXpEntries         PlayXpEntry[]       @relation("PlayXpRecipient")
+  playXpAwarded         PlayXpEntry[]       @relation("PlayXpAwarder")
+  playBadges            PlayUserBadge[]
+  playQuizAttempts      PlayQuizAttempt[]
+  playChallengesCreated PlayChallenge[]     @relation("PlayChallengeAuthor")
+
   @@index([status])
 }
 
@@ -260,6 +270,8 @@ model Department {
   events           Event[]
   eventAudiences   EventAudience[]
   serviceLinks     ServiceLinkVisibility[]
+  playXpEntries    PlayXpEntry[]
+  playEntries      PlayParticipation[]
 }
 
 model Location {
@@ -348,6 +360,9 @@ model MediaAsset {
   articleAttachments ArticleAttachment[]
   eventAttachments   EventAttachment[]
   statements         CompanyStatement[]
+  playCovers         PlayChallenge[]     @relation("PlayChallengeCover")
+  playEvidence       PlayParticipation[] @relation("PlayEvidence")
+  onCallRosters      OnCallRoster[]
 }
 
 model Article {
@@ -862,6 +877,7 @@ enum NotificationType {
   FEEDBACK_STATUS
   RECOGNITION
   SYSTEM
+  PLAY
 }
 
 model Notification {
@@ -905,9 +921,338 @@ model AuditLog {
   @@index([action, createdAt(sort: Desc)])
 }
 
+/// Weekly on-call (piquete) table, published every Friday: the same image or
+/// PDF that is emailed, with the days it covers.
+model OnCallRoster {
+  id          String     @id @default(cuid())
+  weekStart   DateTime   @db.Date
+  weekEnd     DateTime   @db.Date
+  notes       String?
+  mediaId     String
+  media       MediaAsset @relation(fields: [mediaId], references: [id], onDelete: Restrict)
+  createdById String?
+  createdAt   DateTime   @default(now())
+  updatedAt   DateTime   @updatedAt
+
+  @@index([weekStart, weekEnd])
+  @@index([mediaId])
+}
+
 model Setting {
   key         String   @id
   value       Json
   updatedAt   DateTime @updatedAt
   updatedById String?
+}
+
+// ───────────────────────────── CdM Play (gamification) ─────────────────────────────
+// XP lives in an append-only ledger (PlayXpEntry). PlayProfile.totalXp is a cache
+// recomputed from the ledger inside the same transaction as every new entry.
+
+enum PlayChallengeType {
+  QUIZ
+  PARTICIPATION
+  KNOWLEDGE
+}
+
+enum PlayChallengeScope {
+  INDIVIDUAL
+  DEPARTMENT
+}
+
+enum PlayValidationMethod {
+  /// Automatic: the server scores the quiz.
+  QUIZ
+  /// A validator approves the participation before XP is awarded.
+  APPROVAL
+}
+
+enum PlayPublication {
+  DRAFT
+  PUBLISHED
+}
+
+enum PlayParticipationStatus {
+  PENDING
+  APPROVED
+  REJECTED
+}
+
+enum PlayXpSource {
+  CHALLENGE
+  BONUS
+  ADJUSTMENT
+}
+
+enum PlayQuestionKind {
+  SINGLE_CHOICE
+  TRUE_FALSE
+}
+
+enum PlayBadgeCriterion {
+  /// Any `count` validated challenges.
+  TOTAL_COMPLETIONS
+  /// `count` validated challenges in `categoryId`.
+  CATEGORY_COMPLETIONS
+  /// `count` validated department (team) challenges.
+  TEAM_COMPLETIONS
+  /// Validated challenges in `count` different calendar months.
+  ACTIVE_MONTHS
+  /// At least `count` XP in total.
+  TOTAL_XP
+  /// Awarded only by an administrator.
+  MANUAL
+}
+
+model PlayProfile {
+  userId            String   @id
+  user              User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  totalXp           Int      @default(0)
+  /// Level reached, by minimum XP (levels are configurable, so not a FK).
+  currentLevelOrder Int      @default(1)
+  /// Privacy: appear by name on the individual leaderboard.
+  showOnLeaderboard Boolean  @default(true)
+  createdAt         DateTime @default(now())
+  updatedAt         DateTime @updatedAt
+
+  @@index([totalXp(sort: Desc)])
+  @@map("gamification_profiles")
+}
+
+model PlayLevel {
+  id           String   @id @default(cuid())
+  name         String
+  minimumXp    Int      @unique
+  icon         String   @default("star")
+  description  String?
+  displayOrder Int      @unique
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  @@map("gamification_levels")
+}
+
+model PlayCategory {
+  id          String   @id @default(cuid())
+  slug        String   @unique
+  name        String
+  description String?
+  icon        String   @default("star")
+  sortOrder   Int      @default(0)
+  isActive    Boolean  @default(true)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  challenges PlayChallenge[]
+  badges     PlayBadge[]
+
+  @@map("gamification_categories")
+}
+
+/// Configurable XP per activity (e.g. "blood donation = 150 XP").
+model PlayScoringRule {
+  id          String   @id @default(cuid())
+  key         String   @unique
+  name        String
+  xp          Int
+  isActive    Boolean  @default(true)
+  sortOrder   Int      @default(0)
+  updatedById String?
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  challenges PlayChallenge[]
+
+  @@map("gamification_scoring_rules")
+}
+
+model PlayChallenge {
+  id               String               @id @default(cuid())
+  slug             String               @unique
+  title            String
+  description      String
+  /// Markdown: steps, learning content for knowledge challenges.
+  instructions     String?
+  /// Who may take part and what counts as participation.
+  requirements     String?
+  categoryId       String
+  category         PlayCategory         @relation(fields: [categoryId], references: [id], onDelete: Restrict)
+  type             PlayChallengeType
+  scope            PlayChallengeScope   @default(INDIVIDUAL)
+  validationMethod PlayValidationMethod
+  /// When set, XP follows the scoring rule; otherwise `xpReward` applies.
+  scoringRuleId    String?
+  scoringRule      PlayScoringRule?     @relation(fields: [scoringRuleId], references: [id], onDelete: SetNull)
+  xpReward         Int                  @default(100)
+  startsAt         DateTime
+  endsAt           DateTime?
+  maxParticipants  Int?
+  /// Quiz only: percentage of correct answers needed (0–100).
+  passingScore     Int?
+  /// Quiz only: how many attempts each employee has.
+  maxAttempts      Int                  @default(3)
+  coverMediaId     String?
+  coverMedia       MediaAsset?          @relation("PlayChallengeCover", fields: [coverMediaId], references: [id], onDelete: SetNull)
+  publication      PlayPublication      @default(DRAFT)
+  isFeatured       Boolean              @default(false)
+  publishedAt      DateTime?
+  closedAt         DateTime?
+  /// "New challenge" notification sent (lazily, once it has started).
+  announcedAt      DateTime?
+  /// "Deadline approaching" notification sent.
+  reminderSentAt   DateTime?
+  createdById      String?
+  createdBy        User?                @relation("PlayChallengeAuthor", fields: [createdById], references: [id], onDelete: SetNull)
+  createdAt        DateTime             @default(now())
+  updatedAt        DateTime             @updatedAt
+
+  questions      PlayQuizQuestion[]
+  participations PlayParticipation[]
+  attempts       PlayQuizAttempt[]
+  xpEntries      PlayXpEntry[]
+
+  @@index([publication, startsAt])
+  @@index([categoryId])
+  @@map("gamification_challenges")
+}
+
+model PlayQuizQuestion {
+  id           String           @id @default(cuid())
+  challengeId  String
+  challenge    PlayChallenge    @relation(fields: [challengeId], references: [id], onDelete: Cascade)
+  prompt       String
+  kind         PlayQuestionKind @default(SINGLE_CHOICE)
+  /// Answer options as a JSON array of strings.
+  options      Json
+  /// Index of the correct option. Never sent to the browser.
+  correctIndex Int
+  displayOrder Int              @default(0)
+  createdAt    DateTime         @default(now())
+  updatedAt    DateTime         @updatedAt
+
+  @@index([challengeId, displayOrder])
+  @@map("gamification_quiz_questions")
+}
+
+model PlayQuizAttempt {
+  id          String        @id @default(cuid())
+  challengeId String
+  challenge   PlayChallenge @relation(fields: [challengeId], references: [id], onDelete: Cascade)
+  userId      String
+  user        User          @relation(fields: [userId], references: [id], onDelete: Cascade)
+  /// Chosen option index per question id.
+  answers     Json
+  score       Int
+  passed      Boolean
+  xpAwarded   Int           @default(0)
+  completedAt DateTime      @default(now())
+
+  @@index([challengeId, userId])
+  @@map("gamification_quiz_attempts")
+}
+
+model PlayParticipation {
+  id              String                  @id @default(cuid())
+  challengeId     String
+  challenge       PlayChallenge           @relation(fields: [challengeId], references: [id], onDelete: Cascade)
+  userId          String
+  user            User                    @relation("PlayParticipant", fields: [userId], references: [id], onDelete: Cascade)
+  /// Department at the time of participation (team challenges, department ranking).
+  departmentId    String?
+  department      Department?             @relation(fields: [departmentId], references: [id], onDelete: SetNull)
+  status          PlayParticipationStatus @default(PENDING)
+  /// What the employee wrote about their participation.
+  note            String?
+  evidenceMediaId String?
+  evidenceMedia   MediaAsset?             @relation("PlayEvidence", fields: [evidenceMediaId], references: [id], onDelete: SetNull)
+  validatedById   String?
+  validatedBy     User?                   @relation("PlayValidator", fields: [validatedById], references: [id], onDelete: SetNull)
+  validatedAt     DateTime?
+  reviewNote      String?
+  completedAt     DateTime?
+  createdAt       DateTime                @default(now())
+  updatedAt       DateTime                @updatedAt
+
+  xpEntry PlayXpEntry?
+
+  /// One participation per employee per challenge: no duplicate submissions.
+  @@unique([challengeId, userId])
+  @@index([status, createdAt])
+  @@index([userId, status])
+  @@map("gamification_participations")
+}
+
+/// Append-only XP ledger. Rows are never updated (a trigger enforces it);
+/// corrections are new ADJUSTMENT rows that point at the corrected entry.
+model PlayXpEntry {
+  id              String             @id @default(cuid())
+  userId          String
+  user            User               @relation("PlayXpRecipient", fields: [userId], references: [id], onDelete: Cascade)
+  points          Int
+  source          PlayXpSource
+  /// Unique: a participation can be rewarded at most once.
+  participationId String?            @unique
+  participation   PlayParticipation? @relation(fields: [participationId], references: [id], onDelete: SetNull)
+  challengeId     String?
+  challenge       PlayChallenge?     @relation(fields: [challengeId], references: [id], onDelete: SetNull)
+  departmentId    String?
+  department      Department?        @relation(fields: [departmentId], references: [id], onDelete: SetNull)
+  description     String
+  /// Administrator for manual awards and adjustments; null = automatic.
+  awardedById     String?
+  awardedBy       User?              @relation("PlayXpAwarder", fields: [awardedById], references: [id], onDelete: SetNull)
+  correctsEntryId String?
+  correctsEntry   PlayXpEntry?       @relation("PlayXpCorrection", fields: [correctsEntryId], references: [id], onDelete: SetNull)
+  corrections     PlayXpEntry[]      @relation("PlayXpCorrection")
+  createdAt       DateTime           @default(now())
+
+  @@index([userId, createdAt(sort: Desc)])
+  @@index([createdAt])
+  @@index([departmentId, createdAt])
+  @@map("gamification_points")
+}
+
+model PlayBadge {
+  id          String             @id @default(cuid())
+  slug        String             @unique
+  name        String
+  description String
+  icon        String             @default("award")
+  categoryId  String?
+  category    PlayCategory?      @relation(fields: [categoryId], references: [id], onDelete: SetNull)
+  criterion   PlayBadgeCriterion
+  /// Threshold for the criterion (challenges, months or XP).
+  threshold   Int                @default(1)
+  isActive    Boolean            @default(true)
+  sortOrder   Int                @default(0)
+  createdAt   DateTime           @default(now())
+  updatedAt   DateTime           @updatedAt
+
+  awards PlayUserBadge[]
+
+  @@map("gamification_badges")
+}
+
+model PlayUserBadge {
+  id          String    @id @default(cuid())
+  userId      String
+  user        User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  badgeId     String
+  badge       PlayBadge @relation(fields: [badgeId], references: [id], onDelete: Cascade)
+  /// Administrator for manual awards; null = automatic.
+  awardedById String?
+  awardedAt   DateTime  @default(now())
+
+  @@unique([userId, badgeId])
+  @@index([badgeId])
+  @@map("gamification_user_badges")
+}
+
+/// A month whose ranking an administrator published (notifies once).
+model PlayRankingPublication {
+  period        String   @id // "2026-10"
+  publishedById String?
+  publishedAt   DateTime @default(now())
+
+  @@map("gamification_ranking_publications")
 }

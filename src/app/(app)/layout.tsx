@@ -9,6 +9,7 @@ import { SIDEBAR_COOKIE } from "@/components/layout/sidebar-cookie";
 import { Sidebar } from "@/components/layout/sidebar";
 import { Topbar } from "@/components/layout/topbar";
 import { requireUser } from "@/lib/auth/principal";
+import { getSpotlightData } from "@/modules/dashboard/spotlight";
 
 interface AppLayoutProps {
   children: ReactNode;
@@ -18,7 +19,10 @@ interface AppLayoutProps {
 export default async function AppLayout({ children }: AppLayoutProps) {
   const user = await requireUser();
   if (user.mustChangePassword) redirect("/change-password");
-  const t = await getTranslations("nav");
+  const [t, spotlight] = await Promise.all([
+    getTranslations("nav"),
+    getSpotlightData(user),
+  ]);
   const navItems = visibleNavItems(user.principal.permissions);
 
   const sidebarCookie = (await cookies()).get(SIDEBAR_COOKIE)?.value;
@@ -28,7 +32,7 @@ export default async function AppLayout({ children }: AppLayoutProps) {
       <a href="#main-content" className="skip-link">
         {t("skipToContent")}
       </a>
-      <Sidebar items={navItems} />
+      <Sidebar items={navItems} spotlight={spotlight} />
       <div className="flex min-h-screen flex-col transition-[padding] duration-200 lg:pl-64 lg:group-data-[sidebar=collapsed]/shell:pl-16">
         <Topbar user={user} navItems={navItems} />
         <main

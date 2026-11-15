@@ -46,6 +46,15 @@ export const PERMISSIONS = {
   "recognition:create": "Create recognition posts",
   "recognition:moderate": "Moderate recognition posts",
 
+  // CdM Play (gamification)
+  "play:view": "View CdM Play, leaderboards and achievements",
+  "play:participate": "Take part in CdM Play challenges",
+  "play:validate": "Approve or reject CdM Play participations",
+  "play:manage": "Manage CdM Play challenges, badges, points and reports",
+
+  // On-call (piquete) and emergency contacts
+  "oncall:manage": "Publish the weekly on-call table and emergency contacts",
+
   // HR
   "hr:manage_onboarding": "Manage onboarding content",
 
@@ -74,6 +83,8 @@ export const EMPLOYEE_PERMISSIONS: readonly PermissionKey[] = [
   "feedback:submit",
   "recognition:view",
   "recognition:create",
+  "play:view",
+  "play:participate",
 ];
 
 export interface RoleDefinition {
@@ -111,6 +122,8 @@ export const ROLES = {
       "recognition:moderate",
       "hr:manage_onboarding",
       "feedback:review",
+      "play:validate",
+      "play:manage",
       "admin:access",
     ],
   },
@@ -124,6 +137,8 @@ export const ROLES = {
       "news:moderate_comments",
       "events:manage",
       "recognition:moderate",
+      "play:manage",
+      "oncall:manage",
       "admin:access",
     ],
   },

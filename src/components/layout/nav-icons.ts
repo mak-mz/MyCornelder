@@ -8,7 +8,9 @@ import {
   type LucideIcon,
   MessageSquare,
   Newspaper,
+  PhoneCall,
   Settings,
+  Trophy,
   Users,
 } from "lucide-react";
 import type { NavLabelKey } from "./nav-items";
@@ -20,9 +22,11 @@ export const NAV_ICONS: Record<NavLabelKey, LucideIcon> = {
   directory: Users,
   documents: FileText,
   events: CalendarDays,
+  onCall: PhoneCall,
   departments: Building2,
   services: Briefcase,
   feedback: MessageSquare,
   recognition: Award,
+  play: Trophy,
   admin: Settings,
 };

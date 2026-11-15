@@ -3,6 +3,7 @@
 import { ExternalLink, X } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useEffect, useRef, useState } from "react";
+import { createPortal } from "react-dom";
 import { buttonVariants } from "@/components/ui/button";
 import type { CampaignFrequency } from "@/modules/campaigns/schemas";
 
@@ -99,7 +100,9 @@ export function CampaignPopup({ campaigns }: { campaigns: readonly PopupCampaign
   };
   const external = open.ctaUrl?.startsWith("http");
 
-  return (
+  // Portalled to <body>: inside the page's `space-y-*` stack the overlay picked
+  // up a bottom margin and left the foot of the screen uncovered.
+  return createPortal(
     <div
       className="fixed inset-0 z-50 flex items-center justify-center bg-black/55 p-4"
       onClick={(event) => event.target === event.currentTarget && close()}
@@ -169,6 +172,7 @@ export function CampaignPopup({ campaigns }: { campaigns: readonly PopupCampaign
           </div>
         </div>
       </div>
-    </div>
+    </div>,
+    document.body,
   );
 }

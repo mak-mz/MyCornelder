@@ -58,3 +58,14 @@ export function maputoDateTimeSchema(required: boolean) {
 export function requiredMaputoDateTime() {
   return maputoDateTimeSchema(true).pipe(z.date());
 }
+
+/** The calendar date in Mozambique at `moment`, as UTC midnight (how `@db.Date` is stored). */
+export function maputoDate(moment: Date): Date {
+  const [year, month, day] = new Intl.DateTimeFormat("en-CA", {
+    timeZone: TIME_ZONE,
+  })
+    .format(moment)
+    .split("-")
+    .map(Number);
+  return new Date(Date.UTC(year ?? 1970, (month ?? 1) - 1, day ?? 1));
+}

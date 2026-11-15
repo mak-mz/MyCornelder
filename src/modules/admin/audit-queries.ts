@@ -15,6 +15,7 @@ export const AUDIT_CATEGORIES = [
   "service",
   "feedback",
   "recognition",
+  "play",
   "settings",
 ] as const;
 

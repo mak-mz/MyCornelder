@@ -26,6 +26,10 @@ const EDITORS: Record<string, readonly PermissionKey[]> = {
   feedbackCategory: ["admin:settings"],
   folder: ["admin:settings"],
   statement: ["admin:settings"],
+  playChallenge: ["play:manage"],
+  playCategory: ["play:manage"],
+  playBadge: ["play:manage"],
+  playLevel: ["play:manage"],
 };
 
 /** Saves the English typed by a person; empty fields return to automatic translation. */

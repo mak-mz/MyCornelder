@@ -18,6 +18,10 @@ export const TRANSLATABLE = {
   loginSlide: ["title", "subtitle"],
   recognition: ["title", "body"],
   statement: ["title", "body"],
+  playChallenge: ["title", "description", "instructions", "requirements"],
+  playCategory: ["name", "description"],
+  playBadge: ["name", "description"],
+  playLevel: ["name", "description"],
 } as const satisfies Record<string, readonly string[]>;
 
 export type TranslatableType = keyof typeof TRANSLATABLE;

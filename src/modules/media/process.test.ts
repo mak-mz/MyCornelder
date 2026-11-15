@@ -61,4 +61,25 @@ describe("prepareMedia", () => {
       prepareMedia({ bytes: new Uint8Array(MAX_MEDIA_BYTES + 1), type: "image/png" }, {}),
     ).rejects.toMatchObject({ code: "size" });
   });
+
+  it("keeps a PDF as it is when the purpose allows PDFs", async () => {
+    const bytes = new TextEncoder().encode("%PDF-1.7\n%fake");
+    const result = await prepareMedia({ bytes, type: "application/pdf" }, {}, true);
+    expect(result).toMatchObject({ kind: "pdf", mimeType: "application/pdf" });
+    expect(result.data.byteLength).toBe(bytes.byteLength);
+  });
+
+  it("refuses a PDF where the purpose does not allow PDFs", async () => {
+    const bytes = new TextEncoder().encode("%PDF-1.7");
+    await expect(
+      prepareMedia({ bytes, type: "application/pdf" }, {}),
+    ).rejects.toMatchObject({ code: "type" });
+  });
+
+  it("refuses a file that claims to be a PDF but is not", async () => {
+    const bytes = new TextEncoder().encode("<html>not a pdf</html>");
+    await expect(
+      prepareMedia({ bytes, type: "application/pdf" }, {}, true),
+    ).rejects.toMatchObject({ code: "invalid" });
+  });
 });

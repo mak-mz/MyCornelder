@@ -2,14 +2,14 @@ import { describe, expect, it } from "vitest";
 import { NAV_ITEMS, isActivePath, visibleNavItems } from "./nav-items";
 
 describe("visibleNavItems", () => {
-  it("always shows Home and hides permission-gated items without permissions", () => {
+  it("always shows Home and On call, and hides permission-gated items", () => {
     const items = visibleNavItems(new Set());
-    expect(items.map((item) => item.key)).toEqual(["home"]);
+    expect(items.map((item) => item.key)).toEqual(["home", "onCall"]);
   });
 
   it("shows exactly the items whose permission is held", () => {
     const items = visibleNavItems(new Set(["news:view", "admin:access"]));
-    expect(items.map((item) => item.key)).toEqual(["home", "news", "admin"]);
+    expect(items.map((item) => item.key)).toEqual(["home", "news", "onCall", "admin"]);
   });
 
   it("preserves the declared order", () => {

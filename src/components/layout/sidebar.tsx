@@ -5,11 +5,13 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { cn } from "@/lib/utils";
+import type { SpotlightData } from "@/modules/dashboard/spotlight";
 import { AppVersion } from "./app-version";
 import { Brand } from "./brand";
 import { NAV_ICONS } from "./nav-icons";
 import { type NavItem, isActivePath } from "./nav-items";
 import { useShell } from "./shell-frame";
+import { SidebarSpotlight } from "./sidebar-spotlight";
 
 interface SidebarNavProps {
   items: readonly NavItem[];
@@ -67,10 +69,12 @@ export function SidebarNav({ items, onNavigate }: SidebarNavProps) {
 
 interface SidebarProps {
   items: readonly NavItem[];
+  /** Rotating highlights below the navigation; null when they failed to load. */
+  spotlight?: SpotlightData | null;
 }
 
 /** Fixed desktop sidebar (hidden below `lg`). */
-export function Sidebar({ items }: SidebarProps) {
+export function Sidebar({ items, spotlight = null }: SidebarProps) {
   const t = useTranslations("app");
   const tNav = useTranslations("nav");
   const { collapsed, toggle } = useShell();
@@ -82,6 +86,7 @@ export function Sidebar({ items }: SidebarProps) {
         {collapsed ? <Brand compact /> : <Brand width={140} />}
       </div>
       <SidebarNav items={items} />
+      {spotlight ? <SidebarSpotlight data={spotlight} /> : null}
       <div className="border-sidebar-border text-sidebar-foreground/70 shrink-0 border-t px-5 py-4 text-[11px] leading-relaxed lg:group-data-[sidebar=collapsed]/shell:hidden">
         <p>{t("company")}</p>
         <p>{t("tagline")}</p>

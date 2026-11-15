@@ -6,6 +6,7 @@ import {
 } from "@/modules/congratulations/queries";
 import type { CurrentUser } from "@/lib/auth/principal";
 import { db } from "@/lib/db";
+import { maputoDate } from "@/lib/maputo-time";
 import { localize } from "@/modules/translations/service";
 import { profilePhotoUrl } from "@/lib/photos";
 import { can } from "@/modules/authorization/policy";
@@ -54,13 +55,7 @@ function nextOccurrence(date: Date, now: Date): Date {
 
 /** Today's calendar date in Mozambique, as UTC midnight (how birth dates are stored). */
 export function maputoToday(now: Date): Date {
-  const [year, month, day] = new Intl.DateTimeFormat("en-CA", {
-    timeZone: "Africa/Maputo",
-  })
-    .format(now)
-    .split("-")
-    .map(Number);
-  return new Date(Date.UTC(year ?? 1970, (month ?? 1) - 1, day ?? 1));
+  return maputoDate(now);
 }
 
 /** Birthdays and work anniversaries in the next week, respecting privacy flags. */
