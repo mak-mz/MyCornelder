@@ -347,6 +347,7 @@ model MediaAsset {
   recognitionPosts   RecognitionPost[]   @relation("RecognitionImage")
   articleAttachments ArticleAttachment[]
   eventAttachments   EventAttachment[]
+  statements         CompanyStatement[]
 }
 
 model Article {
@@ -839,12 +840,16 @@ model CompanyStatement {
   kind      StatementKind
   title     String
   body      String
+  /// Optional poster shown beside the text on the home page.
+  mediaId   String?
+  media     MediaAsset?   @relation(fields: [mediaId], references: [id], onDelete: SetNull)
   sortOrder Int           @default(0)
   isActive  Boolean       @default(true)
   createdAt DateTime      @default(now())
   updatedAt DateTime      @updatedAt
 
   @@index([isActive, sortOrder])
+  @@index([mediaId])
 }
 
 // ───────────────────────────── Platform ─────────────────────────────

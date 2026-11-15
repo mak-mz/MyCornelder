@@ -15,7 +15,20 @@ const statementSchema = z.object({
   kind: z.enum(STATEMENT_KINDS),
   title: z.string().trim().min(1).max(80),
   body: z.string().trim().min(1).max(400),
+  mediaId: z
+    .string()
+    .trim()
+    .nullish()
+    .transform((value) => (value ? value : null)),
 });
+
+/** A replaced or removed poster is used by nothing else; drop the file. */
+async function deleteOldMedia(mediaId: string | null | undefined): Promise<void> {
+  if (!mediaId) return;
+  await db.mediaAsset.delete({ where: { id: mediaId } }).catch((error: unknown) =>
+    logger.warn("statement.media_cleanup_failed", { mediaId, error: String(error) }),
+  );
+}
 
 function refresh(): void {
   revalidatePath("/");
@@ -34,6 +47,12 @@ export async function saveStatementAction(
   if (!parsed.success) return failure(t("errors.invalid"));
 
   try {
+    const previous = statementId
+      ? await db.companyStatement.findUnique({
+          where: { id: statementId },
+          select: { mediaId: true },
+        })
+      : null;
     const saved = statementId
       ? await db.companyStatement.update({
           where: { id: statementId },
@@ -55,6 +74,7 @@ export async function saveStatementAction(
       entityType: "CompanyStatement",
       entityId: saved.id,
     });
+    if (previous?.mediaId !== parsed.data.mediaId) await deleteOldMedia(previous?.mediaId);
     translateAfterSave("statement", saved.id);
     refresh();
     return success(undefined);
@@ -111,7 +131,11 @@ export async function moveStatementAction(
 
 export async function deleteStatementAction(statementId: string): Promise<void> {
   const admin = await requirePermission("admin:settings");
-  await db.companyStatement.delete({ where: { id: statementId } });
+  const removed = await db.companyStatement.delete({
+    where: { id: statementId },
+    select: { mediaId: true },
+  });
+  await deleteOldMedia(removed.mediaId);
   await writeAudit({
     actorId: admin.id,
     action: "statement.delete",

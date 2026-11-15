@@ -94,9 +94,12 @@ test.describe("engagement administration", () => {
     await waitForInteractive(page);
 
     const title = carousel.getByRole("heading", { level: 2 });
-    const first = await title.textContent();
-    await carousel.getByRole("button", { name: "Seguinte" }).click();
-    await expect(title).not.toHaveText(first ?? "");
+    // Each statement has a named tab; values show their poster beside the text.
+    await carousel.getByRole("button", { name: "Ver: Segurança" }).click();
+    await expect(title).toHaveText("Segurança");
+    await expect(carousel.locator('img[src^="/api/media/"]')).toBeVisible();
+    await carousel.getByRole("button", { name: "Ver: Visão" }).click();
+    await expect(title).toHaveText("A Nossa Visão");
     await carousel.getByRole("button", { name: "Pausar a rotação" }).click();
     await expect(
       carousel.getByRole("button", { name: "Retomar a rotação" }),
@@ -109,11 +112,18 @@ test.describe("engagement administration", () => {
     await page.getByLabel("Tipo").selectOption("VALUE");
     await page.getByRole("textbox", { name: "Título" }).fill(title);
     await page.getByRole("textbox", { name: "Texto" }).fill("Texto de teste automático.");
+    await page.locator('input[type="file"]').setInputFiles({
+      name: "valor.png",
+      mimeType: "image/png",
+      buffer: await sampleImage(),
+    });
+    await expect(page.locator('form img[src^="/api/media/"]')).toBeVisible();
     await page.getByRole("button", { name: "Guardar" }).click();
     await expect(page.getByText("Texto guardado.")).toBeVisible();
 
     const row = page.getByRole("listitem").filter({ hasText: title });
     await expect(row.getByText("Visível")).toBeVisible();
+    await expect(row.locator('img[src^="/api/media/"]')).toBeVisible();
     await row.getByRole("button", { name: "Ocultar" }).click();
     await expect(row.getByText("Oculto")).toBeVisible();
     await row.getByRole("button", { name: "Eliminar" }).click();

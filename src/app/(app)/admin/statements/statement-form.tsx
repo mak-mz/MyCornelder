@@ -8,6 +8,7 @@ import { Button, buttonVariants } from "@/components/ui/button";
 import { FormField } from "@/components/ui/form-field";
 import { Input } from "@/components/ui/input";
 import { Select } from "@/components/ui/select";
+import { MediaField } from "@/components/media/media-field";
 import { Textarea } from "@/components/ui/textarea";
 import type { ActionResult } from "@/lib/actions";
 import { saveStatementAction } from "@/modules/statements/actions";
@@ -20,6 +21,7 @@ export interface StatementFormValues {
   kind: StatementKind;
   title: string;
   body: string;
+  mediaId: string | null;
 }
 
 /** Adds a statement, or edits the one chosen in the list. */
@@ -63,6 +65,12 @@ export function StatementForm({ values }: { values: StatementFormValues }) {
           aria-describedby="statement-body-hint"
         />
       </FormField>
+      <MediaField
+        name="mediaId"
+        purpose="statement"
+        label={t("image")}
+        defaultValue={values.mediaId ? { id: values.mediaId, kind: "image" } : null}
+      />
       <div className="flex flex-wrap gap-2">
         <Button type="submit" disabled={pending} aria-busy={pending}>
           {t("save")}

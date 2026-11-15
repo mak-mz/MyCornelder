@@ -93,8 +93,6 @@
       "slide": "diapositivo",
       "position": "{current} de {total}",
       "goTo": "Ver: {title}",
-      "previous": "Anterior",
-      "next": "Seguinte",
       "pause": "Pausar a rotação",
       "play": "Retomar a rotação",
       "kinds": {
@@ -102,9 +100,7 @@
         "VISION": "Visão",
         "VALUE": "Valores",
         "TAGLINE": "Cornelder de Moçambique"
-      },
-      "playShort": "Retomar",
-      "pauseShort": "Pausar"
+      }
     }
   },
   "common": {
@@ -1180,7 +1176,8 @@
       "errors": {
         "invalid": "Preencha o título e o texto.",
         "generic": "Não foi possível guardar. Tente novamente."
-      }
+      },
+      "image": "Imagem (opcional)"
     }
   },
   "photo": {

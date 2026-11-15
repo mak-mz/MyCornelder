@@ -33,6 +33,12 @@ export const MEDIA_PURPOSES = {
     video: true,
     isPublic: false,
   },
+  statement: {
+    anyOf: ["admin:settings"],
+    box: { maxWidth: 1200 },
+    video: false,
+    isPublic: false,
+  },
 } as const satisfies Record<
   string,
   { anyOf: readonly PermissionKey[]; box: MediaBox; video: boolean; isPublic: boolean }

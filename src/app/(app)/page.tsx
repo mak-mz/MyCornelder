@@ -65,11 +65,12 @@ export default async function DashboardPage() {
       </header>
 
       <StatementsCarousel
-        statements={statements.map(({ id, kind, title, body }) => ({
+        statements={statements.map(({ id, kind, title, body, imageUrl }) => ({
           id,
           kind,
           title,
           body,
+          imageUrl,
         }))}
       />
 

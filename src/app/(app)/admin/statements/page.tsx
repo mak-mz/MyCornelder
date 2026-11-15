@@ -66,7 +66,17 @@ export default async function StatementsPage({ searchParams }: StatementsPagePro
                       {statement.isActive ? t("visible") : t("hidden")}
                     </Badge>
                   </div>
-                  <p className="text-muted-foreground mt-1 text-sm">{statement.body}</p>
+                  <div className="mt-1 flex gap-3">
+                    {statement.imageUrl ? (
+                      // eslint-disable-next-line @next/next/no-img-element -- uploaded media, served by /api/media
+                      <img
+                        src={statement.imageUrl}
+                        alt=""
+                        className="border-border h-14 w-20 shrink-0 rounded border object-cover"
+                      />
+                    ) : null}
+                    <p className="text-muted-foreground text-sm">{statement.body}</p>
+                  </div>
                   <div className="mt-2 flex flex-wrap gap-1">
                     <form action={moveStatementAction.bind(null, statement.id, -1)}>
                       <Button
@@ -136,6 +146,7 @@ export default async function StatementsPage({ searchParams }: StatementsPagePro
                   kind: editing?.kind ?? "VALUE",
                   title: editing?.title ?? "",
                   body: editing?.body ?? "",
+                  mediaId: editing?.mediaId ?? null,
                 }}
               />
             </CardContent>

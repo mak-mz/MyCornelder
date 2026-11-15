@@ -93,8 +93,6 @@
       "slide": "slide",
       "position": "{current} of {total}",
       "goTo": "Show: {title}",
-      "previous": "Previous",
-      "next": "Next",
       "pause": "Pause rotation",
       "play": "Resume rotation",
       "kinds": {
@@ -102,9 +100,7 @@
         "VISION": "Vision",
         "VALUE": "Values",
         "TAGLINE": "Cornelder de Moçambique"
-      },
-      "playShort": "Resume",
-      "pauseShort": "Pause"
+      }
     }
   },
   "common": {
@@ -1180,7 +1176,8 @@
       "errors": {
         "invalid": "Fill in the title and the text.",
         "generic": "Could not save. Please try again."
-      }
+      },
+      "image": "Image (optional)"
     }
   },
   "photo": {
