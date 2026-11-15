@@ -1,4 +1,4 @@
-import { ArrowLeft, Pencil } from "lucide-react";
+import { ArrowLeft, Cake, PartyPopper, Pencil } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -9,6 +9,7 @@ import { buttonVariants } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { requirePermission } from "@/lib/auth/principal";
 import { formatDate } from "@/lib/format";
+import { listCongratulationsFor } from "@/modules/congratulations/queries";
 import { getEmployeeDetail } from "@/modules/directory/queries";
 
 interface ProfilePageProps {
@@ -36,8 +37,12 @@ export default async function EmployeeProfilePage({ params }: ProfilePageProps) 
   const employee = await getEmployeeDetail(userId, viewer.principal);
   if (!employee) notFound();
 
-  const locale = await getLocale();
-  const t = await getTranslations("directory");
+  const [locale, t, tc, congratulations] = await Promise.all([
+    getLocale(),
+    getTranslations("directory"),
+    getTranslations("congratulations"),
+    listCongratulationsFor(employee.userId),
+  ]);
   const isSelf = viewer.id === employee.userId;
 
   const facts: { label: string; value: string }[] = [
@@ -177,6 +182,68 @@ export default async function EmployeeProfilePage({ params }: ProfilePageProps) 
           </CardContent>
         </Card>
       </div>
+
+      <Card id="parabens" className="scroll-mt-24">
+        <CardHeader>
+          <CardTitle className="flex items-center gap-2">
+            <PartyPopper className="text-accent size-4" aria-hidden="true" />
+            {tc("received", { count: congratulations.length })}
+          </CardTitle>
+        </CardHeader>
+        <CardContent>
+          {congratulations.length === 0 ? (
+            <p className="text-muted-foreground text-sm">
+              {isSelf ? tc("noneYours") : tc("none", { name: employee.displayName })}
+            </p>
+          ) : (
+            <ul className="grid gap-3 md:grid-cols-2">
+              {congratulations.map((entry) => (
+                <li
+                  key={entry.id}
+                  className="border-border bg-surface-muted/50 flex gap-3 rounded-lg border p-3"
+                >
+                  <Link href={`/directory/${entry.author.userId}`} className="shrink-0">
+                    <Avatar
+                      name={entry.author.displayName}
+                      src={entry.author.photoUrl}
+                      size="md"
+                    />
+                  </Link>
+                  <div className="min-w-0 flex-1 space-y-1">
+                    <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-sm">
+                      <Link
+                        href={`/directory/${entry.author.userId}`}
+                        className="font-medium hover:underline"
+                      >
+                        {entry.author.displayName}
+                      </Link>
+                      <Badge variant={entry.occasion === "BIRTHDAY" ? "warning" : "info"}>
+                        {entry.occasion === "BIRTHDAY" ? (
+                          <Cake className="size-3" aria-hidden="true" />
+                        ) : (
+                          <PartyPopper className="size-3" aria-hidden="true" />
+                        )}
+                        {tc(
+                          entry.occasion === "BIRTHDAY"
+                            ? "occasion.birthday"
+                            : "occasion.anniversary",
+                          {
+                            year: String(entry.year),
+                          },
+                        )}
+                      </Badge>
+                    </div>
+                    <p className="text-sm whitespace-pre-line">{entry.message}</p>
+                    <p className="text-muted-foreground text-xs">
+                      {formatDate(entry.createdAt, locale)}
+                    </p>
+                  </div>
+                </li>
+              ))}
+            </ul>
+          )}
+        </CardContent>
+      </Card>
     </div>
   );
 }

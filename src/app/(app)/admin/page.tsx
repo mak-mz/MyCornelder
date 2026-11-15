@@ -10,6 +10,7 @@ import {
   type LucideIcon,
   Megaphone,
   Newspaper,
+  Quote,
   ScrollText,
   SlidersHorizontal,
   Users,
@@ -49,6 +50,12 @@ const LINKS: AdminLink[] = [
     key: "loginHero",
     href: "/admin/login-hero",
     icon: Images,
+    permissions: ["admin:settings"],
+  },
+  {
+    key: "statements",
+    href: "/admin/statements",
+    icon: Quote,
     permissions: ["admin:settings"],
   },
   {

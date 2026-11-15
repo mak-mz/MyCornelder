@@ -81,7 +81,46 @@ test.describe("engagement administration", () => {
   const birthdayEmail = `aniversario.${stamp}@cornelder.co.mz`;
   const birthdayName = `Festa${stamp}`;
 
-  test("someone with a birthday today is celebrated on the home page", async ({
+  test("the mission, vision and values rotate at the top of the home page", async ({
+    page,
+  }) => {
+    await page.goto("/");
+    const carousel = page.getByRole("region", {
+      name: "Missão, visão e valores da Cornelder",
+    });
+    await expect(carousel).toBeVisible();
+    // The old birthday banner is gone: congratulations live in the spotlight.
+    await expect(page.getByRole("region", { name: /Feliz aniversário/ })).toHaveCount(0);
+    await waitForInteractive(page);
+
+    const title = carousel.getByRole("heading", { level: 2 });
+    const first = await title.textContent();
+    await carousel.getByRole("button", { name: "Seguinte" }).click();
+    await expect(title).not.toHaveText(first ?? "");
+    await carousel.getByRole("button", { name: "Pausar a rotação" }).click();
+    await expect(
+      carousel.getByRole("button", { name: "Retomar a rotação" }),
+    ).toBeVisible();
+  });
+
+  test("an administrator adds, hides and deletes a statement", async ({ page }) => {
+    const title = `Valor${stamp}`;
+    await page.goto("/admin/statements");
+    await page.getByLabel("Tipo").selectOption("VALUE");
+    await page.getByRole("textbox", { name: "Título" }).fill(title);
+    await page.getByRole("textbox", { name: "Texto" }).fill("Texto de teste automático.");
+    await page.getByRole("button", { name: "Guardar" }).click();
+    await expect(page.getByText("Texto guardado.")).toBeVisible();
+
+    const row = page.getByRole("listitem").filter({ hasText: title });
+    await expect(row.getByText("Visível")).toBeVisible();
+    await row.getByRole("button", { name: "Ocultar" }).click();
+    await expect(row.getByText("Oculto")).toBeVisible();
+    await row.getByRole("button", { name: "Eliminar" }).click();
+    await expect(page.getByRole("listitem").filter({ hasText: title })).toHaveCount(0);
+  });
+
+  test("congratulations sent from the spotlight are kept on the person's profile", async ({
     page,
   }) => {
     await page.goto("/admin/users/new");
@@ -94,36 +133,28 @@ test.describe("engagement administration", () => {
     await expect(page.getByText("Utilizador criado.")).toBeVisible();
 
     await page.goto("/");
-    const section = page.getByRole("region", { name: /Feliz aniversário/ });
-    await expect(section).toBeVisible();
-    await expect(
-      section.getByRole("link", { name: `${birthdayName} Teste` }),
-    ).toBeVisible();
-  });
-
-  test("the celebrations spotlight congratulates a colleague and pre-fills the wishes", async ({
-    page,
-  }) => {
-    await page.goto("/");
     const spotlight = page.getByRole("region", { name: "Destaque de celebrações" });
     await expect(spotlight).toBeVisible();
     await waitForInteractive(page);
-    // Pick the colleague created above (birthday today) from the list.
     await page
       .getByRole("button", { name: new RegExp(`^${birthdayName} Teste`) })
       .click();
     await expect(spotlight.getByText(`Parabéns, ${birthdayName}!`)).toBeVisible();
     await expect(spotlight.getByText("É hoje!")).toBeVisible();
 
-    await spotlight.getByRole("link", { name: "Dar os parabéns" }).click();
-    await expect(page).toHaveURL(/\/recognition\?para=.*tipo=BIRTHDAY/);
-    await expect(page.getByRole("textbox", { name: "Mensagem curta" })).toHaveValue(
-      `Feliz aniversário, ${birthdayName}!`,
-    );
-    await expect(page.getByRole("combobox", { name: "Para" })).toContainText(
-      birthdayName,
-    );
-    await expect(page.getByRole("combobox", { name: "Tipo" })).toHaveValue("BIRTHDAY");
+    await spotlight.getByRole("button", { name: "Dar os parabéns" }).click();
+    const wish = `Feliz aniversário, ${birthdayName}! 🎂`;
+    await spotlight.getByRole("button", { name: wish }).click();
+    await expect(spotlight.getByRole("textbox")).toHaveValue(wish);
+    await spotlight.getByRole("button", { name: "Enviar parabéns" }).click();
+    await expect(
+      spotlight.getByText(`Já deu os parabéns a ${birthdayName}`),
+    ).toBeVisible();
+
+    await spotlight.getByRole("link", { name: "1 colega deu os parabéns" }).click();
+    await expect(page).toHaveURL(/\/directory\/.+#parabens/);
+    await expect(page.getByText("Parabéns recebidos (1)")).toBeVisible();
+    await expect(page.getByText(wish)).toBeVisible();
   });
 
   test("an administrator sets a password and then deletes the account", async ({

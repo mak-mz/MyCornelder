@@ -10,8 +10,8 @@ import {
 import Link from "next/link";
 import { getLocale, getTranslations } from "next-intl/server";
 import { CampaignPopup } from "@/components/campaigns/campaign-popup";
-import { BirthdayCelebration } from "@/components/dashboard/birthday-celebration";
 import { CelebrationsCard } from "@/components/dashboard/celebrations-card";
+import { StatementsCarousel } from "@/components/dashboard/statements-carousel";
 import { ArticleCard } from "@/components/news/article-card";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -20,15 +20,17 @@ import { formatDate, formatDateTime } from "@/lib/format";
 import { listRunningCampaigns } from "@/modules/campaigns/queries";
 import { getDashboardData } from "@/modules/dashboard/queries";
 import { getBirthdaySettings } from "@/modules/settings/service";
+import { listActiveStatements } from "@/modules/statements/queries";
 
 export default async function DashboardPage() {
   const user = await requireUser();
-  const [data, t, locale, campaigns, birthdayFrequency] = await Promise.all([
+  const [data, t, locale, campaigns, birthdayFrequency, statements] = await Promise.all([
     getDashboardData(user),
     getTranslations("dashboard"),
     getLocale(),
     listRunningCampaigns(),
     getBirthdaySettings(),
+    listActiveStatements(),
   ]);
   const pendingCount = data.pendingReads.length + data.pendingAcks.length;
 
@@ -62,15 +64,13 @@ export default async function DashboardPage() {
         ) : null}
       </header>
 
-      <BirthdayCelebration
-        people={data.birthdaysToday.map((person) => ({
-          userId: person.userId,
-          displayName: person.displayName,
-          jobTitle: person.jobTitle,
-          photoUrl: person.photoUrl,
+      <StatementsCarousel
+        statements={statements.map(({ id, kind, title, body }) => ({
+          id,
+          kind,
+          title,
+          body,
         }))}
-        frequency={birthdayFrequency}
-        viewerId={user.id}
       />
 
       <section aria-labelledby="pending-heading">
@@ -294,6 +294,8 @@ export default async function DashboardPage() {
             date: entry.date.toISOString(),
             kind: entry.kind,
             years: entry.years,
+            congratulations: entry.congratulations,
+            myMessage: entry.myMessage,
           }))}
           frequency={birthdayFrequency}
           viewerId={user.id}

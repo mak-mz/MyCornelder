@@ -25,6 +25,7 @@ const EDITORS: Record<string, readonly PermissionKey[]> = {
   newsCategory: ["admin:settings"],
   feedbackCategory: ["admin:settings"],
   folder: ["admin:settings"],
+  statement: ["admin:settings"],
 };
 
 /** Saves the English typed by a person; empty fields return to automatic translation. */

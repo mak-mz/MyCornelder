@@ -17,6 +17,7 @@ export const TRANSLATABLE = {
   campaign: ["title", "body", "ctaLabel"],
   loginSlide: ["title", "subtitle"],
   recognition: ["title", "body"],
+  statement: ["title", "body"],
 } as const satisfies Record<string, readonly string[]>;
 
 export type TranslatableType = keyof typeof TRANSLATABLE;

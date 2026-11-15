@@ -76,13 +76,6 @@
     "birthdayOn": "Aniversário · {date}",
     "anniversaryOn": "{years, plural, one {# ano} other {# anos}} na empresa · {date}",
     "comingSoon": "Disponível na próxima fase.",
-    "birthday": {
-      "title": "Feliz aniversário, {names}!",
-      "subtitle": "Hoje é dia de festa na Cornelder. Deixe os seus parabéns.",
-      "forYou": "Feliz aniversário!",
-      "forYouHint": "Toda a equipa Cornelder deseja-lhe um dia muito feliz.",
-      "congratulate": "Dar os parabéns"
-    },
     "spotlight": {
       "label": "Destaque de celebrações",
       "birthday": "Parabéns, {name}!",
@@ -90,8 +83,25 @@
       "today": "É hoje! 🎉",
       "inDays": "{days, plural, one {Falta # dia} other {Faltam # dias}} · {date}",
       "congratulate": "Dar os parabéns",
-      "yours": "É a sua celebração. Parabéns!",
+      "yours": "É a sua celebração! Veja os parabéns que recebeu.",
       "goTo": "Ver {name}"
+    },
+    "statements": {
+      "label": "Missão, visão e valores da Cornelder",
+      "roleDescription": "carrossel",
+      "slide": "diapositivo",
+      "position": "{current} de {total}",
+      "goTo": "Ver: {title}",
+      "previous": "Anterior",
+      "next": "Seguinte",
+      "pause": "Pausar a rotação",
+      "play": "Retomar a rotação",
+      "kinds": {
+        "MISSION": "Missão",
+        "VISION": "Visão",
+        "VALUE": "Valores",
+        "TAGLINE": "Cornelder de Moçambique"
+      }
     }
   },
   "common": {
@@ -790,6 +800,10 @@
         "campaigns": {
           "title": "Campanhas",
           "description": "Pop-ups na página inicial."
+        },
+        "statements": {
+          "title": "Missão, visão e valores",
+          "description": "Textos do carrossel no topo da página inicial."
         }
       }
     },
@@ -1130,6 +1144,40 @@
         "required": "Obrigatório.",
         "invalid_date": "Data inválida."
       }
+    },
+    "statements": {
+      "title": "Missão, visão e valores",
+      "description": "Os textos que rodam no carrossel azul no topo da página inicial. A ordem da lista é a ordem do carrossel.",
+      "count": "{count, plural, one {# texto} other {# textos}}",
+      "empty": "Ainda não há textos",
+      "emptyHint": "Adicione a missão, a visão e os valores da Cornelder.",
+      "kinds": {
+        "MISSION": "Missão",
+        "VISION": "Visão",
+        "VALUE": "Valor",
+        "TAGLINE": "Lema"
+      },
+      "visible": "Visível",
+      "hidden": "Oculto",
+      "moveUp": "Subir",
+      "moveDown": "Descer",
+      "edit": "Editar",
+      "hide": "Ocultar",
+      "show": "Mostrar",
+      "delete": "Eliminar",
+      "editTitle": "Editar texto",
+      "add": "Adicionar texto",
+      "saved": "Texto guardado.",
+      "kind": "Tipo",
+      "statementTitle": "Título",
+      "body": "Texto",
+      "bodyHint": "Curto e directo: até 400 caracteres. A versão inglesa é traduzida automaticamente.",
+      "save": "Guardar",
+      "cancelEdit": "Cancelar edição",
+      "errors": {
+        "invalid": "Preencha o título e o texto.",
+        "generic": "Não foi possível guardar. Tente novamente."
+      }
     }
   },
   "photo": {
@@ -1261,6 +1309,43 @@
       "working": "A traduzir…",
       "run": "Traduzir conteúdo existente",
       "hint": "O conteúdo novo é traduzido ao guardar. Este botão traduz o que já existia, por lotes."
+    }
+  },
+  "congratulations": {
+    "label": "A sua mensagem para {name}",
+    "placeholder": "Escreva uma mensagem curta…",
+    "savedOnProfile": "Fica guardada no perfil.",
+    "cancel": "Cancelar",
+    "send": "Enviar parabéns",
+    "sending": "A enviar…",
+    "count": "{count, plural, one {# colega deu os parabéns} other {# colegas deram os parabéns}}",
+    "alreadySent": "Já deu os parabéns a {name}",
+    "edit": "Editar a minha mensagem",
+    "notification": "{name} deu-lhe os parabéns! 🎉",
+    "received": "Parabéns recebidos ({count})",
+    "none": "{name} ainda não recebeu parabéns por aqui.",
+    "noneYours": "Os parabéns que os colegas lhe enviarem aparecem aqui.",
+    "occasion": {
+      "birthday": "Aniversário {year}",
+      "anniversary": "Aniversário na Cornelder {year}"
+    },
+    "suggestions": {
+      "birthday": {
+        "one": "Feliz aniversário, {name}! 🎂",
+        "two": "Muitos parabéns e um ano cheio de sucesso!",
+        "three": "Que este dia seja tão especial como tu!"
+      },
+      "anniversary": {
+        "one": "Parabéns por mais um ano na Cornelder, {name}!",
+        "two": "Obrigado pela tua dedicação. Parabéns!",
+        "three": "Que venham muitos mais anos juntos!"
+      }
+    },
+    "errors": {
+      "message": "Escreva uma mensagem (até 500 caracteres).",
+      "self": "Não pode dar os parabéns a si próprio.",
+      "notCelebrating": "Esta celebração já não está activa.",
+      "generic": "Não foi possível enviar os parabéns. Tente novamente."
     }
   }
 }

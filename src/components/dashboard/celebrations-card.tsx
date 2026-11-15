@@ -1,18 +1,23 @@
 "use client";
 
-import { Award, Cake, PartyPopper } from "lucide-react";
+import { Award, Cake, CheckCircle2, Heart, PartyPopper } from "lucide-react";
 import Link from "next/link";
 import { useFormatter, useTranslations } from "next-intl";
-import { type CSSProperties, useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { Avatar } from "@/components/ui/avatar";
-import { buttonVariants } from "@/components/ui/button";
+import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { cn } from "@/lib/utils";
 import {
+  Balloons,
   type BirthdayFrequency,
-  Confetti,
+  ConfettiBurst,
+  Halo,
+  Sparkles,
   claimCelebration,
-} from "./birthday-celebration";
+  prefersReducedMotion,
+} from "./celebration-effects";
+import { CongratulateForm } from "./congratulate-form";
 
 export interface CelebrationItem {
   userId: string;
@@ -23,12 +28,13 @@ export interface CelebrationItem {
   date: string;
   kind: "birthday" | "anniversary";
   years?: number;
+  congratulations: number;
+  myMessage: string | null;
 }
 
-const ROTATE_MS = 6000;
-const CONFETTI_MS = 4500;
+const ROTATE_MS = 7000;
+const BURST_MS = 3600;
 const DAY_MS = 86_400_000;
-const BUBBLES = 10;
 
 function maputoTodayUtc(): number {
   const day = new Intl.DateTimeFormat("en-CA", { timeZone: "Africa/Maputo" }).format(
@@ -41,50 +47,33 @@ function daysUntil(isoDate: string): number {
   return Math.max(0, Math.round((Date.parse(isoDate) - maputoTodayUtc()) / DAY_MS));
 }
 
-function prefersReducedMotion(): boolean {
-  return window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-}
-
-/** Soft bubbles drifting up behind the photo (decorative). */
-function Bubbles() {
-  return (
-    <div
-      aria-hidden="true"
-      className="pointer-events-none absolute inset-0 overflow-hidden"
-    >
-      {Array.from({ length: BUBBLES }, (_, index) => {
-        const size = 10 + (index % 4) * 8;
-        const style = {
-          left: `${(index * 29 + 7) % 100}%`,
-          bottom: -size,
-          width: size,
-          height: size,
-          "--duration": `${6 + (index % 5)}s`,
-          "--delay": `${(index * 0.7) % 6}s`,
-        } as CSSProperties;
-        return (
-          <span
-            key={index}
-            className={cn(
-              "mc-float absolute rounded-full",
-              index % 3 === 0 ? "bg-accent/60" : "bg-white/35",
-            )}
-            style={style}
-          />
-        );
-      })}
-    </div>
-  );
-}
-
 function firstName(displayName: string): string {
   return displayName.split(" ")[0] ?? displayName;
 }
 
+function itemKey(item: CelebrationItem): string {
+  return `${item.kind}-${item.userId}`;
+}
+
+/** Confetti burst that can be replayed (on load and after sending). */
+function useBurst(): [number | null, () => void] {
+  const [burst, setBurst] = useState<number | null>(null);
+  const play = useCallback(() => {
+    if (prefersReducedMotion()) return;
+    setBurst(Date.now());
+  }, []);
+  useEffect(() => {
+    if (burst === null) return;
+    const stop = window.setTimeout(() => setBurst(null), BURST_MS);
+    return () => window.clearTimeout(stop);
+  }, [burst]);
+  return [burst, play];
+}
+
 /**
- * "Aniversários e celebrações": the week's list on the left and, in the
- * space beside it, an animated spotlight that congratulates each colleague in
- * turn, with a button to send them a recognition.
+ * "Aniversários e celebrações": the week's list on the left and an animated
+ * spotlight beside it. Congratulations written here are saved on the
+ * celebrated person's profile.
  */
 export function CelebrationsCard({
   items,
@@ -96,10 +85,14 @@ export function CelebrationsCard({
   viewerId: string;
 }) {
   const t = useTranslations("dashboard");
+  const tc = useTranslations("congratulations");
   const format = useFormatter();
   const [index, setIndex] = useState(0);
-  const [paused, setPaused] = useState(false);
-  const [confetti, setConfetti] = useState(false);
+  const [hovered, setHovered] = useState(false);
+  const [composing, setComposing] = useState(false);
+  const [sent, setSent] = useState<Record<string, number>>({});
+  const [burst, playBurst] = useBurst();
+  const paused = hovered || composing;
 
   useEffect(() => {
     if (items.length < 2 || paused || prefersReducedMotion()) return;
@@ -112,29 +105,41 @@ export function CelebrationsCard({
 
   // Confetti as often as administrators allow (Definições → aniversários).
   useEffect(() => {
-    if (items.length === 0 || prefersReducedMotion()) return;
-    if (!claimCelebration(frequency, "celebrations")) return;
-    const start = window.setTimeout(() => setConfetti(true), 0);
-    const stop = window.setTimeout(() => setConfetti(false), CONFETTI_MS);
-    return () => {
-      window.clearTimeout(start);
-      window.clearTimeout(stop);
-    };
-  }, [items.length, frequency]);
+    if (items.length === 0 || !claimCelebration(frequency, "celebrations")) return;
+    const start = window.setTimeout(playBurst, 300);
+    return () => window.clearTimeout(start);
+  }, [items.length, frequency, playBurst]);
 
   const current = items[index % Math.max(items.length, 1)];
+  const onSent = useCallback(
+    (count: number) => {
+      if (!current) return;
+      setSent((previous) => ({ ...previous, [itemKey(current)]: count }));
+      setComposing(false);
+      playBurst();
+    },
+    [current, playBurst],
+  );
+  const select = (position: number) => {
+    setComposing(false);
+    setIndex(position);
+  };
   const dateLabel = (iso: string) =>
     format.dateTime(new Date(iso), { day: "2-digit", month: "2-digit", timeZone: "UTC" });
+
+  const header = (
+    <CardHeader>
+      <CardTitle className="flex items-center gap-2">
+        <Award className="text-gold size-4" aria-hidden="true" />
+        {t("celebrations")}
+      </CardTitle>
+    </CardHeader>
+  );
 
   if (!current) {
     return (
       <Card>
-        <CardHeader>
-          <CardTitle className="flex items-center gap-2">
-            <Award className="text-gold size-4" aria-hidden="true" />
-            {t("celebrations")}
-          </CardTitle>
-        </CardHeader>
+        {header}
         <CardContent>
           <p className="text-muted-foreground text-sm">{t("noCelebrations")}</p>
         </CardContent>
@@ -142,33 +147,29 @@ export function CelebrationsCard({
     );
   }
 
+  const key = itemKey(current);
   const days = daysUntil(current.date);
-  const recognitionKind = current.kind === "birthday" ? "BIRTHDAY" : "WORK_ANNIVERSARY";
+  const count = sent[key] ?? current.congratulations;
+  const alreadySent = key in sent || current.myMessage !== null;
+  const name = firstName(current.displayName);
 
   return (
     <Card>
-      <CardHeader>
-        <CardTitle className="flex items-center gap-2">
-          <Award className="text-gold size-4" aria-hidden="true" />
-          {t("celebrations")}
-        </CardTitle>
-      </CardHeader>
+      {header}
       <CardContent>
         <div
-          className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.25fr)]"
-          onMouseEnter={() => setPaused(true)}
-          onMouseLeave={() => setPaused(false)}
-          onFocus={() => setPaused(true)}
-          onBlur={() => setPaused(false)}
+          className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.4fr)]"
+          onMouseEnter={() => setHovered(true)}
+          onMouseLeave={() => setHovered(false)}
         >
           <ul className="order-2 space-y-1 text-sm lg:order-1">
             {items.map((entry, position) => {
               const selected = position === index;
               return (
-                <li key={`${entry.kind}-${entry.userId}`}>
+                <li key={itemKey(entry)}>
                   <button
                     type="button"
-                    onClick={() => setIndex(position)}
+                    onClick={() => select(position)}
                     aria-pressed={selected}
                     className={cn(
                       "flex w-full items-center gap-3 rounded-lg p-2 text-left transition-colors",
@@ -178,7 +179,7 @@ export function CelebrationsCard({
                     )}
                   >
                     <Avatar name={entry.displayName} src={entry.photoUrl} size="md" />
-                    <span className="min-w-0">
+                    <span className="min-w-0 flex-1">
                       <span className="block truncate font-medium">
                         {entry.displayName}
                       </span>
@@ -191,6 +192,14 @@ export function CelebrationsCard({
                             })}
                       </span>
                     </span>
+                    {entry.kind === "birthday" ? (
+                      <Cake className="text-accent size-4 shrink-0" aria-hidden="true" />
+                    ) : (
+                      <PartyPopper
+                        className="text-gold size-4 shrink-0"
+                        aria-hidden="true"
+                      />
+                    )}
                   </button>
                 </li>
               );
@@ -199,25 +208,26 @@ export function CelebrationsCard({
 
           <section
             aria-label={t("spotlight.label")}
-            aria-live="polite"
-            className="from-sidebar to-primary relative order-1 flex min-h-64 flex-col items-center justify-center gap-3 overflow-hidden rounded-2xl bg-gradient-to-br p-6 text-center text-white shadow-lg lg:order-2"
+            className="mc-aurora relative order-1 flex min-h-80 flex-col items-center justify-center gap-3 overflow-hidden rounded-2xl bg-gradient-to-br from-[#1b1b4d] via-[#2E2E6F] to-[#4a3a8c] p-6 text-center text-white shadow-lg lg:order-2"
           >
-            <Bubbles />
-            {confetti ? <Confetti /> : null}
+            <Balloons />
+            {burst !== null ? <ConfettiBurst key={burst} /> : null}
             <div
-              key={`${current.kind}-${current.userId}`}
-              className="mc-pop relative flex flex-col items-center gap-3"
+              key={key}
+              className="relative z-10 flex w-full flex-col items-center gap-3"
             >
-              <div className="relative">
+              <div className="mc-pop relative mt-2">
+                <Sparkles />
+                <Halo />
                 <Avatar
                   name={current.displayName}
                   src={current.photoUrl}
                   size="2xl"
-                  className="ring-accent ring-4"
+                  className="relative ring-4 ring-white/90"
                 />
                 <span
                   aria-hidden="true"
-                  className="bg-accent text-accent-foreground mc-wiggle absolute -right-2 -bottom-1 inline-flex size-11 items-center justify-center rounded-full shadow-md"
+                  className="bg-accent text-accent-foreground mc-bob absolute -right-2 -bottom-1 inline-flex size-11 items-center justify-center rounded-full shadow-lg ring-2 ring-white"
                 >
                   {current.kind === "birthday" ? (
                     <Cake className="size-6" />
@@ -226,40 +236,88 @@ export function CelebrationsCard({
                   )}
                 </span>
               </div>
-              <h3 className="text-2xl font-semibold text-white">
+              <h3
+                className="mc-slide-in bg-gradient-to-r from-white via-[#FFD27A] to-white bg-clip-text text-2xl font-bold text-transparent sm:text-3xl"
+                style={{ animationDelay: "120ms" }}
+              >
                 {current.kind === "birthday"
-                  ? t("spotlight.birthday", { name: firstName(current.displayName) })
-                  : t("spotlight.anniversary", {
-                      name: firstName(current.displayName),
-                      years: current.years ?? 0,
-                    })}
+                  ? t("spotlight.birthday", { name })
+                  : t("spotlight.anniversary", { name, years: current.years ?? 0 })}
               </h3>
-              <p className="text-sm text-white/85">
+              <p
+                className="mc-slide-in text-sm text-white/85"
+                style={{ animationDelay: "220ms" }}
+              >
                 {days === 0
                   ? t("spotlight.today")
                   : t("spotlight.inDays", { days, date: dateLabel(current.date) })}
               </p>
-              {current.userId !== viewerId ? (
+
+              <p aria-live="polite" className="text-sm text-white/90">
+                {count > 0 ? (
+                  <Link
+                    href={`/directory/${current.userId}#parabens`}
+                    className="inline-flex items-center gap-1.5 hover:underline"
+                  >
+                    <Heart
+                      className="text-accent size-4 fill-current"
+                      aria-hidden="true"
+                    />
+                    {tc("count", { count })}
+                  </Link>
+                ) : null}
+              </p>
+
+              {current.userId === viewerId ? (
                 <Link
-                  href={`/recognition?para=${current.userId}&tipo=${recognitionKind}#reconhecer`}
-                  className={buttonVariants({ variant: "accent", className: "mt-1" })}
+                  href={`/directory/${current.userId}#parabens`}
+                  className="text-sm font-medium text-white underline-offset-4 hover:underline"
                 >
-                  <PartyPopper aria-hidden="true" />
-                  {t("spotlight.congratulate")}
+                  {t("spotlight.yours")}
                 </Link>
+              ) : composing ? (
+                <CongratulateForm
+                  recipientId={current.userId}
+                  firstName={name}
+                  occasion={current.kind === "birthday" ? "BIRTHDAY" : "WORK_ANNIVERSARY"}
+                  initialMessage={current.myMessage}
+                  onSent={onSent}
+                  onCancel={() => setComposing(false)}
+                />
               ) : (
-                <p className="text-sm font-medium text-white">{t("spotlight.yours")}</p>
+                <div className="flex flex-col items-center gap-1.5">
+                  {alreadySent ? (
+                    <p className="inline-flex items-center gap-1.5 text-sm text-white">
+                      <CheckCircle2
+                        className="size-4 text-emerald-300"
+                        aria-hidden="true"
+                      />
+                      {tc("alreadySent", { name })}
+                    </p>
+                  ) : null}
+                  <Button
+                    variant={alreadySent ? "ghost" : "accent"}
+                    onClick={() => setComposing(true)}
+                    className={cn(
+                      alreadySent && "text-white hover:bg-white/15 hover:text-white",
+                      !alreadySent && "shadow-lg",
+                    )}
+                  >
+                    <PartyPopper aria-hidden="true" />
+                    {alreadySent ? tc("edit") : t("spotlight.congratulate")}
+                  </Button>
+                </div>
               )}
             </div>
             {items.length > 1 ? (
-              <div className="relative mt-2 flex gap-1.5">
+              <div className="relative z-10 mt-2 flex gap-1.5">
                 {items.map((entry, position) => (
                   <button
-                    key={`${entry.kind}-${entry.userId}`}
+                    key={itemKey(entry)}
                     type="button"
                     aria-label={t("spotlight.goTo", { name: entry.displayName })}
                     aria-current={position === index}
-                    onClick={() => setIndex(position)}
+                    onClick={() => select(position)}
                     className={cn(
                       "h-1.5 rounded-full transition-all",
                       position === index

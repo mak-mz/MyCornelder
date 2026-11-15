@@ -1,4 +1,9 @@
 import "server-only";
+import {
+  type CelebrationKey,
+  congratulationStats,
+  statsKey,
+} from "@/modules/congratulations/queries";
 import type { CurrentUser } from "@/lib/auth/principal";
 import { db } from "@/lib/db";
 import { localize } from "@/modules/translations/service";
@@ -31,6 +36,10 @@ export interface Celebration {
   date: Date;
   kind: "birthday" | "anniversary";
   years?: number;
+  /** Congratulations already received for this occurrence. */
+  congratulations: number;
+  /** The viewer's own message, when they already congratulated. */
+  myMessage: string | null;
 }
 
 function nextOccurrence(date: Date, now: Date): Date {
@@ -55,7 +64,7 @@ export function maputoToday(now: Date): Date {
 }
 
 /** Birthdays and work anniversaries in the next week, respecting privacy flags. */
-async function listCelebrations(now: Date): Promise<Celebration[]> {
+async function listCelebrations(now: Date, viewerId: string): Promise<Celebration[]> {
   const profiles = await db.employeeProfile.findMany({
     where: {
       user: { status: "ACTIVE", deletedAt: null },
@@ -79,13 +88,15 @@ async function listCelebrations(now: Date): Promise<Celebration[]> {
   const today = maputoToday(now);
   const windowEnd = new Date(today.getTime() + BIRTHDAY_WINDOW_DAYS * DAY_MS);
 
-  return profiles
+  const upcoming = profiles
     .flatMap<Celebration>((profile) => {
       const base = {
         userId: profile.userId,
         displayName: profile.displayName,
         jobTitle: profile.jobTitle,
         photoUrl: profilePhotoUrl(profile.userId, profile.photoKey),
+        congratulations: 0,
+        myMessage: null,
       };
       const entries: Celebration[] = [];
       if (profile.showBirthday && profile.birthDate) {
@@ -105,6 +116,28 @@ async function listCelebrations(now: Date): Promise<Celebration[]> {
     .filter((entry) => entry.date <= windowEnd)
     .sort((a, b) => a.date.getTime() - b.date.getTime())
     .slice(0, MAX_CELEBRATIONS);
+  return withCongratulations(upcoming, viewerId);
+}
+
+function celebrationKey(entry: Celebration): CelebrationKey {
+  return {
+    userId: entry.userId,
+    occasion: entry.kind === "birthday" ? "BIRTHDAY" : "WORK_ANNIVERSARY",
+    year: entry.date.getUTCFullYear(),
+  };
+}
+
+async function withCongratulations(
+  entries: Celebration[],
+  viewerId: string,
+): Promise<Celebration[]> {
+  const stats = await congratulationStats(entries.map(celebrationKey), viewerId);
+  return entries.map((entry) => {
+    const found = stats.get(statsKey(celebrationKey(entry)));
+    return found
+      ? { ...entry, congratulations: found.count, myMessage: found.mine }
+      : entry;
+  });
 }
 
 export async function getDashboardData(user: CurrentUser) {
@@ -168,7 +201,7 @@ export async function getDashboardData(user: CurrentUser) {
     }),
     can(principal, "recognition:view") &&
     (await getBooleanSetting("dashboard.showCelebrations"))
-      ? listCelebrations(now)
+      ? listCelebrations(now, user.id)
       : Promise.resolve([]),
   ]);
 
@@ -177,12 +210,7 @@ export async function getDashboardData(user: CurrentUser) {
     localize("service", rawServices),
   ]);
   const featuredIds = new Set(featured.map((article) => article.id));
-  const todayTime = maputoToday(now).getTime();
   return {
-    /** Shown in the animated birthday section at the top of the home page. */
-    birthdaysToday: celebrations.filter(
-      (entry) => entry.kind === "birthday" && entry.date.getTime() === todayTime,
-    ),
     featured,
     latest: latest.items.filter((article) => !featuredIds.has(article.id)).slice(0, 4),
     pendingReads,

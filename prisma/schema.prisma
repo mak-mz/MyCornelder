@@ -55,6 +55,8 @@ model User {
   feedbackComments  FeedbackComment[]
   recognitionPosts  RecognitionPost[]         @relation("RecognitionAuthor")
   recognitionsGiven RecognitionPost[]         @relation("RecognitionRecipient")
+  congratsReceived  Congratulation[]          @relation("CongratulationRecipient")
+  congratsSent      Congratulation[]          @relation("CongratulationAuthor")
   articleReads      ArticleRead[]
   comments          Comment[]
   reactions         Reaction[]
@@ -800,6 +802,49 @@ model RecognitionPost {
   deletedAt     DateTime?
 
   @@index([moderation, publishedAt(sort: Desc)])
+}
+
+enum CelebrationOccasion {
+  BIRTHDAY
+  WORK_ANNIVERSARY
+}
+
+/// Congratulations sent from the dashboard spotlight; shown on the person's profile.
+model Congratulation {
+  id          String              @id @default(cuid())
+  recipientId String
+  recipient   User                @relation("CongratulationRecipient", fields: [recipientId], references: [id], onDelete: Cascade)
+  authorId    String
+  author      User                @relation("CongratulationAuthor", fields: [authorId], references: [id], onDelete: Cascade)
+  occasion    CelebrationOccasion
+  /// Year of the birthday or anniversary being celebrated.
+  year        Int
+  message     String
+  createdAt   DateTime            @default(now())
+
+  @@unique([recipientId, authorId, occasion, year])
+  @@index([recipientId, createdAt(sort: Desc)])
+}
+
+enum StatementKind {
+  MISSION
+  VISION
+  VALUE
+  TAGLINE
+}
+
+/// Mission, vision and values shown in the dashboard carousel (edited by admins).
+model CompanyStatement {
+  id        String        @id @default(cuid())
+  kind      StatementKind
+  title     String
+  body      String
+  sortOrder Int           @default(0)
+  isActive  Boolean       @default(true)
+  createdAt DateTime      @default(now())
+  updatedAt DateTime      @updatedAt
+
+  @@index([isActive, sortOrder])
 }
 
 // ───────────────────────────── Platform ─────────────────────────────

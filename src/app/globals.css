@@ -194,16 +194,6 @@
     transform: rotate(360deg);
   }
 }
-@keyframes mc-confetti {
-  0% {
-    transform: translate3d(0, -10%, 0) rotate(0deg);
-    opacity: 1;
-  }
-  100% {
-    transform: translate3d(var(--drift, 0px), 110%, 0) rotate(540deg);
-    opacity: 0;
-  }
-}
 @keyframes mc-wiggle {
   0%,
   100% {
@@ -233,16 +223,12 @@
 .mc-wiggle {
   animation: mc-wiggle 1.2s ease-in-out infinite;
 }
-.mc-confetti-piece {
-  animation: mc-confetti var(--duration, 3s) ease-in var(--delay, 0s) both;
-}
 
 @media (prefers-reduced-motion: reduce) {
   .mc-pop,
   .mc-ring,
   .mc-rise,
-  .mc-wiggle,
-  .mc-confetti-piece {
+  .mc-wiggle {
     animation: none;
   }
   .mc-ring {
@@ -259,13 +245,162 @@ html[data-busy="true"] * {
   cursor: progress !important;
 }
 
-/* Celebration spotlight: bubbles drifting up behind the person's photo. */
-@keyframes mc-float {
-  0% { transform: translateY(0) scale(0.8); opacity: 0; }
-  15% { opacity: 0.55; }
-  100% { transform: translateY(-260px) scale(1.15); opacity: 0; }
+/* ── Celebrations spotlight and statements carousel ───────────────────── */
+@keyframes mc-burst {
+  0% {
+    transform: translate(-50%, -50%) scale(0.2) rotate(0deg);
+    opacity: 1;
+  }
+  30% {
+    transform: translate(calc(-50% + var(--x)), calc(-50% + var(--y))) scale(1)
+      rotate(calc(var(--r) * 0.35));
+    opacity: 1;
+  }
+  100% {
+    transform: translate(calc(-50% + var(--x) * 1.25), calc(-50% + var(--y) + 260px))
+      scale(0.9) rotate(var(--r));
+    opacity: 0;
+  }
 }
-.mc-float { animation: mc-float var(--duration, 7s) ease-in var(--delay, 0s) infinite; }
+@keyframes mc-balloon-rise {
+  0% {
+    transform: translateY(110%);
+    opacity: 0;
+  }
+  10% {
+    opacity: 1;
+  }
+  85% {
+    opacity: 1;
+  }
+  100% {
+    transform: translateY(-420px);
+    opacity: 0;
+  }
+}
+@keyframes mc-sway {
+  0%,
+  100% {
+    transform: translateX(-6px) rotate(-6deg);
+  }
+  50% {
+    transform: translateX(6px) rotate(6deg);
+  }
+}
+@keyframes mc-twinkle {
+  0%,
+  100% {
+    transform: scale(0) rotate(0deg);
+    opacity: 0;
+  }
+  50% {
+    transform: scale(1) rotate(90deg);
+    opacity: 1;
+  }
+}
+@keyframes mc-halo-pulse {
+  0% {
+    box-shadow: 0 0 0 0 rgb(255 144 18 / 0.55);
+  }
+  100% {
+    box-shadow: 0 0 0 22px rgb(255 144 18 / 0);
+  }
+}
+@keyframes mc-aurora {
+  0%,
+  100% {
+    background-position: 0% 50%;
+  }
+  50% {
+    background-position: 100% 50%;
+  }
+}
+@keyframes mc-slide-in {
+  from {
+    transform: translateY(18px);
+    opacity: 0;
+    filter: blur(4px);
+  }
+  to {
+    transform: translateY(0);
+    opacity: 1;
+    filter: blur(0);
+  }
+}
+@keyframes mc-progress {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}
+@keyframes mc-bob {
+  0%,
+  100% {
+    transform: translateY(0) rotate(-4deg);
+  }
+  50% {
+    transform: translateY(-6px) rotate(4deg);
+  }
+}
+
+.mc-burst {
+  animation: mc-burst var(--duration, 2.4s) cubic-bezier(0.15, 0.7, 0.35, 1)
+    var(--delay, 0s) both;
+}
+.mc-balloon {
+  animation: mc-balloon-rise var(--duration, 12s) linear var(--delay, 0s) infinite;
+}
+.mc-sway {
+  animation: mc-sway var(--sway, 3s) ease-in-out infinite;
+  transform-origin: 50% 0;
+}
+.mc-twinkle {
+  animation: mc-twinkle 2.4s ease-in-out var(--delay, 0s) infinite;
+}
+.mc-halo-spin {
+  animation: mc-spin 6s linear infinite;
+}
+.mc-halo-pulse {
+  animation: mc-halo-pulse 2.2s ease-out infinite;
+}
+.mc-aurora {
+  background-size: 220% 220%;
+  animation: mc-aurora 14s ease-in-out infinite;
+}
+.mc-slide-in {
+  animation: mc-slide-in 700ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+.mc-progress {
+  transform-origin: left;
+  animation: mc-progress var(--duration, 8s) linear both;
+}
+.mc-bob {
+  animation: mc-bob 2.6s ease-in-out infinite;
+}
+.mc-paused .mc-progress {
+  animation-play-state: paused;
+}
+
 @media (prefers-reduced-motion: reduce) {
-  .mc-float { animation: none; opacity: 0.25; }
+  .mc-burst,
+  .mc-balloon,
+  .mc-halo-pulse,
+  .mc-progress {
+    animation: none;
+    display: none;
+  }
+  .mc-sway,
+  .mc-twinkle,
+  .mc-halo-spin,
+  .mc-aurora,
+  .mc-slide-in,
+  .mc-bob {
+    animation: none;
+  }
+  .mc-twinkle {
+    opacity: 0.8;
+    transform: none;
+  }
 }

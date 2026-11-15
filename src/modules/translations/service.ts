@@ -118,6 +118,14 @@ const LOADERS: Record<TranslatableType, Loader> = {
         select: { id: true, title: true, subtitle: true },
       }),
     ),
+  statement: async (ids) =>
+    toSources(
+      "statement",
+      await db.companyStatement.findMany({
+        where: byIds(ids),
+        select: { id: true, title: true, body: true },
+      }),
+    ),
   recognition: async (ids) =>
     toSources(
       "recognition",

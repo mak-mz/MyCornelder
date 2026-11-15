@@ -76,13 +76,6 @@
     "birthdayOn": "Birthday · {date}",
     "anniversaryOn": "{years, plural, one {# year} other {# years}} with the company · {date}",
     "comingSoon": "Available in the next phase.",
-    "birthday": {
-      "title": "Happy birthday, {names}!",
-      "subtitle": "It's a day to celebrate at Cornelder. Leave your wishes.",
-      "forYou": "Happy birthday!",
-      "forYouHint": "The whole Cornelder team wishes you a wonderful day.",
-      "congratulate": "Send wishes"
-    },
     "spotlight": {
       "label": "Celebrations spotlight",
       "birthday": "Happy birthday, {name}!",
@@ -90,8 +83,25 @@
       "today": "It's today! 🎉",
       "inDays": "{days, plural, one {# day to go} other {# days to go}} · {date}",
       "congratulate": "Send wishes",
-      "yours": "It's your celebration. Congratulations!",
+      "yours": "It's your celebration! See the congratulations you received.",
       "goTo": "Show {name}"
+    },
+    "statements": {
+      "label": "Cornelder mission, vision and values",
+      "roleDescription": "carousel",
+      "slide": "slide",
+      "position": "{current} of {total}",
+      "goTo": "Show: {title}",
+      "previous": "Previous",
+      "next": "Next",
+      "pause": "Pause rotation",
+      "play": "Resume rotation",
+      "kinds": {
+        "MISSION": "Mission",
+        "VISION": "Vision",
+        "VALUE": "Values",
+        "TAGLINE": "Cornelder de Moçambique"
+      }
     }
   },
   "common": {
@@ -790,6 +800,10 @@
         "campaigns": {
           "title": "Campaigns",
           "description": "Pop-ups on the home page."
+        },
+        "statements": {
+          "title": "Mission, vision and values",
+          "description": "Texts of the carousel at the top of the home page."
         }
       }
     },
@@ -1130,6 +1144,40 @@
         "required": "Required.",
         "invalid_date": "Invalid date."
       }
+    },
+    "statements": {
+      "title": "Mission, vision and values",
+      "description": "The texts that rotate in the blue carousel at the top of the home page. The list order is the carousel order.",
+      "count": "{count, plural, one {# text} other {# texts}}",
+      "empty": "No texts yet",
+      "emptyHint": "Add Cornelder's mission, vision and values.",
+      "kinds": {
+        "MISSION": "Mission",
+        "VISION": "Vision",
+        "VALUE": "Value",
+        "TAGLINE": "Motto"
+      },
+      "visible": "Visible",
+      "hidden": "Hidden",
+      "moveUp": "Move up",
+      "moveDown": "Move down",
+      "edit": "Edit",
+      "hide": "Hide",
+      "show": "Show",
+      "delete": "Delete",
+      "editTitle": "Edit text",
+      "add": "Add text",
+      "saved": "Text saved.",
+      "kind": "Type",
+      "statementTitle": "Title",
+      "body": "Text",
+      "bodyHint": "Short and direct: up to 400 characters. The English version is translated automatically.",
+      "save": "Save",
+      "cancelEdit": "Cancel editing",
+      "errors": {
+        "invalid": "Fill in the title and the text.",
+        "generic": "Could not save. Please try again."
+      }
     }
   },
   "photo": {
@@ -1261,6 +1309,43 @@
       "working": "Translating…",
       "run": "Translate existing content",
       "hint": "New content is translated when saved. This button translates what already existed, in batches."
+    }
+  },
+  "congratulations": {
+    "label": "Your message for {name}",
+    "placeholder": "Write a short message…",
+    "savedOnProfile": "It is kept on their profile.",
+    "cancel": "Cancel",
+    "send": "Send congratulations",
+    "sending": "Sending…",
+    "count": "{count, plural, one {# colleague sent congratulations} other {# colleagues sent congratulations}}",
+    "alreadySent": "You congratulated {name}",
+    "edit": "Edit my message",
+    "notification": "{name} congratulated you! 🎉",
+    "received": "Congratulations received ({count})",
+    "none": "{name} has no congratulations here yet.",
+    "noneYours": "Congratulations from your colleagues will appear here.",
+    "occasion": {
+      "birthday": "Birthday {year}",
+      "anniversary": "Work anniversary {year}"
+    },
+    "suggestions": {
+      "birthday": {
+        "one": "Happy birthday, {name}! 🎂",
+        "two": "Congratulations and a year full of success!",
+        "three": "May your day be as special as you are!"
+      },
+      "anniversary": {
+        "one": "Congratulations on another year at Cornelder, {name}!",
+        "two": "Thank you for your dedication. Congratulations!",
+        "three": "Here's to many more years together!"
+      }
+    },
+    "errors": {
+      "message": "Write a message (up to 500 characters).",
+      "self": "You cannot congratulate yourself.",
+      "notCelebrating": "This celebration is no longer active.",
+      "generic": "Could not send the congratulations. Please try again."
     }
   }
 }
