@@ -47,9 +47,15 @@ interface SeedEmployee {
   hireDate?: string;
 }
 
+/** Sites of the Port of Beira (see migration 20261115070445_beira_port_locations). */
 const LOCATIONS = [
-  { slug: "beira", name: "Porto da Beira", city: "Beira" },
-  { slug: "maputo", name: "Escritório de Maputo", city: "Maputo" },
+  { slug: "edificio-administracao", name: "Edifício da Administração", city: "Beira" },
+  { slug: "pousada", name: "Pousada", city: "Beira" },
+  { slug: "terminal-contentores", name: "Terminal de Contentores", city: "Beira" },
+  { slug: "terminal-carga-geral", name: "Terminal de Carga Geral", city: "Beira" },
+  { slug: "manutencao", name: "Manutenção", city: "Beira" },
+  { slug: "ttc", name: "TTC", city: "Beira" },
+  { slug: "portao-08", name: "Portão 08", city: "Beira" },
 ];
 
 const DEPARTMENTS = [
@@ -71,7 +77,7 @@ const EMPLOYEES: SeedEmployee[] = [
     lastName: "Machava",
     jobTitle: "Directora de Recursos Humanos",
     department: "recursos-humanos",
-    location: "beira",
+    location: "edificio-administracao",
     roles: ["employee", "hr_team"],
     phoneExt: "2101",
     birthDate: "1982-03-02",
@@ -83,7 +89,7 @@ const EMPLOYEES: SeedEmployee[] = [
     lastName: "Nhaca",
     jobTitle: "Gestor de Comunicação",
     department: "comunicacao",
-    location: "beira",
+    location: "edificio-administracao",
     roles: ["employee", "communications_team"],
     phoneExt: "2301",
     birthDate: "1988-07-21",
@@ -95,7 +101,7 @@ const EMPLOYEES: SeedEmployee[] = [
     lastName: "Sitoe",
     jobTitle: "Gestora Documental",
     department: "tecnologias",
-    location: "beira",
+    location: "edificio-administracao",
     roles: ["employee", "document_manager"],
     phoneExt: "2402",
   },
@@ -105,7 +111,7 @@ const EMPLOYEES: SeedEmployee[] = [
     lastName: "Mutemba",
     jobTitle: "Director de Operações",
     department: "operacoes",
-    location: "beira",
+    location: "edificio-administracao",
     roles: ["employee", "department_manager"],
     phoneExt: "2001",
     birthDate: "1975-09-09",
@@ -117,7 +123,7 @@ const EMPLOYEES: SeedEmployee[] = [
     lastName: "Cossa",
     jobTitle: "Supervisora de Terminal",
     department: "operacoes",
-    location: "beira",
+    location: "edificio-administracao",
     roles: ["employee"],
     phoneExt: "2015",
     managerEmail: "pedro.mutemba@cornelder.co.mz",
@@ -130,7 +136,7 @@ const EMPLOYEES: SeedEmployee[] = [
     lastName: "Tembe",
     jobTitle: "Analista Financeiro",
     department: "financas",
-    location: "maputo",
+    location: "edificio-administracao",
     roles: ["employee"],
     phoneExt: "3105",
   },
@@ -305,7 +311,7 @@ async function seedUsers(
     lastName: "MyCornelder",
     jobTitle: "Administrador de Sistema",
     departmentId: departments.get("tecnologias") ?? null,
-    locationId: locations.get("beira") ?? null,
+    locationId: locations.get("edificio-administracao") ?? null,
   });
   await assignRoles(adminId, ["employee", "system_admin"], roleIds, null);
 

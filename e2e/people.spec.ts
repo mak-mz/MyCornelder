@@ -85,7 +85,7 @@ test.describe("people administration", () => {
       "Teste",
       "Técnico",
       "Recursos Humanos",
-      "Porto da Beira",
+      "Terminal de Contentores",
     ]);
     sheet.addRow([
       "miguel.tembe@cornelder.co.mz",

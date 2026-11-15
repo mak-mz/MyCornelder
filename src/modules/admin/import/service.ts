@@ -42,7 +42,7 @@ async function loadLookups(
 ): Promise<ImportLookups> {
   const [departments, locations, roles, users] = await Promise.all([
     db.department.findMany({ select: { id: true, name: true, slug: true } }),
-    db.location.findMany({ select: { id: true, name: true } }),
+    db.location.findMany({ where: { isActive: true }, select: { id: true, name: true } }),
     db.role.findMany({ select: { key: true, name: true } }),
     db.user.findMany({
       where: { email: { in: emails } },

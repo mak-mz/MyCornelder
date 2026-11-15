@@ -16,7 +16,7 @@ export async function GET(request: Request): Promise<Response> {
 
   const [departments, locations, roles] = await Promise.all([
     db.department.findMany({ where: { isActive: true }, orderBy: { name: "asc" } }),
-    db.location.findMany({ orderBy: { name: "asc" } }),
+    db.location.findMany({ where: { isActive: true }, orderBy: { name: "asc" } }),
     db.role.findMany({ orderBy: { name: "asc" } }),
   ]);
   const lists = {
