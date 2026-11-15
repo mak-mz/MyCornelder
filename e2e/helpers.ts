@@ -18,7 +18,7 @@ export async function waitForInteractive(page: Page): Promise<void> {
  * journeys never depend on which campaigns happen to be running.
  */
 export const test = base.extend({
-  page: async ({ page }, use) => {
+  page: async ({ page }, runTest) => {
     await page.addLocatorHandler(
       page.locator('[role="dialog"][aria-labelledby="campaign-title"]'),
       async (dialog) => {
@@ -28,7 +28,7 @@ export const test = base.extend({
           .click();
       },
     );
-    await use(page);
+    await runTest(page);
   },
 });
 
