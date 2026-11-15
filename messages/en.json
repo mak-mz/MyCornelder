@@ -1224,7 +1224,8 @@
         "too_long": "A table covers at most 31 days.",
         "file_required": "Upload the table.",
         "contactLine": "Line {line} is not in the “Name | number” format."
-      }
+      },
+      "datesHint": "For a PDF, the dates are read from the document itself."
     }
   },
   "photo": {
@@ -1959,7 +1960,23 @@
     "notification": {
       "title": "New on-call table",
       "body": "The on-call table for the week of {week} is available."
-    }
+    },
+    "table": {
+      "date": "Date",
+      "shift": "Shift",
+      "name": "On duty",
+      "phone": "Phone",
+      "altPhone": "Alt. phone",
+      "email": "E-mail",
+      "support": "Support and emergency",
+      "group": "Area",
+      "service": "Service",
+      "note": "Notes",
+      "weekNumber": "Week {week}",
+      "call": "Call {name}",
+      "write": "E-mail {name}"
+    },
+    "pdfUnreadable": "The table in this PDF could not be read. Open the document to see it."
   },
   "spotlight": {
     "label": "Highlights",

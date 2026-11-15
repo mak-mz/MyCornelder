@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { MAX_ROSTER_DAYS, weekError } from "./schemas";
 import { FRESH_HOURS, isFresh, rosterHighlights } from "./week";
 
 const day = (iso: string) => new Date(`${iso}T00:00:00.000Z`);
@@ -67,5 +68,18 @@ describe("isFresh", () => {
 
     expect(isFresh(createdAt, justBefore)).toBe(true);
     expect(isFresh(createdAt, after)).toBe(false);
+  });
+});
+
+describe("weekError", () => {
+  it("accepts a week and refuses missing, reversed or overlong ranges", () => {
+    const start = day("2026-11-06");
+
+    expect(weekError(start, day("2026-11-08"))).toBeNull();
+    expect(weekError(null, day("2026-11-08"))).toBe("invalid_date");
+    expect(weekError(start, day("2026-11-05"))).toBe("ends_before_start");
+    expect(
+      weekError(start, new Date(start.getTime() + (MAX_ROSTER_DAYS + 1) * 86_400_000)),
+    ).toBe("too_long");
   });
 });

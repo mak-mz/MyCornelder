@@ -11,12 +11,15 @@ import {
 } from "@/lib/actions";
 import { writeAudit } from "@/lib/audit";
 import { requirePermission } from "@/lib/auth/principal";
+import { Prisma } from "@/generated/prisma/client";
 import { db } from "@/lib/db";
 import { logger } from "@/lib/logger";
 import { notifyAudience } from "@/modules/notifications/service";
 import { parseContacts } from "./contacts";
 import { EMERGENCY_CONTACTS_KEY } from "./queries";
-import { type RosterInput, rosterSchema } from "./schemas";
+import { readRosterPdf } from "./pdf-extract";
+import type { RosterTable } from "./pdf-table";
+import { type RosterInput, parseDateInput, rosterSchema, weekError } from "./schemas";
 import { formatWeekRange } from "./week";
 
 const ADMIN_PATH = "/admin/on-call";
@@ -35,7 +38,7 @@ async function deleteMedia(mediaId: string): Promise<void> {
 }
 
 /** Tells everyone a new table is out; failures never undo the publication. */
-async function announce(input: RosterInput, actorId: string): Promise<void> {
+async function announce(input: ResolvedRoster, actorId: string): Promise<void> {
   const t = await getTranslations("onCall.notification");
   await notifyAudience(
     { mode: "all", departmentIds: [], locationIds: [], roleKeys: [] },
@@ -49,8 +52,63 @@ async function announce(input: RosterInput, actorId: string): Promise<void> {
   );
 }
 
-async function saveRoster(input: RosterInput, actorId: string): Promise<void> {
-  const { rosterId, ...data } = input;
+/** A roster ready to store: dates settled and, for a PDF, its table read. */
+interface ResolvedRoster {
+  rosterId: string | null;
+  weekStart: Date;
+  weekEnd: Date;
+  notes: string | null;
+  mediaId: string;
+  table: RosterTable | null;
+}
+
+type Resolution =
+  { ok: true; roster: ResolvedRoster } | { ok: false; field: string; code: string };
+
+/**
+ * Reads the table from an uploaded PDF. Its dates ("06.11 - 08.11.2026") are
+ * the week the document covers, so they win over the form's.
+ */
+async function resolveRoster(input: RosterInput): Promise<Resolution> {
+  const media = await db.mediaAsset.findUnique({
+    where: { id: input.mediaId },
+    select: { kind: true, data: true },
+  });
+  if (!media) return { ok: false, field: "mediaId", code: "file_required" };
+  const table =
+    media.kind === "pdf" && media.data ? await readRosterPdf(media.data) : null;
+  const weekStart =
+    (table?.weekStart && parseDateInput(table.weekStart)) || input.weekStart;
+  const weekEnd = (table?.weekEnd && parseDateInput(table.weekEnd)) || input.weekEnd;
+  const problem = weekError(weekStart, weekEnd);
+  if (problem || !weekStart || !weekEnd) {
+    return {
+      ok: false,
+      field: problem === "invalid_date" && !weekStart ? "weekStart" : "weekEnd",
+      code: problem ?? "invalid_date",
+    };
+  }
+  return {
+    ok: true,
+    roster: {
+      rosterId: input.rosterId,
+      weekStart,
+      weekEnd,
+      notes: input.notes,
+      mediaId: input.mediaId,
+      table,
+    },
+  };
+}
+
+/** Prisma's JSON input: a plain value, or DbNull to clear the column. */
+function tableValue(table: RosterTable | null) {
+  return table ? (JSON.parse(JSON.stringify(table)) as object) : Prisma.DbNull;
+}
+
+async function saveRoster(input: ResolvedRoster, actorId: string): Promise<void> {
+  const { rosterId, table, ...rest } = input;
+  const data = { ...rest, table: tableValue(table) };
   if (!rosterId) {
     const created = await db.onCallRoster.create({
       data: { ...data, createdById: actorId },
@@ -88,7 +146,11 @@ export async function saveRosterAction(
   const parsed = rosterSchema.safeParse(formDataToObject(formData));
   if (!parsed.success) return failure(t("errors.invalid"), zodFieldErrors(parsed.error));
   try {
-    await saveRoster(parsed.data, admin.id);
+    const resolved = await resolveRoster(parsed.data);
+    if (!resolved.ok) {
+      return failure(t("errors.invalid"), { [resolved.field]: [resolved.code] });
+    }
+    await saveRoster(resolved.roster, admin.id);
   } catch (error: unknown) {
     logger.error("oncall.save_failed", error);
     return failure(t("errors.generic"));

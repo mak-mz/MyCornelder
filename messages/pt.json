@@ -1224,7 +1224,8 @@
         "too_long": "Uma tabela cobre no máximo 31 dias.",
         "file_required": "Carregue a tabela.",
         "contactLine": "A linha {line} não está no formato «Nome | número»."
-      }
+      },
+      "datesHint": "Num PDF, as datas são lidas do próprio documento."
     }
   },
   "photo": {
@@ -1959,7 +1960,23 @@
     "notification": {
       "title": "Nova tabela de piquete",
       "body": "Já está disponível o piquete da semana de {week}."
-    }
+    },
+    "table": {
+      "date": "Data",
+      "shift": "Turno",
+      "name": "Elemento de plantão",
+      "phone": "Contacto",
+      "altPhone": "Contacto alt.",
+      "email": "E-mail",
+      "support": "Apoio e emergência",
+      "group": "Área",
+      "service": "Serviço",
+      "note": "Obs.",
+      "weekNumber": "Semana {week}",
+      "call": "Ligar para {name}",
+      "write": "Escrever a {name}"
+    },
+    "pdfUnreadable": "Não foi possível ler a tabela deste PDF. Abra o documento para a consultar."
   },
   "spotlight": {
     "label": "Em destaque",

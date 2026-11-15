@@ -75,7 +75,8 @@ export default async function OnCallPage({
   return (
     <div className="space-y-6">
       <PageHeader title={t("title")} description={t("description")} />
-      <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_320px]">
+      {/* The table read from the PDF needs ~900px: the side cards go below it until 2xl. */}
+      <div className="grid gap-6 2xl:grid-cols-[minmax(0,1fr)_320px]">
         <div className="space-y-8">
           {shown.length === 0 ? (
             <EmptyState icon={PhoneCall} title={t("none")} description={t("noneHint")} />
@@ -96,13 +97,14 @@ export default async function OnCallPage({
                     kind={roster.kind}
                     url={roster.url}
                     alt={t("tableAlt", { week: range })}
+                    table={roster.table}
                   />
                 </section>
               );
             })
           )}
         </div>
-        <aside className="space-y-6">
+        <aside className="grid content-start gap-6 md:grid-cols-2 2xl:grid-cols-1">
           <Card>
             <CardHeader>
               <CardTitle className="flex items-center gap-2">

@@ -1,35 +1,50 @@
 import { ExternalLink, FileText } from "lucide-react";
 import { getTranslations } from "next-intl/server";
 import { buttonVariants } from "@/components/ui/button";
+import type { RosterTable as RosterTableData } from "@/modules/oncall/pdf-table";
+import { RosterTable } from "./roster-table";
 
 interface RosterMediaProps {
   kind: string;
   url: string;
   /** Read out for the image, e.g. "On-call table, week of 9–15 Nov". */
   alt: string;
+  /** For a PDF: the table read from it, shown instead of the file. */
+  table: RosterTableData | null;
 }
 
-/** The on-call table as published: the image at full width, or the PDF inline. */
-export async function RosterMedia({ kind, url, alt }: RosterMediaProps) {
+/**
+ * The on-call table as published. A PDF is shown as the table read from it
+ * (the site forbids framing, so the file itself opens in a new tab); an image
+ * is shown at full width.
+ */
+export async function RosterMedia({ kind, url, alt, table }: RosterMediaProps) {
   const t = await getTranslations("onCall");
 
   if (kind === "pdf") {
+    const openPdf = (
+      <a
+        href={url}
+        target="_blank"
+        rel="noopener noreferrer"
+        className={buttonVariants({ variant: "ghost", size: "sm" })}
+      >
+        <FileText aria-hidden="true" />
+        {t("openPdf")}
+      </a>
+    );
+    if (table) {
+      return (
+        <div className="space-y-2">
+          <RosterTable table={table} />
+          {openPdf}
+        </div>
+      );
+    }
     return (
-      <div className="space-y-2">
-        <iframe
-          src={url}
-          title={alt}
-          className="border-border h-[75vh] w-full rounded-lg border bg-white"
-        />
-        <a
-          href={url}
-          target="_blank"
-          rel="noopener noreferrer"
-          className={buttonVariants({ variant: "ghost", size: "sm" })}
-        >
-          <FileText aria-hidden="true" />
-          {t("openPdf")}
-        </a>
+      <div className="border-border bg-surface flex flex-wrap items-center justify-between gap-3 rounded-lg border p-4">
+        <p className="text-muted-foreground text-sm">{t("pdfUnreadable")}</p>
+        {openPdf}
       </div>
     );
   }

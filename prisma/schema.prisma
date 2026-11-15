@@ -928,6 +928,8 @@ model OnCallRoster {
   weekStart   DateTime   @db.Date
   weekEnd     DateTime   @db.Date
   notes       String?
+  /// The table read from an uploaded PDF (see oncall/pdf-table.ts); null for images.
+  table       Json?
   mediaId     String
   media       MediaAsset @relation(fields: [mediaId], references: [id], onDelete: Restrict)
   createdById String?

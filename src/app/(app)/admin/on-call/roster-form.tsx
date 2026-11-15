@@ -37,32 +37,29 @@ export function RosterForm({ values }: { values: RosterFormValues }) {
         <FormField
           id="roster-start"
           label={t("fields.weekStart")}
-          required
           errors={fieldError("weekStart")}
         >
           <Input
             name="weekStart"
             type="date"
             defaultValue={values.weekStart}
-            required
             {...fieldControlProps("roster-start", errors?.weekStart)}
           />
         </FormField>
         <FormField
           id="roster-end"
           label={t("fields.weekEnd")}
-          required
           errors={fieldError("weekEnd")}
         >
           <Input
             name="weekEnd"
             type="date"
             defaultValue={values.weekEnd}
-            required
             {...fieldControlProps("roster-end", errors?.weekEnd)}
           />
         </FormField>
       </div>
+      <p className="text-muted-foreground -mt-2 text-xs">{t("datesHint")}</p>
       <MediaField
         name="mediaId"
         purpose="onCall"

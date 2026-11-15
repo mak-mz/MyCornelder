@@ -3,7 +3,8 @@ import { db } from "@/lib/db";
 import { mediaUrl } from "@/lib/media";
 import { maputoToday } from "@/modules/dashboard/queries";
 import type { EmergencyContact } from "./contacts";
-import { storedContactsSchema } from "./schemas";
+import type { RosterTable } from "./pdf-table";
+import { storedContactsSchema, storedTableSchema } from "./schemas";
 import { type RosterHighlights, isFresh, rosterHighlights } from "./week";
 
 export const EMERGENCY_CONTACTS_KEY = "emergency.contacts";
@@ -21,6 +22,8 @@ export interface RosterView {
   mediaId: string;
   url: string;
   isFresh: boolean;
+  /** Read from the PDF when it was uploaded; null for images or unreadable files. */
+  table: RosterTable | null;
 }
 
 const select = {
@@ -28,6 +31,7 @@ const select = {
   weekStart: true,
   weekEnd: true,
   notes: true,
+  table: true,
   createdAt: true,
   mediaId: true,
   media: { select: { kind: true } },
@@ -38,10 +42,17 @@ type Row = {
   weekStart: Date;
   weekEnd: Date;
   notes: string | null;
+  table: unknown;
   createdAt: Date;
   mediaId: string;
   media: { kind: string };
 };
+
+function parseStoredTable(value: unknown): RosterTable | null {
+  if (value === null || value === undefined) return null;
+  const parsed = storedTableSchema.safeParse(value);
+  return parsed.success ? parsed.data : null;
+}
 
 function toView(row: Row, now: Date): RosterView {
   return {
@@ -54,6 +65,7 @@ function toView(row: Row, now: Date): RosterView {
     mediaId: row.mediaId,
     url: mediaUrl(row.mediaId),
     isFresh: isFresh(row.createdAt, now),
+    table: parseStoredTable(row.table),
   };
 }
 
