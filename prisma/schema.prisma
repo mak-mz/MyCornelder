@@ -65,6 +65,7 @@ model User {
   documentAccessLog DocumentAccessLog[]
   managedReports    EmployeeProfile[]         @relation("Manager")
   headOfDepartments Department[]              @relation("DepartmentHead")
+  brigadesLed       Brigade[]                 @relation("BrigadeLeader")
 
   // CdM Play
   playProfile           PlayProfile?
@@ -101,6 +102,9 @@ model EmployeeProfile {
   location     Location?   @relation(fields: [locationId], references: [id], onDelete: SetNull)
   managerId    String?
   manager      User?       @relation("Manager", fields: [managerId], references: [id], onDelete: SetNull)
+  /// Shift team (brigada) inside the department, e.g. in Operations.
+  brigadeId    String?
+  brigade      Brigade?    @relation(fields: [brigadeId], references: [id], onDelete: SetNull)
 
   // Privacy controls – which optional fields other employees may see.
   showBirthday    Boolean @default(true)
@@ -112,6 +116,7 @@ model EmployeeProfile {
 
   @@index([departmentId])
   @@index([locationId])
+  @@index([brigadeId])
   @@index([lastName, firstName])
 }
 
@@ -272,6 +277,26 @@ model Department {
   serviceLinks     ServiceLinkVisibility[]
   playXpEntries    PlayXpEntry[]
   playEntries      PlayParticipation[]
+  brigades         Brigade[]
+}
+
+/// A team of workers inside a department that works together, e.g. the
+/// operations brigades (Brigada A, B, C…) that rotate through the shifts.
+model Brigade {
+  id           String     @id @default(cuid())
+  departmentId String
+  department   Department @relation(fields: [departmentId], references: [id], onDelete: Cascade)
+  name         String
+  leaderId     String?
+  leader       User?      @relation("BrigadeLeader", fields: [leaderId], references: [id], onDelete: SetNull)
+  sortOrder    Int        @default(0)
+  createdAt    DateTime   @default(now())
+  updatedAt    DateTime   @updatedAt
+
+  members EmployeeProfile[]
+
+  @@unique([departmentId, name])
+  @@index([leaderId])
 }
 
 model Location {

@@ -44,10 +44,15 @@ test.describe("phase 2 modules", () => {
     await expect(page.getByRole("link", { name: "Luísa Cossa" })).toBeVisible();
   });
 
-  test("department page shows team, head and department news", async ({ page }) => {
+  test("department page shows the org chart, head and department news", async ({
+    page,
+  }) => {
     await page.goto("/departments/operacoes");
     await expect(page.getByRole("heading", { level: 1 })).toContainText("Operações");
-    await expect(page.getByRole("heading", { name: /Equipa/ })).toBeVisible();
+    await expect(page.getByRole("heading", { name: "Organograma" })).toBeVisible();
+    await expect(
+      page.getByRole("button", { name: /Operações/, expanded: true }),
+    ).toBeVisible();
     await expect(page.getByText("Novo horário de operação").first()).toBeVisible();
   });
 

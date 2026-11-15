@@ -214,6 +214,44 @@
       "invalid": "Verifique os campos assinalados.",
       "forbidden": "Não tem permissão para editar este departamento.",
       "generic": "Não foi possível guardar. Tente novamente."
+    },
+    "orgChart": "Organograma",
+    "org": {
+      "people": "{count, plural, =0 {Sem pessoas} one {# pessoa} other {# pessoas}}",
+      "ledBy": "Chefe: {name}",
+      "noLeader": "Chefe ainda não definido",
+      "brigadeLeader": "Chefe de brigada",
+      "emptyBrigade": "Ainda sem membros.",
+      "noHead": "Responsável ainda não definido",
+      "head": "Responsável",
+      "team": "Equipa",
+      "empty": "Ainda não há ninguém associado.",
+      "expandAll": "Expandir tudo",
+      "collapseAll": "Recolher tudo"
+    },
+    "brigades": {
+      "title": "Brigadas",
+      "description": "Equipas de trabalho do departamento, como as brigadas de operações. Aparecem no organograma.",
+      "name": "Nome da brigada",
+      "namePlaceholder": "Ex.: Brigada A",
+      "leader": "Chefe de brigada",
+      "noLeader": "Sem chefe",
+      "add": "Criar brigada",
+      "save": "Guardar",
+      "delete": "Eliminar",
+      "members": "{count, plural, =0 {Sem membros} one {# membro} other {# membros}}",
+      "saved": "Brigada guardada.",
+      "created": "Brigada criada.",
+      "assignTitle": "Pessoas por brigada",
+      "none": "Sem brigada",
+      "saveAssignments": "Guardar atribuições",
+      "assigned": "Atribuições guardadas.",
+      "errors": {
+        "invalid": "Verifique o nome e o chefe da brigada.",
+        "duplicate": "Já existe uma brigada com este nome.",
+        "forbidden": "Não tem permissão para gerir as brigadas deste departamento.",
+        "generic": "Não foi possível guardar. Tente novamente."
+      }
     }
   },
   "news": {

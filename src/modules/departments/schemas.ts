@@ -21,3 +21,29 @@ export const updateDepartmentSchema = z.object({
 });
 
 export type UpdateDepartmentInput = z.infer<typeof updateDepartmentSchema>;
+
+const optionalId = z
+  .string()
+  .trim()
+  .max(40)
+  .nullish()
+  .transform((value) => (value ? value : null));
+
+export const brigadeSchema = z.object({
+  departmentId: z.string().min(1).max(40),
+  brigadeId: optionalId,
+  name: z.string().trim().min(1, "name_required").max(60),
+  leaderId: optionalId,
+});
+
+export type BrigadeInput = z.infer<typeof brigadeSchema>;
+
+/** Form fields named `brigade:<userId>` → the chosen brigade id, or null for none. */
+export function readAssignments(formData: FormData): Map<string, string | null> {
+  const assignments = new Map<string, string | null>();
+  for (const [key, value] of formData.entries()) {
+    if (!key.startsWith("brigade:") || typeof value !== "string") continue;
+    assignments.set(key.slice("brigade:".length), value.trim() || null);
+  }
+  return assignments;
+}

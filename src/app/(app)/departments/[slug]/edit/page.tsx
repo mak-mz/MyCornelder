@@ -4,7 +4,8 @@ import { getTranslations } from "next-intl/server";
 import { PageHeader } from "@/components/ui/page-header";
 import { requirePermission } from "@/lib/auth/principal";
 import { canManageDepartment } from "@/modules/departments/actions";
-import { getDepartmentBySlug } from "@/modules/departments/queries";
+import { getBrigadeAdmin, getDepartmentBySlug } from "@/modules/departments/queries";
+import { BrigadeManager } from "./brigade-manager";
 import { DepartmentForm } from "./department-form";
 
 interface EditDepartmentPageProps {
@@ -29,7 +30,10 @@ export default async function EditDepartmentPage({ params }: EditDepartmentPageP
   if (!department) notFound();
   if (!(await canManageDepartment(department.id))) forbidden();
 
-  const t = await getTranslations("departments");
+  const [t, brigades] = await Promise.all([
+    getTranslations("departments"),
+    getBrigadeAdmin(department.id),
+  ]);
 
   return (
     <div className="mx-auto max-w-2xl space-y-6">
@@ -43,6 +47,7 @@ export default async function EditDepartmentPage({ params }: EditDepartmentPageP
           phoneExt: department.phoneExt,
         }}
       />
+      <BrigadeManager departmentId={department.id} admin={brigades} />
     </div>
   );
 }

@@ -3,6 +3,7 @@ import {
   CalendarDays,
   FileText,
   Mail,
+  Network,
   Newspaper,
   Pencil,
   Phone,
@@ -11,6 +12,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { getLocale, getTranslations } from "next-intl/server";
+import { OrgChart } from "@/components/departments/org-chart";
 import { Avatar } from "@/components/ui/avatar";
 import { buttonVariants } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -18,7 +20,7 @@ import { requirePermission } from "@/lib/auth/principal";
 import { formatDate, formatDateTime } from "@/lib/format";
 import { profilePhotoUrl } from "@/lib/photos";
 import { canManageDepartment } from "@/modules/departments/actions";
-import { getDepartmentBySlug } from "@/modules/departments/queries";
+import { getDepartmentBySlug, getOrgChart } from "@/modules/departments/queries";
 
 interface DepartmentPageProps {
   params: Promise<{ slug: string }>;
@@ -38,10 +40,11 @@ export default async function DepartmentPage({ params }: DepartmentPageProps) {
   const department = await getDepartmentBySlug(slug);
   if (!department) notFound();
 
-  const [t, locale, canEdit] = await Promise.all([
+  const [t, locale, canEdit, orgChart] = await Promise.all([
     getTranslations("departments"),
     getLocale(),
     canManageDepartment(department.id),
+    getOrgChart(department.id),
   ]);
   const head = department.head?.profile ?? null;
 
@@ -84,44 +87,19 @@ export default async function DepartmentPage({ params }: DepartmentPageProps) {
       </header>
 
       <div className="grid gap-6 lg:grid-cols-3">
-        <div className="space-y-6 lg:col-span-2">
+        <div className="min-w-0 space-y-6 lg:col-span-2">
           <Card>
             <CardHeader>
-              <CardTitle>{t("team", { count: department.members.length })}</CardTitle>
+              <CardTitle className="flex items-center gap-2">
+                <Network className="text-accent size-4" aria-hidden="true" />
+                {t("orgChart")}
+              </CardTitle>
             </CardHeader>
             <CardContent>
-              {department.members.length === 0 ? (
-                <p className="text-muted-foreground text-sm">{t("noMembers")}</p>
+              {orgChart ? (
+                <OrgChart tree={orgChart} />
               ) : (
-                <ul className="divide-border divide-y">
-                  {department.members.map((member) => (
-                    <li key={member.userId} className="flex items-center gap-3 py-2.5">
-                      <Avatar
-                        name={member.displayName}
-                        src={profilePhotoUrl(member.userId, member.photoKey)}
-                        size="sm"
-                      />
-                      <div className="min-w-0 flex-1">
-                        <Link
-                          href={`/directory/${member.userId}`}
-                          className="block truncate text-sm font-medium hover:underline"
-                        >
-                          {member.displayName}
-                        </Link>
-                        {member.jobTitle ? (
-                          <p className="text-muted-foreground truncate text-xs">
-                            {member.jobTitle}
-                          </p>
-                        ) : null}
-                      </div>
-                      {member.phoneExt ? (
-                        <span className="text-muted-foreground text-xs">
-                          Ext. {member.phoneExt}
-                        </span>
-                      ) : null}
-                    </li>
-                  ))}
-                </ul>
+                <p className="text-muted-foreground text-sm">{t("noMembers")}</p>
               )}
             </CardContent>
           </Card>

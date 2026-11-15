@@ -214,6 +214,44 @@
       "invalid": "Check the highlighted fields.",
       "forbidden": "You are not allowed to edit this department.",
       "generic": "Could not save. Please try again."
+    },
+    "orgChart": "Org chart",
+    "org": {
+      "people": "{count, plural, =0 {No people} one {# person} other {# people}}",
+      "ledBy": "Lead: {name}",
+      "noLeader": "No lead yet",
+      "brigadeLeader": "Brigade lead",
+      "emptyBrigade": "No members yet.",
+      "noHead": "No head yet",
+      "head": "Head",
+      "team": "Team",
+      "empty": "Nobody is assigned yet.",
+      "expandAll": "Expand all",
+      "collapseAll": "Collapse all"
+    },
+    "brigades": {
+      "title": "Brigades",
+      "description": "Work teams in the department, such as the operations brigades. They appear in the org chart.",
+      "name": "Brigade name",
+      "namePlaceholder": "e.g. Brigade A",
+      "leader": "Brigade lead",
+      "noLeader": "No lead",
+      "add": "Create brigade",
+      "save": "Save",
+      "delete": "Delete",
+      "members": "{count, plural, =0 {No members} one {# member} other {# members}}",
+      "saved": "Brigade saved.",
+      "created": "Brigade created.",
+      "assignTitle": "People by brigade",
+      "none": "No brigade",
+      "saveAssignments": "Save assignments",
+      "assigned": "Assignments saved.",
+      "errors": {
+        "invalid": "Check the brigade's name and lead.",
+        "duplicate": "A brigade with this name already exists.",
+        "forbidden": "You may not manage this department's brigades.",
+        "generic": "Could not save. Please try again."
+      }
     }
   },
   "news": {
