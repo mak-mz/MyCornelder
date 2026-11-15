@@ -101,7 +101,9 @@
         "VISION": "Vision",
         "VALUE": "Values",
         "TAGLINE": "Cornelder de Moçambique"
-      }
+      },
+      "playShort": "Resume",
+      "pauseShort": "Pause"
     }
   },
   "common": {

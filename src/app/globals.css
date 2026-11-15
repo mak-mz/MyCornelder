@@ -327,6 +327,16 @@ html[data-busy="true"] * {
     filter: blur(0);
   }
 }
+@keyframes mc-fade {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
 @keyframes mc-progress {
   from {
     transform: scaleX(0);
@@ -379,8 +389,8 @@ html[data-busy="true"] * {
 .mc-bob {
   animation: mc-bob 2.6s ease-in-out infinite;
 }
-.mc-paused .mc-progress {
-  animation-play-state: paused;
+.mc-fade {
+  animation: mc-fade 450ms ease-out both;
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -396,7 +406,8 @@ html[data-busy="true"] * {
   .mc-halo-spin,
   .mc-aurora,
   .mc-slide-in,
-  .mc-bob {
+  .mc-bob,
+  .mc-fade {
     animation: none;
   }
   .mc-twinkle {
