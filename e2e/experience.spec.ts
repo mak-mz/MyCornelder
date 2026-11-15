@@ -207,6 +207,9 @@ test.describe("engagement administration", () => {
 
     const visitor = await anonymousPage(browser);
     await visitor.goto("/login");
+    // New slides go last; jump to it when real slides already exist.
+    const dots = visitor.getByRole("button", { name: /^Ir para o diapositivo/ });
+    if ((await dots.count()) > 0) await dots.last().click();
     await expect(visitor.getByText(title)).toBeVisible();
     const src = await visitor
       .locator('aside img[src^="/api/media/"]')
@@ -269,6 +272,11 @@ test.describe("engagement administration", () => {
     await visitor.getByLabel("Palavra-passe").fill(process.env.SEED_ADMIN_PASSWORD ?? "");
     await visitor.getByRole("button", { name: "Entrar" }).click();
     await expect(visitor.getByText("Bem-vindo(a) ao MyCornelder")).toBeVisible();
+    // A random mission, vision or value is shown while the intranet opens.
+    await expect(visitor.getByRole("status").locator("figcaption")).toHaveText(
+      /^(Missão|Visão|Valores)$/,
+    );
+    await visitor.getByRole("button", { name: "Continuar" }).click();
     await expect(visitor).toHaveURL("/");
     await visitor.context().close();
   });

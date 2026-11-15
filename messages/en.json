@@ -46,7 +46,8 @@
       "goTo": "Go to slide {number}"
     },
     "welcomeBack": "Welcome to MyCornelder",
-    "openingIntranet": "Opening the intranet…"
+    "openingIntranet": "Opening the intranet…",
+    "continue": "Continue"
   },
   "user": {
     "myProfile": "My profile",

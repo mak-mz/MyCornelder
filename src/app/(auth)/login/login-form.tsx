@@ -30,7 +30,9 @@ export function LoginForm({ callbackUrl }: LoginFormProps) {
     {},
   );
 
-  if (state.redirectTo) return <WelcomeOverlay redirectTo={state.redirectTo} />;
+  if (state.redirectTo) {
+    return <WelcomeOverlay redirectTo={state.redirectTo} statement={state.statement} />;
+  }
 
   return (
     <form action={formAction} className="space-y-5" noValidate>

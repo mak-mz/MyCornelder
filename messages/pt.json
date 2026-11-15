@@ -46,7 +46,8 @@
       "goTo": "Ir para o diapositivo {number}"
     },
     "welcomeBack": "Bem-vindo(a) ao MyCornelder",
-    "openingIntranet": "A abrir a intranet…"
+    "openingIntranet": "A abrir a intranet…",
+    "continue": "Continuar"
   },
   "user": {
     "myProfile": "O meu perfil",

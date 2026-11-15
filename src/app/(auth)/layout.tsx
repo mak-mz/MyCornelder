@@ -34,7 +34,7 @@ export default async function AuthLayout({ children }: AuthLayoutProps) {
             <p className="text-sidebar-foreground lg:text-lg">{t("slogan")}</p>
           </div>
         ) : null}
-        <p className="text-sidebar-foreground/70 relative hidden text-xs lg:block">
+        <p className="text-sidebar-foreground/70 pointer-events-none relative hidden text-xs lg:block lg:self-end">
           {t("company")}
         </p>
       </aside>
