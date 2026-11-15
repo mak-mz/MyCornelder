@@ -90,16 +90,18 @@ export function LoginCarousel({
         className="from-sidebar/95 via-sidebar/55 to-sidebar/30 absolute inset-0 bg-gradient-to-t"
       />
       <div
-        className="absolute inset-x-10 bottom-20 max-w-md space-y-3"
+        className="absolute inset-x-6 bottom-12 max-w-md space-y-1.5 lg:inset-x-10 lg:bottom-20 lg:space-y-3"
         aria-live="polite"
       >
-        <p className="text-4xl leading-tight font-semibold tracking-tight text-white">
+        <p className="text-2xl leading-tight font-semibold tracking-tight text-white lg:text-4xl">
           {current?.title ?? fallbackTitle}
         </p>
-        <p className="text-lg text-white/85">{current?.subtitle ?? fallbackSubtitle}</p>
+        <p className="text-sm text-white/85 lg:text-lg">
+          {current?.subtitle ?? fallbackSubtitle}
+        </p>
       </div>
       {slides.length > 1 ? (
-        <div className="absolute bottom-10 left-10 flex gap-2">
+        <div className="absolute bottom-6 left-6 flex gap-2 lg:bottom-10 lg:left-10">
           {slides.map((slide, position) => (
             <button
               key={slide.id}
