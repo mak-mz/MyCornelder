@@ -1,5 +1,4 @@
 import {
-  Award,
   CalendarDays,
   CheckCircle2,
   ExternalLink,
@@ -12,8 +11,8 @@ import Link from "next/link";
 import { getLocale, getTranslations } from "next-intl/server";
 import { CampaignPopup } from "@/components/campaigns/campaign-popup";
 import { BirthdayCelebration } from "@/components/dashboard/birthday-celebration";
+import { CelebrationsCard } from "@/components/dashboard/celebrations-card";
 import { ArticleCard } from "@/components/news/article-card";
-import { Avatar } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { requireUser } from "@/lib/auth/principal";
@@ -253,7 +252,8 @@ export default async function DashboardPage() {
         </Card>
       </div>
 
-      <div className="grid gap-6 lg:grid-cols-2">
+      {/* Full-width rows: the celebrations spotlight needs the room. */}
+      <div className="grid gap-6">
         {user.department ? (
           <Card>
             <CardHeader>
@@ -285,46 +285,19 @@ export default async function DashboardPage() {
           </Card>
         ) : null}
 
-        <Card>
-          <CardHeader>
-            <CardTitle className="flex items-center gap-2">
-              <Award className="text-gold size-4" aria-hidden="true" />
-              {t("celebrations")}
-            </CardTitle>
-          </CardHeader>
-          <CardContent>
-            {data.celebrations.length === 0 ? (
-              <p className="text-muted-foreground text-sm">{t("noCelebrations")}</p>
-            ) : (
-              <ul className="space-y-3 text-sm">
-                {data.celebrations.map((entry) => (
-                  <li
-                    key={`${entry.kind}-${entry.userId}`}
-                    className="flex items-center gap-3"
-                  >
-                    <Avatar name={entry.displayName} src={entry.photoUrl} size="md" />
-                    <div className="min-w-0">
-                      <Link
-                        href={`/directory/${entry.userId}`}
-                        className="block truncate font-medium hover:underline"
-                      >
-                        {entry.displayName}
-                      </Link>
-                      <span className="text-muted-foreground text-xs">
-                        {entry.kind === "birthday"
-                          ? t("birthdayOn", { date: formatDate(entry.date, locale) })
-                          : t("anniversaryOn", {
-                              years: entry.years ?? 0,
-                              date: formatDate(entry.date, locale),
-                            })}
-                      </span>
-                    </div>
-                  </li>
-                ))}
-              </ul>
-            )}
-          </CardContent>
-        </Card>
+        <CelebrationsCard
+          items={data.celebrations.map((entry) => ({
+            userId: entry.userId,
+            displayName: entry.displayName,
+            jobTitle: entry.jobTitle,
+            photoUrl: entry.photoUrl,
+            date: entry.date.toISOString(),
+            kind: entry.kind,
+            years: entry.years,
+          }))}
+          frequency={birthdayFrequency}
+          viewerId={user.id}
+        />
       </div>
     </div>
   );

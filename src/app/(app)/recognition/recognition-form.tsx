@@ -16,11 +16,17 @@ import { RECOGNITION_KINDS } from "@/modules/recognition/schemas";
 interface RecognitionFormProps {
   recipients: { userId: string; displayName: string }[];
   currentUserId: string;
+  /** Filled in when arriving from "Dar os parabéns" on the dashboard. */
+  prefill?: { recipientId: string; kind: string; title: string };
 }
 
 const initialState: ActionResult<{ approved: boolean }> = { ok: false, error: "" };
 
-export function RecognitionForm({ recipients, currentUserId }: RecognitionFormProps) {
+export function RecognitionForm({
+  recipients,
+  currentUserId,
+  prefill,
+}: RecognitionFormProps) {
   const t = useTranslations("recognition");
   const tCommon = useTranslations("common");
   const [state, formAction, pending] = useActionState(
@@ -44,7 +50,11 @@ export function RecognitionForm({ recipients, currentUserId }: RecognitionFormPr
           label={t("form.recipient")}
           errors={errors?.recipientId}
         >
-          <Select id="recipientId" name="recipientId" defaultValue="">
+          <Select
+            id="recipientId"
+            name="recipientId"
+            defaultValue={prefill?.recipientId ?? ""}
+          >
             <option value="">{t("form.team")}</option>
             {recipients
               .filter((recipient) => recipient.userId !== currentUserId)
@@ -56,7 +66,7 @@ export function RecognitionForm({ recipients, currentUserId }: RecognitionFormPr
           </Select>
         </FormField>
         <FormField id="kind" label={t("form.kind")} errors={errors?.kind}>
-          <Select id="kind" name="kind" defaultValue="THANK_YOU">
+          <Select id="kind" name="kind" defaultValue={prefill?.kind ?? "THANK_YOU"}>
             {RECOGNITION_KINDS.map((kind) => (
               <option key={kind} value={kind}>
                 {t(`kinds.${kind}`)}
@@ -70,6 +80,7 @@ export function RecognitionForm({ recipients, currentUserId }: RecognitionFormPr
           name="title"
           maxLength={140}
           required
+          defaultValue={prefill?.title}
           placeholder={t("form.titlePlaceholder")}
           {...fieldControlProps("title", errors?.title)}
         />

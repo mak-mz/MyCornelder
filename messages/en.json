@@ -82,6 +82,16 @@
       "forYou": "Happy birthday!",
       "forYouHint": "The whole Cornelder team wishes you a wonderful day.",
       "congratulate": "Send wishes"
+    },
+    "spotlight": {
+      "label": "Celebrations spotlight",
+      "birthday": "Happy birthday, {name}!",
+      "anniversary": "{years, plural, one {# year} other {# years}} at Cornelder, {name}!",
+      "today": "It's today! 🎉",
+      "inDays": "{days, plural, one {# day to go} other {# days to go}} · {date}",
+      "congratulate": "Send wishes",
+      "yours": "It's your celebration. Congratulations!",
+      "goTo": "Show {name}"
     }
   },
   "common": {
@@ -666,6 +676,10 @@
       "invalid": "Check the highlighted fields.",
       "forbidden": "You are not allowed to perform this action.",
       "generic": "Could not publish. Please try again."
+    },
+    "prefill": {
+      "birthday": "Happy birthday, {name}!",
+      "anniversary": "Congratulations on your years at Cornelder, {name}!"
     }
   },
   "errors": {

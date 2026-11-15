@@ -22,6 +22,10 @@ import { RecognitionForm } from "./recognition-form";
 
 type SearchParams = Record<string, string | string[] | undefined>;
 
+function single(value: string | string[] | undefined): string | undefined {
+  return Array.isArray(value) ? value[0] : value;
+}
+
 interface RecognitionPageProps {
   searchParams: Promise<SearchParams>;
 }
@@ -43,6 +47,22 @@ export default async function RecognitionPage({ searchParams }: RecognitionPageP
     canCreate ? listOwnPendingRecognition(user.id) : Promise.resolve([]),
     canModerate ? listPendingRecognition() : Promise.resolve([]),
   ]);
+  // "Dar os parabéns" from the dashboard links here with the colleague and occasion.
+  const congratulate = recipients.find((person) => person.userId === single(params.para));
+  const congratulateKind =
+    single(params.tipo) === "WORK_ANNIVERSARY" ? "WORK_ANNIVERSARY" : "BIRTHDAY";
+  const prefill = congratulate
+    ? {
+        recipientId: congratulate.userId,
+        kind: congratulateKind,
+        title: t(
+          congratulateKind === "BIRTHDAY" ? "prefill.birthday" : "prefill.anniversary",
+          {
+            name: congratulate.displayName.split(" ")[0] ?? congratulate.displayName,
+          },
+        ),
+      }
+    : undefined;
 
   return (
     <div className="space-y-6">
@@ -79,12 +99,16 @@ export default async function RecognitionPage({ searchParams }: RecognitionPageP
 
         {canCreate ? (
           <aside className="space-y-6">
-            <Card>
+            <Card id="reconhecer" className="scroll-mt-28">
               <CardHeader>
                 <CardTitle>{t("give")}</CardTitle>
               </CardHeader>
               <CardContent>
-                <RecognitionForm recipients={recipients} currentUserId={user.id} />
+                <RecognitionForm
+                  recipients={recipients}
+                  currentUserId={user.id}
+                  prefill={prefill}
+                />
               </CardContent>
             </Card>
             {ownPending.length > 0 ? (

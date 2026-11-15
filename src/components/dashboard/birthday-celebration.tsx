@@ -38,12 +38,15 @@ function periodKey(period: BirthdayFrequency["period"], now: Date): string {
  * Plays the celebration if this viewer has not yet seen it `times` times in
  * the current period, and records the play. Storage problems mean "play".
  */
-function claimCelebration(frequency: BirthdayFrequency): boolean {
+export function claimCelebration(
+  frequency: BirthdayFrequency,
+  scope = "birthday",
+): boolean {
   if (frequency.period === "visit") return true;
   try {
     const storage =
       frequency.period === "session" ? window.sessionStorage : window.localStorage;
-    const key = `mc_birthday_${periodKey(frequency.period, new Date())}`;
+    const key = `mc_${scope}_${periodKey(frequency.period, new Date())}`;
     const played = Number(storage.getItem(key) ?? "0");
     if (played >= frequency.times) return false;
     storage.setItem(key, String(played + 1));
@@ -53,7 +56,7 @@ function claimCelebration(frequency: BirthdayFrequency): boolean {
   }
 }
 
-function Confetti() {
+export function Confetti() {
   return (
     <div
       aria-hidden="true"

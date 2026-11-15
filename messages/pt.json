@@ -82,6 +82,16 @@
       "forYou": "Feliz aniversário!",
       "forYouHint": "Toda a equipa Cornelder deseja-lhe um dia muito feliz.",
       "congratulate": "Dar os parabéns"
+    },
+    "spotlight": {
+      "label": "Destaque de celebrações",
+      "birthday": "Parabéns, {name}!",
+      "anniversary": "{years, plural, one {# ano} other {# anos}} na Cornelder, {name}!",
+      "today": "É hoje! 🎉",
+      "inDays": "{days, plural, one {Falta # dia} other {Faltam # dias}} · {date}",
+      "congratulate": "Dar os parabéns",
+      "yours": "É a sua celebração. Parabéns!",
+      "goTo": "Ver {name}"
     }
   },
   "common": {
@@ -666,6 +676,10 @@
       "invalid": "Verifique os campos assinalados.",
       "forbidden": "Não tem permissão para esta acção.",
       "generic": "Não foi possível publicar. Tente novamente."
+    },
+    "prefill": {
+      "birthday": "Feliz aniversário, {name}!",
+      "anniversary": "Parabéns pelos anos na Cornelder, {name}!"
     }
   },
   "errors": {

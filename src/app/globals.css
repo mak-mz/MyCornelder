@@ -258,3 +258,14 @@ html[data-busy="true"],
 html[data-busy="true"] * {
   cursor: progress !important;
 }
+
+/* Celebration spotlight: bubbles drifting up behind the person's photo. */
+@keyframes mc-float {
+  0% { transform: translateY(0) scale(0.8); opacity: 0; }
+  15% { opacity: 0.55; }
+  100% { transform: translateY(-260px) scale(1.15); opacity: 0; }
+}
+.mc-float { animation: mc-float var(--duration, 7s) ease-in var(--delay, 0s) infinite; }
+@media (prefers-reduced-motion: reduce) {
+  .mc-float { animation: none; opacity: 0.25; }
+}

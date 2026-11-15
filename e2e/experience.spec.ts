@@ -101,6 +101,31 @@ test.describe("engagement administration", () => {
     ).toBeVisible();
   });
 
+  test("the celebrations spotlight congratulates a colleague and pre-fills the wishes", async ({
+    page,
+  }) => {
+    await page.goto("/");
+    const spotlight = page.getByRole("region", { name: "Destaque de celebrações" });
+    await expect(spotlight).toBeVisible();
+    await waitForInteractive(page);
+    // Pick the colleague created above (birthday today) from the list.
+    await page
+      .getByRole("button", { name: new RegExp(`^${birthdayName} Teste`) })
+      .click();
+    await expect(spotlight.getByText(`Parabéns, ${birthdayName}!`)).toBeVisible();
+    await expect(spotlight.getByText("É hoje!")).toBeVisible();
+
+    await spotlight.getByRole("link", { name: "Dar os parabéns" }).click();
+    await expect(page).toHaveURL(/\/recognition\?para=.*tipo=BIRTHDAY/);
+    await expect(page.getByRole("textbox", { name: "Mensagem curta" })).toHaveValue(
+      `Feliz aniversário, ${birthdayName}!`,
+    );
+    await expect(page.getByRole("combobox", { name: "Para" })).toContainText(
+      birthdayName,
+    );
+    await expect(page.getByRole("combobox", { name: "Tipo" })).toHaveValue("BIRTHDAY");
+  });
+
   test("an administrator sets a password and then deletes the account", async ({
     page,
   }) => {
