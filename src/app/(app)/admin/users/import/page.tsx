@@ -8,8 +8,12 @@ import { requirePermission } from "@/lib/auth/principal";
 import { MAX_IMPORT_ROWS } from "@/modules/admin/import/parse";
 import { ImportForm } from "./import-form";
 
-/** Large files create one account per row, each with a hashed password. */
-export const maxDuration = 300;
+/**
+ * Large files create one account per row, each with a hashed password. 60 s is
+ * the most a Vercel Hobby (free) plan allows; it covers several hundred new
+ * accounts per file. Split bigger lists into several files.
+ */
+export const maxDuration = 60;
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations("admin.import");
