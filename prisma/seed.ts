@@ -333,16 +333,18 @@ async function upsertUser(input: UserSeedInput): Promise<string> {
     hireDate: input.hireDate ? new Date(input.hireDate) : null,
   };
 
+  // An existing account keeps its password and status: re-running the seed
+  // must never reset people to the seed password or reactivate leavers. A new
+  // account gets the seed password as a temporary one, to change at first login.
   const user = await db.user.upsert({
     where: { email: input.email },
     update: {
-      passwordHash,
-      status: "ACTIVE",
       profile: { upsert: { update: profile, create: profile } },
     },
     create: {
       email: input.email,
       passwordHash,
+      mustChangePassword: true,
       status: "ACTIVE",
       profile: { create: profile },
     },
