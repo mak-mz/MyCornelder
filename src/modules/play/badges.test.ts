@@ -1,5 +1,11 @@
 import { describe, expect, it } from "vitest";
-import { type BadgeRule, newlyEarnedBadgeIds, statsFromCompletions } from "./badges";
+import {
+  type BadgeRule,
+  type HeldBadge,
+  featuredBadges,
+  newlyEarnedBadgeIds,
+  statsFromCompletions,
+} from "./badges";
 import { maputoMonthKey } from "./ranking";
 
 const rule = (overrides: Partial<BadgeRule>): BadgeRule => ({
@@ -97,5 +103,31 @@ describe("newlyEarnedBadgeIds", () => {
       maputoMonthKey,
     );
     expect(newlyEarnedBadgeIds(RULES, stats, new Set(["first"]))).toEqual([]);
+  });
+});
+
+describe("featuredBadges", () => {
+  const held = (id: string, holders: number, day: number): HeldBadge => ({
+    id,
+    name: id,
+    icon: "award",
+    holders,
+    awardedAt: new Date(Date.UTC(2026, 10, day)),
+  });
+
+  it("puts the rarest badges first", () => {
+    const list = [held("common", 30, 1), held("rare", 2, 1), held("mid", 10, 1)];
+    expect(featuredBadges(list).map((b) => b.id)).toEqual(["rare", "mid", "common"]);
+  });
+
+  it("breaks ties by the most recently earned", () => {
+    const list = [held("older", 5, 1), held("newer", 5, 9)];
+    expect(featuredBadges(list).map((b) => b.id)).toEqual(["newer", "older"]);
+  });
+
+  it("keeps at most the limit and leaves the input untouched", () => {
+    const list = [held("a", 1, 1), held("b", 2, 1), held("c", 3, 1), held("d", 4, 1)];
+    expect(featuredBadges(list)).toHaveLength(3);
+    expect(list.map((b) => b.id)).toEqual(["a", "b", "c", "d"]);
   });
 });

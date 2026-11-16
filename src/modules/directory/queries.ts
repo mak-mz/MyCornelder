@@ -6,11 +6,13 @@ import type { Prisma } from "@/generated/prisma/client";
 import { profilePhotoUrl } from "@/lib/photos";
 import { localize } from "@/modules/translations/service";
 import { visibleFields } from "./privacy";
+import type { DirectorySort } from "./schemas";
 
 export interface DirectoryFilters {
   q?: string;
   departmentId?: string;
   locationId?: string;
+  sort?: DirectorySort;
 }
 
 export interface EmployeeSummary {
@@ -20,6 +22,9 @@ export interface EmployeeSummary {
   jobTitle: string | null;
   email: string;
   phoneExt: string | null;
+  /** Only when the person shares it, or the viewer may see private fields. */
+  mobilePhone: string | null;
+  employeeNo: string | null;
   department: { id: string; name: string; slug: string } | null;
   location: { id: string; name: string } | null;
 }
@@ -30,6 +35,11 @@ const summarySelect = {
   photoKey: true,
   jobTitle: true,
   phoneExt: true,
+  mobilePhone: true,
+  employeeNo: true,
+  showBirthday: true,
+  showMobilePhone: true,
+  showHireDate: true,
   user: { select: { email: true } },
   department: { select: { id: true, name: true, slug: true } },
   location: { select: { id: true, name: true } },
@@ -37,6 +47,7 @@ const summarySelect = {
 
 function toSummary(
   row: Prisma.EmployeeProfileGetPayload<{ select: typeof summarySelect }>,
+  viewer: Principal,
 ) {
   return {
     userId: row.userId,
@@ -45,6 +56,8 @@ function toSummary(
     jobTitle: row.jobTitle,
     email: row.user.email,
     phoneExt: row.phoneExt,
+    mobilePhone: visibleFields(row, viewer).mobilePhone ? row.mobilePhone : null,
+    employeeNo: row.employeeNo,
     department: row.department,
     location: row.location,
   } satisfies EmployeeSummary;
@@ -70,22 +83,39 @@ function buildWhere(filters: DirectoryFilters): Prisma.EmployeeProfileWhereInput
   };
 }
 
+/** Surname order, or employee number (people without one last). */
+function directoryOrder(
+  sort: DirectorySort = "surname",
+): Prisma.EmployeeProfileOrderByWithRelationInput[] {
+  const byName: Prisma.EmployeeProfileOrderByWithRelationInput[] = [
+    { lastName: "asc" },
+    { firstName: "asc" },
+  ];
+  return sort === "employeeNo"
+    ? [{ employeeNo: { sort: "asc", nulls: "last" } }, ...byName]
+    : byName;
+}
+
 export async function searchEmployees(
   filters: DirectoryFilters,
   page: PageRequest,
+  viewer: Principal,
 ): Promise<Paginated<EmployeeSummary>> {
   const where = buildWhere(filters);
   const [rows, total] = await Promise.all([
     db.employeeProfile.findMany({
       where,
       select: summarySelect,
-      orderBy: [{ lastName: "asc" }, { firstName: "asc" }],
+      orderBy: directoryOrder(filters.sort),
       skip: page.skip,
       take: page.take,
     }),
     db.employeeProfile.count({ where }),
   ]);
-  return { items: rows.map(toSummary), meta: buildPageMeta(page, total) };
+  return {
+    items: rows.map((row) => toSummary(row, viewer)),
+    meta: buildPageMeta(page, total),
+  };
 }
 
 export interface PersonLink {
@@ -173,7 +203,7 @@ export async function getEmployeeDetail(
   const visibility = visibleFields(row, viewer);
   const leads = await localize("department", row.user.headOfDepartments);
   return {
-    ...toSummary(row),
+    ...toSummary(row, viewer),
     firstName: row.firstName,
     lastName: row.lastName,
     bio: row.bio,

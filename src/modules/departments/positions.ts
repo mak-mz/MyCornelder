@@ -3,10 +3,37 @@ import { writeAudit } from "@/lib/audit";
 import { db } from "@/lib/db";
 import { profilePhotoUrl } from "@/lib/photos";
 import { type ChartPerson, ORG_POSITIONS, type OrgPosition } from "./organogram";
-import { type PositionHolderIds, parsePositionHolders } from "./position-holders";
+import {
+  type PositionHolderIds,
+  parseChartNote,
+  parsePositionHolders,
+} from "./position-holders";
 
 /** Setting that records who holds each org chart position. */
 const SETTING_KEY = "orgChart.positions";
+/** Setting with the note shown under the org chart. */
+const NOTE_KEY = "orgChart.note";
+
+/** The admin's note under the chart; null when none was ever saved. */
+export async function getChartNote(): Promise<string | null> {
+  const row = await db.setting.findUnique({ where: { key: NOTE_KEY } });
+  return parseChartNote(row?.value);
+}
+
+export async function saveChartNote(actorId: string, text: string): Promise<void> {
+  await db.setting.upsert({
+    where: { key: NOTE_KEY },
+    update: { value: { text }, updatedById: actorId },
+    create: { key: NOTE_KEY, value: { text }, updatedById: actorId },
+  });
+  await writeAudit({
+    actorId,
+    action: "orgChart.note.update",
+    entityType: "Setting",
+    entityId: NOTE_KEY,
+    metadata: { length: text.length },
+  });
+}
 
 export async function getPositionHolderIds(): Promise<PositionHolderIds> {
   const row = await db.setting.findUnique({ where: { key: SETTING_KEY } });
@@ -29,7 +56,14 @@ export async function getPositionHolders(): Promise<
       ? []
       : await db.employeeProfile.findMany({
           where: { userId: { in: userIds }, user: { status: "ACTIVE", deletedAt: null } },
-          select: { userId: true, displayName: true, photoKey: true },
+          select: {
+            userId: true,
+            displayName: true,
+            photoKey: true,
+            jobTitle: true,
+            phoneExt: true,
+            user: { select: { email: true } },
+          },
         });
   const byId = new Map(
     profiles.map((profile) => [
@@ -38,6 +72,9 @@ export async function getPositionHolders(): Promise<
         userId: profile.userId,
         name: profile.displayName,
         photoUrl: profilePhotoUrl(profile.userId, profile.photoKey),
+        jobTitle: profile.jobTitle,
+        phoneExt: profile.phoneExt,
+        email: profile.user.email,
       },
     ]),
   );

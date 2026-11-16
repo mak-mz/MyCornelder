@@ -10,6 +10,7 @@ import { Sidebar } from "@/components/layout/sidebar";
 import { Topbar } from "@/components/layout/topbar";
 import { requireUser } from "@/lib/auth/principal";
 import { getSpotlightData } from "@/modules/dashboard/spotlight";
+import { getHiddenNavItems } from "@/modules/settings/service";
 
 interface AppLayoutProps {
   children: ReactNode;
@@ -19,11 +20,12 @@ interface AppLayoutProps {
 export default async function AppLayout({ children }: AppLayoutProps) {
   const user = await requireUser();
   if (user.mustChangePassword) redirect("/change-password");
-  const [t, spotlight] = await Promise.all([
+  const [t, spotlight, hiddenNav] = await Promise.all([
     getTranslations("nav"),
     getSpotlightData(user),
+    getHiddenNavItems(),
   ]);
-  const navItems = visibleNavItems(user.principal.permissions);
+  const navItems = visibleNavItems(user.principal.permissions, hiddenNav);
 
   const sidebarCookie = (await cookies()).get(SIDEBAR_COOKIE)?.value;
 

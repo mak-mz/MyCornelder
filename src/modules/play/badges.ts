@@ -87,3 +87,31 @@ export function statsFromCompletions(
     totalXp,
   };
 }
+
+/** A badge someone holds, with how many people hold it in total. */
+export interface HeldBadge {
+  id: string;
+  name: string;
+  icon: string;
+  /** Everyone holding this badge; fewer means rarer. */
+  holders: number;
+  awardedAt: Date;
+}
+
+/** How many badges a directory card shows. */
+export const FEATURED_BADGE_LIMIT = 3;
+
+/**
+ * The badges that stand out most: the rarest first (fewest holders), and of
+ * equally rare ones the most recently earned.
+ */
+export function featuredBadges(
+  badges: readonly HeldBadge[],
+  limit = FEATURED_BADGE_LIMIT,
+): HeldBadge[] {
+  return [...badges]
+    .sort(
+      (a, b) => a.holders - b.holders || b.awardedAt.getTime() - a.awardedAt.getTime(),
+    )
+    .slice(0, limit);
+}

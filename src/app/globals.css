@@ -7,6 +7,18 @@
  */
 @custom-variant short (@media (min-width: 64rem) and (max-height: 1000px));
 @custom-variant shorter (@media (min-width: 64rem) and (max-height: 820px));
+/* Org chart layouts: the xl / 2xl breakpoints, and always when printing, so the
+   printed chart uses the wide layout (scaled down to fit the page). */
+@custom-variant chart-xl {
+  @media print, (min-width: 80rem) {
+    @slot;
+  }
+}
+@custom-variant chart-2xl {
+  @media print, (min-width: 96rem) {
+    @slot;
+  }
+}
 
 /*
  * MyCornelder design tokens — aligned with the Cornelder de Moçambique
@@ -400,6 +412,15 @@ html[data-busy="true"] * {
 .mc-fade {
   animation: mc-fade 450ms ease-out both;
 }
+/* The clock's colons: on for half a second, off for half a second. */
+@keyframes mc-blink {
+  50% {
+    opacity: 0;
+  }
+}
+.mc-blink {
+  animation: mc-blink 1s steps(1, end) infinite;
+}
 
 @media (prefers-reduced-motion: reduce) {
   .mc-burst,
@@ -415,11 +436,43 @@ html[data-busy="true"] * {
   .mc-aurora,
   .mc-slide-in,
   .mc-bob,
-  .mc-fade {
+  .mc-fade,
+  .mc-blink {
     animation: none;
   }
   .mc-twinkle {
     opacity: 0.8;
     transform: none;
+  }
+}
+
+/*
+ * Printing a page with a [data-print-root] (the org chart) prints only that
+ * part: everything that is neither that element, inside it, nor one of its
+ * ancestors is hidden, and the colours of the boxes are kept.
+ */
+@media print {
+  @page {
+    size: A4 landscape;
+    margin: 10mm;
+  }
+
+  body:has([data-print-root])
+    *:not([data-print-root], [data-print-root] *, :has([data-print-root])) {
+    display: none !important;
+  }
+
+  /* The page layout around the chart (sidebar gutter, max width) goes. */
+  body:has([data-print-root]) :has([data-print-root]) {
+    margin: 0 !important;
+    padding: 0 !important;
+    max-width: none !important;
+  }
+
+  /* Laid out as on a ~1900px screen, then scaled to the A4 landscape width. */
+  [data-print-root] {
+    zoom: 0.55;
+    print-color-adjust: exact;
+    -webkit-print-color-adjust: exact;
   }
 }

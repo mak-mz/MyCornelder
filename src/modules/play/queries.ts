@@ -12,6 +12,7 @@ import {
   effectiveXp,
   participationBlock,
 } from "./challenge-state";
+import { type HeldBadge, featuredBadges } from "./badges";
 import { levelProgress } from "./levels";
 import { type PublicQuizQuestion, toPublicQuestions } from "./quiz";
 import { type RankingPeriod, periodRange, rankRows } from "./ranking";
@@ -734,4 +735,48 @@ export async function listAchievements(userId: string) {
     holders: badge._count.awards,
     earnedAt: earnedAt.get(badge.id) ?? null,
   }));
+}
+
+/**
+ * The most notable active badges of each person, for the directory cards
+ * (see `featuredBadges`). People without badges are absent from the map.
+ */
+export async function featuredBadgesByUser(
+  userIds: readonly string[],
+): Promise<Map<string, HeldBadge[]>> {
+  if (userIds.length === 0) return new Map();
+  const awards = await db.playUserBadge.findMany({
+    where: { userId: { in: [...userIds] }, badge: { isActive: true } },
+    select: {
+      userId: true,
+      awardedAt: true,
+      badge: {
+        select: {
+          id: true,
+          name: true,
+          icon: true,
+          _count: { select: { awards: true } },
+        },
+      },
+    },
+  });
+  const badges = await localize("playBadge", [
+    ...new Map(awards.map((award) => [award.badge.id, award.badge])).values(),
+  ]);
+  const byId = new Map(badges.map((badge) => [badge.id, badge]));
+  const held = new Map<string, HeldBadge[]>();
+  for (const award of awards) {
+    const badge = byId.get(award.badge.id) ?? award.badge;
+    held.set(award.userId, [
+      ...(held.get(award.userId) ?? []),
+      {
+        id: badge.id,
+        name: badge.name,
+        icon: badge.icon,
+        holders: badge._count.awards,
+        awardedAt: award.awardedAt,
+      },
+    ]);
+  }
+  return new Map([...held].map(([userId, list]) => [userId, featuredBadges(list)]));
 }

@@ -2,7 +2,7 @@ import { Alert } from "@/components/ui/alert";
 import { Plus } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
-import { getTranslations } from "next-intl/server";
+import { getLocale, getTranslations } from "next-intl/server";
 import { Badge } from "@/components/ui/badge";
 import { buttonVariants } from "@/components/ui/button";
 import { PageHeader } from "@/components/ui/page-header";
@@ -17,8 +17,10 @@ import {
 import { requirePermission } from "@/lib/auth/principal";
 import { db } from "@/lib/db";
 import { listManagerOptions } from "@/modules/admin/users/queries";
-import { getPositionHolderIds } from "@/modules/departments/positions";
-import { PositionsForm } from "./positions-form";
+import { formatDate } from "@/lib/format";
+import { ORGANOGRAM_SOURCE } from "@/modules/departments/organogram";
+import { getChartNote, getPositionHolderIds } from "@/modules/departments/positions";
+import { ChartNoteForm, PositionsForm } from "./positions-form";
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations("admin.departments");
@@ -32,8 +34,11 @@ export default async function AdminDepartmentsPage({
 }) {
   await requirePermission("departments:manage");
   const { deleted } = await searchParams;
-  const [t, departments, holders, people] = await Promise.all([
+  const [t, tChart, locale, note, departments, holders, people] = await Promise.all([
     getTranslations("admin.departments"),
+    getTranslations("departments.organogram"),
+    getLocale(),
+    getChartNote(),
     db.department.findMany({
       select: {
         id: true,
@@ -66,6 +71,15 @@ export default async function AdminDepartmentsPage({
       <PositionsForm
         holders={holders}
         people={people.map((person) => ({ id: person.userId, name: person.displayName }))}
+      />
+      <ChartNoteForm
+        note={
+          note ??
+          tChart("basis", {
+            basis: ORGANOGRAM_SOURCE.basis,
+            date: formatDate(ORGANOGRAM_SOURCE.updatedOn, locale),
+          })
+        }
       />
       <Table>
         <TableHead>

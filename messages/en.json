@@ -159,7 +159,18 @@
     "noPosts": "No posts yet.",
     "recognitionReceived": "Recognition received",
     "noRecognition": "No recognition yet.",
-    "leads": "Leads"
+    "leads": "Leads",
+    "sort": {
+      "label": "Sort",
+      "surname": "Surname (A–Z)",
+      "employeeNo": "Employee number"
+    },
+    "card": {
+      "extension": "Ext. {ext}",
+      "mobile": "Mobile",
+      "employeeNo": "No. {number}",
+      "trophies": "CdM Play trophies"
+    }
   },
   "profile": {
     "title": "My profile",
@@ -279,6 +290,11 @@
       "positions": {
         "MANAGING_DIRECTOR": "Managing Director",
         "DEPUTY_DIRECTOR": "Deputy Executive Director"
+      },
+      "inUnit": "in {name}",
+      "print": "Print / PDF",
+      "card": {
+        "extension": "Extension {ext}"
       }
     }
   },
@@ -1140,7 +1156,13 @@
         "vacant": "Not set yet",
         "saved": "Positions saved."
       },
-      "headHint": "The same person can lead several areas (for example, Finance and Procurement)."
+      "headHint": "The same person can lead several areas (for example, Finance and Procurement).",
+      "note": {
+        "title": "Org chart note",
+        "description": "Text shown under the org chart (for example, the service order it is based on and recent changes). Leave it blank to show no note.",
+        "label": "Text",
+        "saved": "Note saved."
+      }
     },
     "settings": {
       "title": "Settings",
@@ -1179,6 +1201,12 @@
           "day": "The animation plays at most the given number of times per day, per person.",
           "week": "The animation plays at most the given number of times per week, per person."
         }
+      },
+      "nav": {
+        "title": "Side menu",
+        "description": "Choose which items appear in the menu for every employee. Unticked items are hidden.",
+        "adminNote": "Administration always shows to those who can use it. Hiding an item removes it from the menu; the page is still reachable by its address.",
+        "saved": "Menu saved."
       }
     },
     "audit": {

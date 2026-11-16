@@ -112,6 +112,14 @@ describe("flattenUnits", () => {
       ["manutencao-civil", 1],
     ]);
   });
+
+  it("names the unit a nested unit sits under", () => {
+    const operacoes = buildCompanyChart(COMPANY, NO_HOLDERS).directions[1]!;
+    expect(flattenUnits(operacoes.children).map((u) => u.parent?.name ?? null)).toEqual([
+      null,
+      "MANUTENCAO",
+    ]);
+  });
 });
 
 describe("createsCycle", () => {

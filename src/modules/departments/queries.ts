@@ -15,6 +15,8 @@ export interface DepartmentListItem {
     displayName: string;
     jobTitle: string | null;
     photoUrl: string | null;
+    phoneExt: string | null;
+    email: string;
   } | null;
   memberCount: number;
   parentId: string | null;
@@ -38,8 +40,15 @@ export async function listDepartments(): Promise<DepartmentListItem[]> {
       reportsTo: true,
       head: {
         select: {
+          email: true,
           profile: {
-            select: { userId: true, displayName: true, jobTitle: true, photoKey: true },
+            select: {
+              userId: true,
+              displayName: true,
+              jobTitle: true,
+              photoKey: true,
+              phoneExt: true,
+            },
           },
         },
       },
@@ -60,6 +69,8 @@ export async function listDepartments(): Promise<DepartmentListItem[]> {
           displayName: row.head.profile.displayName,
           jobTitle: row.head.profile.jobTitle,
           photoUrl: profilePhotoUrl(row.head.profile.userId, row.head.profile.photoKey),
+          phoneExt: row.head.profile.phoneExt,
+          email: row.head.email,
         }
       : null,
     memberCount: row._count.members,

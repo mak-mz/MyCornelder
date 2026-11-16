@@ -17,7 +17,7 @@ export type DepartmentKind = (typeof DEPARTMENT_KINDS)[number];
 export const ORG_POSITIONS = ["MANAGING_DIRECTOR", "DEPUTY_DIRECTOR"] as const;
 export type OrgPosition = (typeof ORG_POSITIONS)[number];
 
-/** Source of the published chart, shown under it. */
+/** Source of the published chart, used in the default note under it. */
 export const ORGANOGRAM_SOURCE = {
   basis: "Ordem de Serviço n.º 19/2021",
   updatedOn: "2026-11-04",
@@ -28,6 +28,10 @@ export interface ChartPerson {
   userId: string;
   name: string;
   photoUrl: string | null;
+  /** Shown in the card that opens over the photo. */
+  jobTitle?: string | null;
+  phoneExt?: string | null;
+  email?: string | null;
 }
 
 export interface ChartDepartment {
@@ -107,14 +111,22 @@ export function buildCompanyChart(
   };
 }
 
-/** A unit and everything below it, flattened with its depth for indenting. */
+/** A unit in a flattened list, with the unit it sits under (if nested). */
+export interface FlatUnit {
+  node: ChartNode;
+  depth: number;
+  parent: ChartNode | null;
+}
+
+/** A unit and everything below it, flattened in order. */
 export function flattenUnits(
   nodes: readonly ChartNode[],
   depth = 0,
-): { node: ChartNode; depth: number }[] {
+  parent: ChartNode | null = null,
+): FlatUnit[] {
   return nodes.flatMap((node) => [
-    { node, depth },
-    ...flattenUnits([...node.staff, ...node.children], depth + 1),
+    { node, depth, parent },
+    ...flattenUnits([...node.staff, ...node.children], depth + 1, node),
   ]);
 }
 

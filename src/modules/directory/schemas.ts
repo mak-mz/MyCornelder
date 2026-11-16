@@ -40,3 +40,12 @@ export const updateOwnProfileSchema = z.object({
 });
 
 export type UpdateOwnProfileInput = z.infer<typeof updateOwnProfileSchema>;
+
+/** How the directory list is ordered. */
+export const DIRECTORY_SORTS = ["surname", "employeeNo"] as const;
+export type DirectorySort = (typeof DIRECTORY_SORTS)[number];
+
+/** Reads the `sort` search param; anything unknown falls back to surname. */
+export function parseDirectorySort(value: string | undefined): DirectorySort {
+  return DIRECTORY_SORTS.find((sort) => sort === value) ?? "surname";
+}

@@ -43,9 +43,33 @@ export const NAV_ITEMS: readonly NavItem[] = [
   { key: "admin", href: "/admin", permission: "admin:access" },
 ];
 
-/** Filters the navigation to what the user's permissions allow. */
-export function visibleNavItems(permissions: ReadonlySet<string>): NavItem[] {
-  return NAV_ITEMS.filter((item) => !item.permission || permissions.has(item.permission));
+/**
+ * Items an administrator may hide from the menu: all but Administration, so
+ * administrators always keep their way back to the settings.
+ */
+export const HIDEABLE_NAV_KEYS: readonly NavLabelKey[] = NAV_ITEMS.map(
+  (item) => item.key,
+).filter((key) => key !== "admin");
+
+/** Reads the stored list of hidden items, ignoring anything unknown. */
+export function parseHiddenNav(value: unknown): NavLabelKey[] {
+  if (!Array.isArray(value)) return [];
+  return HIDEABLE_NAV_KEYS.filter((key) => value.includes(key));
+}
+
+/**
+ * Filters the navigation to what the user's permissions allow, minus the
+ * items an administrator has hidden.
+ */
+export function visibleNavItems(
+  permissions: ReadonlySet<string>,
+  hidden: readonly NavLabelKey[] = [],
+): NavItem[] {
+  return NAV_ITEMS.filter(
+    (item) =>
+      !hidden.includes(item.key) &&
+      (!item.permission || permissions.has(item.permission)),
+  );
 }
 
 /** True when `pathname` is the item itself or one of its sub-routes. */

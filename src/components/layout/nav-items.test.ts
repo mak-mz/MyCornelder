@@ -1,5 +1,11 @@
 import { describe, expect, it } from "vitest";
-import { NAV_ITEMS, isActivePath, visibleNavItems } from "./nav-items";
+import {
+  HIDEABLE_NAV_KEYS,
+  NAV_ITEMS,
+  isActivePath,
+  parseHiddenNav,
+  visibleNavItems,
+} from "./nav-items";
 
 describe("visibleNavItems", () => {
   it("always shows Home and On call, and hides permission-gated items", () => {
@@ -23,6 +29,30 @@ describe("visibleNavItems", () => {
       new Set(NAV_ITEMS.flatMap((item) => (item.permission ? [item.permission] : []))),
     );
     expect(all.map((item) => item.key)).toEqual(NAV_ITEMS.map((item) => item.key));
+  });
+});
+
+describe("hidden menu items", () => {
+  const everything = new Set(
+    NAV_ITEMS.flatMap((item) => (item.permission ? [item.permission] : [])),
+  );
+
+  it("leaves out the items an administrator hid", () => {
+    const items = visibleNavItems(everything, ["pulse", "play"]);
+    expect(items.map((item) => item.key)).not.toContain("pulse");
+    expect(items.map((item) => item.key)).not.toContain("play");
+    expect(items).toHaveLength(NAV_ITEMS.length - 2);
+  });
+
+  it("never lets Administration be hidden", () => {
+    expect(HIDEABLE_NAV_KEYS).not.toContain("admin");
+    expect(parseHiddenNav(["admin", "news"])).toEqual(["news"]);
+  });
+
+  it("ignores a missing or malformed setting", () => {
+    expect(parseHiddenNav(undefined)).toEqual([]);
+    expect(parseHiddenNav("news")).toEqual([]);
+    expect(parseHiddenNav(["nope", 3])).toEqual([]);
   });
 });
 

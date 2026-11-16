@@ -22,14 +22,17 @@ import {
   birthdaySettingsSchema,
   saveBirthdaySettings,
   saveBooleanSettings,
+  saveHiddenNavItems,
 } from "@/modules/settings/service";
+import { HIDEABLE_NAV_KEYS } from "@/components/layout/nav-items";
 import { translateAfterSave } from "@/modules/translations/service";
 import {
   DEPARTMENT_KINDS,
   ORG_POSITIONS,
   createsCycle,
 } from "@/modules/departments/organogram";
-import { savePositionHolders } from "@/modules/departments/positions";
+import { CHART_NOTE_MAX_LENGTH } from "@/modules/departments/position-holders";
+import { saveChartNote, savePositionHolders } from "@/modules/departments/positions";
 
 const checkbox = z.preprocess((value) => value === "on" || value === true, z.boolean());
 const optionalText = (max: number) =>
@@ -218,6 +221,30 @@ export async function savePositionsAction(
   }
 }
 
+const chartNoteSchema = z.object({
+  note: z.string().trim().max(CHART_NOTE_MAX_LENGTH).default(""),
+});
+
+/** The note shown under the org chart (the admin writes the whole text). */
+export async function saveChartNoteAction(
+  _previous: ActionResult,
+  formData: FormData,
+): Promise<ActionResult> {
+  const admin = await requirePermission("departments:manage");
+  const t = await getTranslations("admin.departments");
+  const parsed = chartNoteSchema.safeParse(formDataToObject(formData));
+  if (!parsed.success) return failure(t("invalid"), zodFieldErrors(parsed.error));
+  try {
+    await saveChartNote(admin.id, parsed.data.note);
+    revalidatePath("/departments");
+    revalidatePath("/admin/departments");
+    return success(undefined);
+  } catch (error: unknown) {
+    logger.error("admin.org_chart_note.save_failed", error);
+    return failure(t("error"));
+  }
+}
+
 // ───────────────────────────── Settings ─────────────────────────────
 
 export async function saveSettingsAction(
@@ -283,6 +310,27 @@ export async function deleteDepartmentAction(
   revalidatePath("/departments");
   revalidatePath("/directory");
   redirect("/admin/departments?deleted=1");
+}
+
+/** Which menu items everyone sees; the unticked ones are hidden. */
+export async function saveNavSettingsAction(
+  _previous: ActionResult,
+  formData: FormData,
+): Promise<ActionResult> {
+  const admin = await requirePermission("admin:settings");
+  const t = await getTranslations("admin.settings");
+  const shown = formData
+    .getAll("visible")
+    .filter((v): v is string => typeof v === "string");
+  const hidden = HIDEABLE_NAV_KEYS.filter((key) => !shown.includes(key));
+  try {
+    await saveHiddenNavItems(admin.id, hidden);
+    revalidatePath("/", "layout");
+    return success(undefined);
+  } catch (error: unknown) {
+    logger.error("admin.nav_settings.save_failed", error);
+    return failure(t("error"));
+  }
 }
 
 export async function saveBirthdaySettingsAction(

@@ -9,7 +9,7 @@ import { requirePermission } from "@/lib/auth/principal";
 import { formatDate } from "@/lib/format";
 import { can } from "@/modules/authorization/policy";
 import { ORGANOGRAM_SOURCE, buildCompanyChart } from "@/modules/departments/organogram";
-import { getPositionHolders } from "@/modules/departments/positions";
+import { getChartNote, getPositionHolders } from "@/modules/departments/positions";
 import { listDepartments } from "@/modules/departments/queries";
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -19,9 +19,10 @@ export async function generateMetadata(): Promise<Metadata> {
 
 export default async function DepartmentsPage() {
   const user = await requirePermission("departments:view");
-  const [departments, holders, t, locale] = await Promise.all([
+  const [departments, holders, note, t, locale] = await Promise.all([
     listDepartments(),
     getPositionHolders(),
+    getChartNote(),
     getTranslations("departments"),
     getLocale(),
   ]);
@@ -33,6 +34,9 @@ export default async function DepartmentsPage() {
             userId: department.head.userId,
             name: department.head.displayName,
             photoUrl: department.head.photoUrl,
+            jobTitle: department.head.jobTitle,
+            phoneExt: department.head.phoneExt,
+            email: department.head.email,
           }
         : null,
     })),
@@ -45,8 +49,13 @@ export default async function DepartmentsPage() {
 
       <CompanyOrgChart
         chart={chart}
-        basis={ORGANOGRAM_SOURCE.basis}
-        updatedOn={formatDate(ORGANOGRAM_SOURCE.updatedOn, locale)}
+        note={
+          note ??
+          t("organogram.basis", {
+            basis: ORGANOGRAM_SOURCE.basis,
+            date: formatDate(ORGANOGRAM_SOURCE.updatedOn, locale),
+          })
+        }
         canManage={can(user.principal, "departments:manage")}
       />
 

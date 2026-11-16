@@ -5,6 +5,7 @@ import {
   ChevronsDownUp,
   ChevronsUpDown,
   Plus,
+  Printer,
   UserRound,
 } from "lucide-react";
 import Link from "next/link";
@@ -17,6 +18,7 @@ import {
   useRef,
   useState,
 } from "react";
+import { flushSync } from "react-dom";
 import { Avatar } from "@/components/ui/avatar";
 import { cn } from "@/lib/utils";
 import {
@@ -27,6 +29,7 @@ import {
   type OrgPosition,
   flattenUnits,
 } from "@/modules/departments/organogram";
+import { PersonHoverCard } from "./person-hover-card";
 
 /** Key of the group of units that report to the top box. */
 const DIRECT_REPORTS = "direct-reports";
@@ -56,6 +59,40 @@ function useUniformHeaderHeight(
   }, [rootRef, groupCount]);
 }
 
+/**
+ * Opens every group while the page prints (the browser's own print, or the
+ * print button), so the PDF shows all sections, then restores what was open.
+ */
+function useExpandAllForPrint(
+  groupKeys: readonly string[],
+  setExpanded: (value: ReadonlySet<string>) => void,
+  expanded: ReadonlySet<string>,
+) {
+  const latest = useRef({ groupKeys, expanded });
+  useEffect(() => {
+    latest.current = { groupKeys, expanded };
+  });
+  useEffect(() => {
+    let before: ReadonlySet<string> | null = null;
+    const onBeforePrint = () => {
+      if (before) return; // already printing
+      before = latest.current.expanded;
+      // Synchronous, so the print snapshot already has every group open.
+      flushSync(() => setExpanded(new Set(latest.current.groupKeys)));
+    };
+    const onAfterPrint = () => {
+      if (before) setExpanded(before);
+      before = null;
+    };
+    window.addEventListener("beforeprint", onBeforePrint);
+    window.addEventListener("afterprint", onAfterPrint);
+    return () => {
+      window.removeEventListener("beforeprint", onBeforePrint);
+      window.removeEventListener("afterprint", onAfterPrint);
+    };
+  }, [setExpanded]);
+}
+
 /** Where a new department goes: under a department, or under a position. */
 type Placement = { parentId: string } | { reportsTo: OrgPosition };
 
@@ -74,7 +111,7 @@ function AddLink({ href, label }: { href: string; label: string }) {
   return (
     <Link
       href={href}
-      className="text-primary inline-flex items-center gap-1 text-xs font-medium hover:underline"
+      className="text-primary inline-flex items-center gap-1 text-xs font-medium hover:underline print:hidden"
     >
       <Plus className="size-3.5" aria-hidden="true" />
       {label}
@@ -147,13 +184,13 @@ function HeadPhoto({
     );
   }
   return (
-    <span title={head.name} className="shrink-0">
+    <PersonHoverCard person={head}>
       <Avatar
         name={head.name}
         src={head.photoUrl}
         className={cn(PHOTO_SIZES[size], onDark && "ring-2 ring-white/30")}
       />
-    </span>
+    </PersonHoverCard>
   );
 }
 
@@ -210,7 +247,7 @@ function StaffChips({
 }) {
   const t = useTranslations("departments.organogram");
   if (units.length === 0 && !canManage) return null;
-  const chipClass = besideOnWide ? "2xl:hidden" : undefined;
+  const chipClass = besideOnWide ? "chart-2xl:hidden" : undefined;
   return (
     <div className="mt-2">
       {units.length > 0 ? (
@@ -248,10 +285,13 @@ function SideStaff({
   units: readonly ChartNode[];
   side: "left" | "right";
 }) {
-  if (units.length === 0) return <div className="hidden 2xl:block" />;
+  if (units.length === 0) return <div className="chart-2xl:block hidden" />;
   return (
     <div
-      className={cn("hidden 2xl:flex", side === "left" ? "justify-end" : "justify-start")}
+      className={cn(
+        "chart-2xl:flex hidden",
+        side === "left" ? "justify-end" : "justify-start",
+      )}
     >
       <div className={cn("relative", side === "left" ? "pr-6" : "pl-6")}>
         <span
@@ -276,7 +316,7 @@ function SideStaff({
  */
 function Elbow({ corner = false }: { corner?: boolean }) {
   return (
-    <div aria-hidden="true" className="relative hidden xl:block">
+    <div aria-hidden="true" className="chart-xl:block relative hidden">
       {corner ? (
         <span className="bg-border absolute top-1/2 right-[calc(50%-1px)] -left-4 h-0.5 -translate-y-1/2" />
       ) : null}
@@ -337,7 +377,7 @@ function UnitGroup({
       >
         <span
           data-group-header
-          className="flex min-w-0 flex-1 gap-3 lg:flex-col lg:gap-2 2xl:flex-row 2xl:gap-3"
+          className="chart-2xl:flex-row chart-2xl:gap-3 flex min-w-0 flex-1 gap-3 lg:flex-col lg:gap-2"
         >
           {node ? <HeadPhoto head={node.head} onDark={variant === "direction"} /> : null}
           <span className="min-w-0 flex-1">
@@ -363,7 +403,7 @@ function UnitGroup({
         <ChevronDown
           aria-hidden="true"
           className={cn(
-            "mt-0.5 size-4 shrink-0 transition-transform",
+            "mt-0.5 size-4 shrink-0 transition-transform print:hidden",
             open && "rotate-180",
           )}
         />
@@ -382,14 +422,19 @@ function UnitGroup({
             </div>
           ) : null}
           <ul className="divide-border divide-y">
-            {rows.map(({ node: unit }) => (
+            {rows.map(({ node: unit, parent }) => (
               <li
                 key={unit.id}
-                className="flex items-center gap-3 px-3 py-2 text-sm lg:flex-col lg:items-start lg:gap-2 2xl:flex-row 2xl:items-center 2xl:gap-3"
+                className="chart-2xl:flex-row chart-2xl:items-center chart-2xl:gap-3 flex items-center gap-3 px-3 py-2 text-sm lg:flex-col lg:items-start lg:gap-2"
               >
                 <HeadPhoto head={unit.head} size="xs" />
                 <span className="min-w-0 flex-1 break-words">
                   <DepartmentLink node={unit} />
+                  {parent ? (
+                    <span className="text-muted-foreground block text-xs italic">
+                      {t("inUnit", { name: parent.name })}
+                    </span>
+                  ) : null}
                   {unit.head ? (
                     <HeadName head={unit.head} className="text-muted-foreground" />
                   ) : null}
@@ -465,9 +510,8 @@ function PositionBox({
 
 interface CompanyOrgChartProps {
   chart: CompanyChart;
-  /** The chart's source date, formatted on the server. */
-  updatedOn: string;
-  basis: string;
+  /** The note under the chart (written by an admin); empty hides it. */
+  note: string;
   /** Administrators get "add here" links that open the new-department form. */
   canManage: boolean;
 }
@@ -478,12 +522,7 @@ interface CompanyOrgChartProps {
  * like a drop-down to list its sections) and the units that report directly
  * to the top box.
  */
-export function CompanyOrgChart({
-  chart,
-  updatedOn,
-  basis,
-  canManage,
-}: CompanyOrgChartProps) {
+export function CompanyOrgChart({ chart, note, canManage }: CompanyOrgChartProps) {
   const t = useTranslations("departments.organogram");
   const tOrg = useTranslations("departments.org");
   const { deputyStaff, directReports } = chart;
@@ -504,58 +543,72 @@ export function CompanyOrgChart({
   const columnStyle = { "--columns": Math.max(columns.length, 1) } as CSSProperties;
   const chartRef = useRef<HTMLDivElement>(null);
   useUniformHeaderHeight(chartRef, groupKeys.length);
+  useExpandAllForPrint(groupKeys, setExpanded, expanded);
 
   return (
-    <section aria-labelledby="organogram-title" className="space-y-4">
+    <section aria-labelledby="organogram-title" data-print-root className="space-y-4">
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
           <h2 id="organogram-title" className="text-lg font-semibold">
             {t("title")}
           </h2>
-          <p className="text-muted-foreground text-sm">{t("summary")}</p>
+          <p className="text-muted-foreground text-sm print:hidden">{t("summary")}</p>
         </div>
-        <button
-          type="button"
-          onClick={() => setExpanded(allOpen ? new Set() : new Set(groupKeys))}
-          className="text-primary inline-flex items-center gap-1.5 text-sm hover:underline"
-        >
-          {allOpen ? (
-            <ChevronsDownUp className="size-4" aria-hidden="true" />
-          ) : (
-            <ChevronsUpDown className="size-4" aria-hidden="true" />
-          )}
-          {allOpen ? tOrg("collapseAll") : tOrg("expandAll")}
-        </button>
+        <div className="flex items-center gap-4 print:hidden">
+          <button
+            type="button"
+            onClick={() => window.print()}
+            className="text-primary inline-flex items-center gap-1.5 text-sm hover:underline"
+          >
+            <Printer className="size-4" aria-hidden="true" />
+            {t("print")}
+          </button>
+          <button
+            type="button"
+            onClick={() => setExpanded(allOpen ? new Set() : new Set(groupKeys))}
+            className="text-primary inline-flex items-center gap-1.5 text-sm hover:underline"
+          >
+            {allOpen ? (
+              <ChevronsDownUp className="size-4" aria-hidden="true" />
+            ) : (
+              <ChevronsUpDown className="size-4" aria-hidden="true" />
+            )}
+            {allOpen ? tOrg("collapseAll") : tOrg("expandAll")}
+          </button>
+        </div>
       </div>
 
       <div className="border-border rounded-xl border p-4 lg:p-6">
         <div
           ref={chartRef}
-          className="space-y-3 lg:space-y-0 xl:grid xl:grid-cols-[4fr_1fr] xl:gap-x-4"
+          className="chart-xl:grid chart-xl:grid-cols-[4fr_1fr] chart-xl:gap-x-4 space-y-3 lg:space-y-0"
         >
           {/* Row 1: the top box, with a line out to its direct reports */}
           <div className="flex items-center">
-            <div aria-hidden="true" className="hidden flex-1 xl:block" />
+            <div aria-hidden="true" className="chart-xl:block hidden flex-1" />
             <PositionBox
               title={chiefTitle}
               person={chart.managingDirector}
               variant="chief"
-              className="mx-auto shrink-0 xl:mx-0"
+              className="chart-xl:mx-0 mx-auto shrink-0"
             />
-            <div aria-hidden="true" className="bg-border hidden h-0.5 flex-1 xl:block" />
+            <div
+              aria-hidden="true"
+              className="bg-border chart-xl:block hidden h-0.5 flex-1"
+            />
           </div>
           <Elbow corner />
 
           {/* Row 2: the deputy executive director and the units beside them */}
           <div>
             <Connector />
-            <div className="grid items-center 2xl:grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)]">
+            <div className="chart-2xl:grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] grid items-center">
               <SideStaff units={deputyStaff.slice(0, half)} side="left" />
               <PositionBox
                 title={deputyTitle}
                 person={chart.deputyDirector}
                 variant="deputy"
-                className="mx-auto 2xl:w-72"
+                className="chart-2xl:w-72 mx-auto"
               />
               <SideStaff units={deputyStaff.slice(half)} side="right" />
             </div>
@@ -610,7 +663,7 @@ export function CompanyOrgChart({
               </div>
             ) : null}
           </div>
-          <div className="xl:before:bg-border relative mt-3 xl:mt-0 xl:pt-6 xl:before:absolute xl:before:top-0 xl:before:left-1/2 xl:before:h-6 xl:before:w-0.5 xl:before:-translate-x-1/2">
+          <div className="chart-xl:before:bg-border chart-xl:mt-0 chart-xl:pt-6 chart-xl:before:absolute chart-xl:before:top-0 chart-xl:before:left-1/2 chart-xl:before:h-6 chart-xl:before:w-0.5 chart-xl:before:-translate-x-1/2 relative mt-3">
             <UnitGroup
               variant="direct"
               title={t("directReports", { name: chiefTitle })}
@@ -627,9 +680,11 @@ export function CompanyOrgChart({
         </div>
       </div>
 
-      <p className="text-muted-foreground text-xs leading-relaxed">
-        {t("basis", { basis, date: updatedOn })}
-      </p>
+      {note ? (
+        <p className="text-muted-foreground text-xs leading-relaxed whitespace-pre-line">
+          {note}
+        </p>
+      ) : null}
     </section>
   );
 }

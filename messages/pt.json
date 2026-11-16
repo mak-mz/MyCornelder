@@ -159,7 +159,18 @@
     "noPosts": "Ainda sem publicações.",
     "recognitionReceived": "Reconhecimento recebido",
     "noRecognition": "Ainda sem reconhecimentos.",
-    "leads": "Responsável por"
+    "leads": "Responsável por",
+    "sort": {
+      "label": "Ordenar",
+      "surname": "Apelido (A–Z)",
+      "employeeNo": "N.º de trabalhador"
+    },
+    "card": {
+      "extension": "Ext. {ext}",
+      "mobile": "Telemóvel",
+      "employeeNo": "N.º {number}",
+      "trophies": "Troféus do CdM Play"
+    }
   },
   "profile": {
     "title": "O meu perfil",
@@ -279,6 +290,11 @@
       "positions": {
         "MANAGING_DIRECTOR": "Administrador Delegado",
         "DEPUTY_DIRECTOR": "Director Executivo Adjunto"
+      },
+      "inUnit": "em {name}",
+      "print": "Imprimir / PDF",
+      "card": {
+        "extension": "Extensão {ext}"
       }
     }
   },
@@ -1140,7 +1156,13 @@
         "vacant": "Por definir",
         "saved": "Cargos guardados."
       },
-      "headHint": "A mesma pessoa pode ser responsável por várias áreas (por exemplo, Finanças e Procurement)."
+      "headHint": "A mesma pessoa pode ser responsável por várias áreas (por exemplo, Finanças e Procurement).",
+      "note": {
+        "title": "Nota do organograma",
+        "description": "Texto que aparece por baixo do organograma (por exemplo, a Ordem de Serviço em que se baseia e as alterações recentes). Deixe em branco para não mostrar nota.",
+        "label": "Texto",
+        "saved": "Nota guardada."
+      }
     },
     "settings": {
       "title": "Definições",
@@ -1179,6 +1201,12 @@
           "day": "A animação passa no máximo o número de vezes indicado por dia, por pessoa.",
           "week": "A animação passa no máximo o número de vezes indicado por semana, por pessoa."
         }
+      },
+      "nav": {
+        "title": "Menu lateral",
+        "description": "Escolha os itens que aparecem no menu para todos os colaboradores. Os itens desmarcados ficam ocultos.",
+        "adminNote": "Administração aparece sempre a quem a pode usar. Ocultar um item tira-o do menu, mas a página continua acessível pelo endereço.",
+        "saved": "Menu guardado."
       }
     },
     "audit": {

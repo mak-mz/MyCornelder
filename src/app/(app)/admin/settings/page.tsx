@@ -10,8 +10,10 @@ import {
   MAX_BIRTHDAY_TIMES,
   getAllBooleanSettings,
   getBirthdaySettings,
+  getHiddenNavItems,
 } from "@/modules/settings/service";
 import { BirthdaySettingsForm } from "./birthday-settings-form";
+import { NavSettingsForm } from "./nav-settings-form";
 import { SettingsForm } from "./settings-form";
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -21,12 +23,13 @@ export async function generateMetadata(): Promise<Metadata> {
 
 export default async function AdminSettingsPage() {
   await requirePermission("admin:settings");
-  const [t, tTranslation, values, birthday, translation] = await Promise.all([
+  const [t, tTranslation, values, birthday, translation, hiddenNav] = await Promise.all([
     getTranslations("admin.settings"),
     getTranslations("translation.admin"),
     getAllBooleanSettings(),
     getBirthdaySettings(),
     translationStatus(),
+    getHiddenNavItems(),
   ]);
 
   return (
@@ -35,6 +38,14 @@ export default async function AdminSettingsPage() {
       <Card>
         <CardContent className="pt-5">
           <SettingsForm values={values} />
+        </CardContent>
+      </Card>
+      <Card>
+        <CardHeader>
+          <CardTitle>{t("nav.title")}</CardTitle>
+        </CardHeader>
+        <CardContent>
+          <NavSettingsForm hidden={hiddenNav} />
         </CardContent>
       </Card>
       <Card>

@@ -2,6 +2,7 @@ import "server-only";
 import { z } from "zod";
 import { writeAudit } from "@/lib/audit";
 import { db } from "@/lib/db";
+import { type NavLabelKey, parseHiddenNav } from "@/components/layout/nav-items";
 
 /** Administrator-controlled switches. Defaults apply until a value is saved. */
 export const BOOLEAN_SETTINGS = {
@@ -57,6 +58,32 @@ export async function saveBooleanSettings(
       metadata: Object.fromEntries(changed.map((key) => [key, values[key]])),
     });
   }
+}
+
+const HIDDEN_NAV_KEY = "nav.hidden";
+
+/** Menu items an administrator has hidden for everyone. */
+export async function getHiddenNavItems(): Promise<NavLabelKey[]> {
+  const row = await db.setting.findUnique({ where: { key: HIDDEN_NAV_KEY } });
+  return parseHiddenNav(row?.value);
+}
+
+export async function saveHiddenNavItems(
+  actorId: string,
+  hidden: readonly NavLabelKey[],
+): Promise<void> {
+  const value = [...hidden];
+  await db.setting.upsert({
+    where: { key: HIDDEN_NAV_KEY },
+    update: { value, updatedById: actorId },
+    create: { key: HIDDEN_NAV_KEY, value, updatedById: actorId },
+  });
+  await writeAudit({
+    actorId,
+    action: "settings.update",
+    entityType: "Setting",
+    metadata: { [HIDDEN_NAV_KEY]: value },
+  });
 }
 
 /**

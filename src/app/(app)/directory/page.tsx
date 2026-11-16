@@ -16,6 +16,10 @@ import {
   searchEmployees,
 } from "@/modules/directory/queries";
 import { firstParamText } from "@/lib/search-params";
+import { DIRECTORY_SORTS, parseDirectorySort } from "@/modules/directory/schemas";
+import { can } from "@/modules/authorization/policy";
+import { featuredBadgesByUser } from "@/modules/play/queries";
+import { getHiddenNavItems } from "@/modules/settings/service";
 
 type SearchParams = Record<string, string | string[] | undefined>;
 
@@ -29,7 +33,7 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 export default async function DirectoryPage({ searchParams }: DirectoryPageProps) {
-  await requirePermission("directory:view");
+  const user = await requirePermission("directory:view");
   const params = await searchParams;
   const t = await getTranslations("directory");
   const tCommon = await getTranslations("common");
@@ -38,12 +42,19 @@ export default async function DirectoryPage({ searchParams }: DirectoryPageProps
     q: firstParamText(params.q),
     departmentId: firstParamText(params.department),
     locationId: firstParamText(params.location),
+    sort: parseDirectorySort(firstParamText(params.sort)),
   };
-  const [result, departments, locations] = await Promise.all([
-    searchEmployees(filters, parsePageRequest(params, 24)),
+  const [result, departments, locations, hiddenNav] = await Promise.all([
+    searchEmployees(filters, parsePageRequest(params, 24), user.principal),
     listDepartmentOptions(),
     listLocationOptions(),
+    getHiddenNavItems(),
   ]);
+  // CdM Play trophies, unless the viewer can't see CdM Play or it is hidden.
+  const showBadges = can(user.principal, "play:view") && !hiddenNav.includes("play");
+  const badges = showBadges
+    ? await featuredBadgesByUser(result.items.map((employee) => employee.userId))
+    : new Map();
 
   return (
     <div className="space-y-6">
@@ -53,7 +64,7 @@ export default async function DirectoryPage({ searchParams }: DirectoryPageProps
         method="get"
         role="search"
         aria-label={t("searchLabel")}
-        className="grid gap-3 md:grid-cols-[1fr_auto_auto_auto]"
+        className="grid gap-3 md:grid-cols-[1fr_auto_auto_auto_auto]"
       >
         <label className="relative block">
           <span className="sr-only">{t("searchLabel")}</span>
@@ -101,6 +112,16 @@ export default async function DirectoryPage({ searchParams }: DirectoryPageProps
             ))}
           </Select>
         </label>
+        <label>
+          <span className="sr-only">{t("sort.label")}</span>
+          <Select id="sort" name="sort" defaultValue={filters.sort} className="md:w-52">
+            {DIRECTORY_SORTS.map((sort) => (
+              <option key={sort} value={sort}>
+                {t(`sort.${sort}`)}
+              </option>
+            ))}
+          </Select>
+        </label>
         <Button type="submit" variant="secondary">
           {tCommon("search")}
         </Button>
@@ -117,9 +138,13 @@ export default async function DirectoryPage({ searchParams }: DirectoryPageProps
           description={t("emptyHint")}
         />
       ) : (
-        <ul className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
+        <ul className="grid gap-4 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5">
           {result.items.map((employee) => (
-            <EmployeeCard key={employee.userId} employee={employee} />
+            <EmployeeCard
+              key={employee.userId}
+              employee={employee}
+              badges={badges.get(employee.userId) ?? []}
+            />
           ))}
         </ul>
       )}
