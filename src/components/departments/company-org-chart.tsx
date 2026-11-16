@@ -9,7 +9,14 @@ import {
 } from "lucide-react";
 import Link from "next/link";
 import { useTranslations } from "next-intl";
-import { type CSSProperties, useId, useState } from "react";
+import {
+  type CSSProperties,
+  type RefObject,
+  useEffect,
+  useId,
+  useRef,
+  useState,
+} from "react";
 import { Avatar } from "@/components/ui/avatar";
 import { cn } from "@/lib/utils";
 import {
@@ -23,6 +30,31 @@ import {
 
 /** Key of the group of units that report to the top box. */
 const DIRECT_REPORTS = "direct-reports";
+
+/**
+ * Gives every group header in the chart the height of the tallest one, so the
+ * direction boxes (and the direct-reports box) line up. Headers grow with
+ * their own content; this sets `--group-header` to the tallest content height.
+ */
+function useUniformHeaderHeight(
+  rootRef: RefObject<HTMLElement | null>,
+  groupCount: number,
+) {
+  useEffect(() => {
+    const root = rootRef.current;
+    if (!root) return;
+    const contents = Array.from(
+      root.querySelectorAll<HTMLElement>("[data-group-header]"),
+    );
+    const sync = () => {
+      const tallest = Math.max(0, ...contents.map((element) => element.offsetHeight));
+      root.style.setProperty("--group-header", `${tallest}px`);
+    };
+    const observer = new ResizeObserver(sync);
+    contents.forEach((element) => observer.observe(element));
+    return () => observer.disconnect();
+  }, [rootRef, groupCount]);
+}
 
 /** Where a new department goes: under a department, or under a position. */
 type Placement = { parentId: string } | { reportsTo: OrgPosition };
@@ -78,9 +110,9 @@ function PeopleCount({ count }: { count: number }) {
 }
 
 const PHOTO_SIZES = {
-  xs: "size-6 text-[10px]",
-  sm: "size-8 text-xs",
-  md: "size-11 text-sm",
+  xs: "size-12 text-sm",
+  sm: "size-16 text-base",
+  md: "size-22 text-xl",
 } as const;
 
 /**
@@ -296,27 +328,36 @@ function UnitGroup({
         aria-controls={panelId}
         className={cn(
           "flex w-full items-start gap-3 px-3 py-3 text-left transition-colors",
+          // Same height for every header in the row (see useUniformHeaderHeight).
+          "lg:min-h-[calc(var(--group-header,0px)+1.5rem)]",
           variant === "direct"
             ? "bg-accent/10 hover:bg-accent/15"
             : "bg-primary text-primary-foreground hover:bg-primary/90",
         )}
       >
-        {node ? <HeadPhoto head={node.head} onDark={variant === "direction"} /> : null}
-        <span className="min-w-0 flex-1">
-          <span className="block text-sm leading-snug font-semibold">{title}</span>
-          {node ? (
-            <HeadName
-              head={node.head}
-              className={variant === "direct" ? "text-muted-foreground" : "text-white/85"}
-            />
-          ) : null}
-          <span
-            className={cn(
-              "mt-0.5 block text-xs",
-              variant === "direct" ? "text-muted-foreground" : "text-white/65",
-            )}
-          >
-            {t("sections", { count: rows.length })}
+        <span
+          data-group-header
+          className="flex min-w-0 flex-1 gap-3 lg:flex-col lg:gap-2 2xl:flex-row 2xl:gap-3"
+        >
+          {node ? <HeadPhoto head={node.head} onDark={variant === "direction"} /> : null}
+          <span className="min-w-0 flex-1">
+            <span className="block text-sm leading-snug font-semibold">{title}</span>
+            {node ? (
+              <HeadName
+                head={node.head}
+                className={
+                  variant === "direct" ? "text-muted-foreground" : "text-white/85"
+                }
+              />
+            ) : null}
+            <span
+              className={cn(
+                "mt-0.5 block text-xs",
+                variant === "direct" ? "text-muted-foreground" : "text-white/65",
+              )}
+            >
+              {t("sections", { count: rows.length })}
+            </span>
           </span>
         </span>
         <ChevronDown
@@ -341,28 +382,21 @@ function UnitGroup({
             </div>
           ) : null}
           <ul className="divide-border divide-y">
-            {rows.map(({ node: unit, depth }) => (
+            {rows.map(({ node: unit }) => (
               <li
                 key={unit.id}
-                className="flex items-center justify-between gap-3 py-2 pr-3 text-sm"
-                style={{ paddingLeft: `${0.75 + depth}rem` }}
+                className="flex items-center gap-3 px-3 py-2 text-sm lg:flex-col lg:items-start lg:gap-2 2xl:flex-row 2xl:items-center 2xl:gap-3"
               >
-                <span
-                  className={cn(
-                    "flex min-w-0 items-center gap-2",
-                    depth > 0 && "text-muted-foreground",
-                  )}
-                >
-                  {depth > 0 ? <span aria-hidden="true">└</span> : null}
-                  <HeadPhoto head={unit.head} size="xs" />
-                  <span className="min-w-0">
-                    <DepartmentLink node={unit} />
-                    {unit.head ? (
-                      <HeadName head={unit.head} className="text-muted-foreground" />
-                    ) : null}
+                <HeadPhoto head={unit.head} size="xs" />
+                <span className="min-w-0 flex-1 break-words">
+                  <DepartmentLink node={unit} />
+                  {unit.head ? (
+                    <HeadName head={unit.head} className="text-muted-foreground" />
+                  ) : null}
+                  <span className="block text-xs">
+                    <PeopleCount count={unit.memberCount} />
                   </span>
                 </span>
-                <PeopleCount count={unit.memberCount} />
               </li>
             ))}
             {rows.length === 0 ? (
@@ -468,6 +502,8 @@ export function CompanyOrgChart({
       return next;
     });
   const columnStyle = { "--columns": Math.max(columns.length, 1) } as CSSProperties;
+  const chartRef = useRef<HTMLDivElement>(null);
+  useUniformHeaderHeight(chartRef, groupKeys.length);
 
   return (
     <section aria-labelledby="organogram-title" className="space-y-4">
@@ -493,7 +529,10 @@ export function CompanyOrgChart({
       </div>
 
       <div className="border-border rounded-xl border p-4 lg:p-6">
-        <div className="space-y-3 lg:space-y-0 xl:grid xl:grid-cols-[4fr_1fr] xl:gap-x-4">
+        <div
+          ref={chartRef}
+          className="space-y-3 lg:space-y-0 xl:grid xl:grid-cols-[4fr_1fr] xl:gap-x-4"
+        >
           {/* Row 1: the top box, with a line out to its direct reports */}
           <div className="flex items-center">
             <div aria-hidden="true" className="hidden flex-1 xl:block" />
