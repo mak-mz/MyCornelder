@@ -1,0 +1,76 @@
+# Daily backup of the production database (Supabase free plan has none).
+#
+# Dumps the app's data (schema `public`, which includes profile photos and
+# media stored in the database), encrypts it with a passphrase and keeps it
+# as a workflow artifact for 30 days. Restore steps: docs/BACKUPS.md.
+#
+# Needs two repository secrets (Settings → Secrets and variables → Actions):
+#   BACKUP_DATABASE_URL  Supabase "Session pooler" connection string
+#   BACKUP_PASSPHRASE    long random passphrase; without it a backup can't be read
+name: Daily database backup
+
+on:
+  schedule:
+    - cron: "0 0 * * *" # 00:00 UTC = 02:00 in Maputo
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: db-backup
+  cancel-in-progress: false
+
+jobs:
+  backup:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      DATABASE_URL: ${{ secrets.BACKUP_DATABASE_URL }}
+      BACKUP_PASSPHRASE: ${{ secrets.BACKUP_PASSPHRASE }}
+      # Same major version as production, so pg_dump can read it.
+      POSTGRES_IMAGE: postgres:17
+      MIN_DUMP_BYTES: 100000
+    steps:
+      - name: Check the secrets are set
+        run: |
+          if [ -z "$DATABASE_URL" ] || [ -z "$BACKUP_PASSPHRASE" ]; then
+            echo "::error::Set BACKUP_DATABASE_URL and BACKUP_PASSPHRASE in the repository secrets."
+            exit 1
+          fi
+
+      - name: Dump the database
+        run: |
+          echo "STAMP=$(date -u +%Y-%m-%dT%H%MZ)" >> "$GITHUB_ENV"
+          # The URL goes in as an environment variable, never on a command line.
+          docker run --rm -e DATABASE_URL "$POSTGRES_IMAGE" sh -c \
+            'pg_dump --dbname="$DATABASE_URL" --schema=public --format=custom --compress=9 --no-owner --no-privileges' \
+            > backup.dump
+          size=$(stat -c %s backup.dump)
+          echo "Dump size: $size bytes"
+          if [ "$size" -lt "$MIN_DUMP_BYTES" ]; then
+            echo "::error::The dump is only $size bytes; something went wrong."
+            exit 1
+          fi
+
+      - name: Check the dump is readable
+        run: |
+          docker run --rm -v "$PWD:/work" "$POSTGRES_IMAGE" \
+            pg_restore --list /work/backup.dump > contents.txt
+          echo "Tables: $(grep -c ' TABLE DATA ' contents.txt)"
+
+      - name: Encrypt it
+        run: |
+          printf '%s' "$BACKUP_PASSPHRASE" | gpg --batch --yes --pinentry-mode loopback \
+            --passphrase-fd 0 --symmetric --cipher-algo AES256 \
+            --output "mycornelder-$STAMP.dump.gpg" backup.dump
+          rm -f backup.dump contents.txt
+
+      - name: Keep it for 30 days
+        uses: actions/upload-artifact@v4
+        with:
+          name: mycornelder-db-${{ env.STAMP }}
+          path: mycornelder-${{ env.STAMP }}.dump.gpg
+          retention-days: 30
+          if-no-files-found: error
+          compression-level: 0

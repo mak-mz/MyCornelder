@@ -204,6 +204,11 @@ The image runs as a non-root user, exposes port 3000 and includes a health
 check on `/login`. Set `AUTH_URL` to the public HTTPS origin and keep
 `AUTH_TRUST_HOST=true` behind a reverse proxy.
 
+## Backups
+
+The production database is backed up every day, encrypted, by a GitHub
+Actions workflow. Setup and restore steps: [docs/BACKUPS.md](docs/BACKUPS.md).
+
 ## Administrator setup
 
 1. Sign in with the `SEED_ADMIN_*` account and change its password from the user menu (**Alterar palavra-passe**).
