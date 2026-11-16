@@ -1,5 +1,4 @@
 import "server-only";
-import { Prisma } from "@/generated/prisma/client";
 import { writeAudit } from "@/lib/audit";
 import { db } from "@/lib/db";
 import { createRateLimiter } from "@/lib/rate-limit";
@@ -8,16 +7,13 @@ import { notifyUsers, userIdsWithPermission } from "@/modules/notifications/serv
 import { tryAwardActivityXp } from "@/modules/play/activity";
 import { IDEA_RATE_LIMIT, IdeaError, ideaReference } from "./access";
 import type { IdeaInput, IdeaReviewInput } from "./schemas";
+import { isUniqueViolation } from "@/lib/db-errors";
 
 const MAX_REFERENCE_ATTEMPTS = 5;
 /** In-memory, like reactions: anonymous ideas have no author to count in the DB. */
 const submissions = createRateLimiter(IDEA_RATE_LIMIT);
 
 export const ideaHref = (ideaId: string) => `/pulse/ideas/${encodeURIComponent(ideaId)}`;
-
-function isUniqueViolation(error: unknown): boolean {
-  return error instanceof Prisma.PrismaClientKnownRequestError && error.code === "P2002";
-}
 
 async function nextReference(year: number, offset: number): Promise<string> {
   const count = await db.pulseIdea.count({

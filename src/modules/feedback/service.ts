@@ -7,6 +7,7 @@ import { ForbiddenError, type Principal, can } from "@/modules/authorization/pol
 import { notifyUsers, userIdsWithPermission } from "@/modules/notifications/service";
 import type { SubmitFeedbackInput } from "./schemas";
 import { isAnonymousFeedbackAllowed } from "./settings";
+import { isUniqueViolation } from "@/lib/db-errors";
 
 const MAX_REFERENCE_ATTEMPTS = 5;
 
@@ -17,15 +18,6 @@ async function nextReference(now: Date, offset: number): Promise<string> {
     where: { reference: { startsWith: `FB-${year}-` } },
   });
   return `FB-${year}-${String(count + 1 + offset).padStart(5, "0")}`;
-}
-
-function isUniqueViolation(error: unknown): boolean {
-  return (
-    typeof error === "object" &&
-    error !== null &&
-    "code" in error &&
-    (error as { code: unknown }).code === "P2002"
-  );
 }
 
 /**

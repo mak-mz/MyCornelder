@@ -30,10 +30,6 @@ function pickMimeType(): string | null {
   return CODECS.find((type) => MediaRecorder.isTypeSupported(type)) ?? null;
 }
 
-export function canConvertToWebm(): boolean {
-  return pickMimeType() !== null;
-}
-
 function loadVideo(url: string): Promise<CapturableVideo> {
   return new Promise((resolve, reject) => {
     const video = document.createElement("video") as CapturableVideo;

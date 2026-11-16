@@ -10,19 +10,11 @@ import { logger } from "@/lib/logger";
 import { canManageDepartment } from "./actions";
 import { getBrigadeAdmin } from "./queries";
 import { brigadeSchema, readAssignments } from "./schemas";
+import { isUniqueViolation } from "@/lib/db-errors";
 
 /** The org chart of every unit above may show this department's brigades. */
 function refresh(): void {
   revalidatePath("/departments", "layout");
-}
-
-function isUniqueViolation(error: unknown): boolean {
-  return (
-    typeof error === "object" &&
-    error !== null &&
-    "code" in error &&
-    error.code === "P2002"
-  );
 }
 
 /** Creates or renames a brigade and sets its chief (someone from the department). */

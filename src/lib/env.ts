@@ -14,8 +14,6 @@ const serverEnvSchema = z.object({
   // Object storage (Supabase Storage). Optional: uploads are disabled until set.
   SUPABASE_URL: z.string().url().optional(),
   SUPABASE_SERVICE_ROLE_KEY: z.string().min(20).optional(),
-  APP_NAME: z.string().default("MyCornelder"),
-  DEFAULT_LOCALE: z.enum(["pt", "en"]).default("pt"),
 });
 
 export type ServerEnv = z.infer<typeof serverEnvSchema>;

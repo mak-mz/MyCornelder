@@ -1,5 +1,4 @@
 import "server-only";
-import { Prisma } from "@/generated/prisma/client";
 import { writeAudit } from "@/lib/audit";
 import { db } from "@/lib/db";
 import { logger } from "@/lib/logger";
@@ -13,6 +12,7 @@ import {
 } from "./activity-rules";
 import { type XpResult, recordXp } from "./ledger";
 import { afterXpChange } from "./service";
+import { isUniqueViolation } from "@/lib/db-errors";
 
 /**
  * The one entry point for CdM Pulse (and any other module) to award
@@ -43,10 +43,6 @@ class DailyCapReached extends Error {
     super("daily activity cap reached");
     this.name = "DailyCapReached";
   }
-}
-
-function isUniqueViolation(error: unknown): boolean {
-  return error instanceof Prisma.PrismaClientKnownRequestError && error.code === "P2002";
 }
 
 /** The caps in force: administrator overrides merged over the defaults. */

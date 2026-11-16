@@ -15,9 +15,9 @@ import {
   Halo,
   Sparkles,
   claimCelebration,
-  prefersReducedMotion,
 } from "./celebration-effects";
 import { CongratulateForm } from "./congratulate-form";
+import { prefersReducedMotion } from "@/lib/motion";
 
 export interface CelebrationItem {
   userId: string;

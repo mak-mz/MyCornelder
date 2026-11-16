@@ -22,6 +22,7 @@ import {
   setDocumentArchived,
   updateDocumentMeta,
 } from "./service";
+import { isRedirect } from "@/lib/actions";
 
 function revalidateDocuments(slug?: string): void {
   revalidatePath("/");
@@ -39,15 +40,6 @@ async function handleError(error: unknown, context: string): Promise<ActionResul
     return failure(t("storageNotConfigured"));
   logger.error(context, error);
   return failure(t("generic"));
-}
-
-function isRedirect(error: unknown): boolean {
-  return (
-    typeof error === "object" &&
-    error !== null &&
-    "digest" in error &&
-    String((error as { digest: unknown }).digest).startsWith("NEXT_REDIRECT")
-  );
 }
 
 async function translateFileErrors(

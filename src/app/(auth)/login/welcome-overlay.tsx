@@ -4,6 +4,7 @@ import Image from "next/image";
 import { useTranslations } from "next-intl";
 import { useEffect } from "react";
 import type { WelcomeStatement } from "./actions";
+import { prefersReducedMotion } from "@/lib/motion";
 
 const ANIMATION_MS = 1500;
 const REDUCED_MS = 300;
@@ -29,7 +30,7 @@ export function WelcomeOverlay({
   const open = () => window.location.replace(redirectTo);
 
   useEffect(() => {
-    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const reduced = prefersReducedMotion();
     const delay = statement ? READING_MS : reduced ? REDUCED_MS : ANIMATION_MS;
     const timer = window.setTimeout(() => window.location.replace(redirectTo), delay);
     return () => window.clearTimeout(timer);

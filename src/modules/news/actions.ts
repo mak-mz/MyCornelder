@@ -22,6 +22,7 @@ import {
   softDeleteArticle,
   updateArticle,
 } from "./service";
+import { isRedirect } from "@/lib/actions";
 
 function revalidateNews(slug?: string, articleId?: string): void {
   revalidatePath("/");
@@ -126,13 +127,4 @@ export async function deleteArticleAction(articleId: string): Promise<void> {
     );
   }
   redirect("/news/manage");
-}
-
-function isRedirect(error: unknown): boolean {
-  return (
-    typeof error === "object" &&
-    error !== null &&
-    "digest" in error &&
-    String((error as { digest: unknown }).digest).startsWith("NEXT_REDIRECT")
-  );
 }

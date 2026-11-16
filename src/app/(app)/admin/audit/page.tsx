@@ -19,17 +19,13 @@ import { requirePermission } from "@/lib/auth/principal";
 import { formatDateTime } from "@/lib/format";
 import { parsePageRequest } from "@/lib/pagination";
 import { AUDIT_CATEGORIES, listAuditEntries } from "@/modules/admin/audit-queries";
+import { firstParamText } from "@/lib/search-params";
 
 type SearchParams = Record<string, string | string[] | undefined>;
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations("admin.audit");
   return { title: t("title") };
-}
-
-function single(value: string | string[] | undefined): string | undefined {
-  const raw = Array.isArray(value) ? value[0] : value;
-  return raw?.trim() || undefined;
 }
 
 function parseDay(value: string | undefined, endOfDay: boolean): Date | undefined {
@@ -49,13 +45,15 @@ export default async function AuditLogPage({
     getTranslations("common"),
     getLocale(),
   ]);
-  const category = AUDIT_CATEGORIES.find((entry) => entry === single(params.category));
+  const category = AUDIT_CATEGORIES.find(
+    (entry) => entry === firstParamText(params.category),
+  );
   const result = await listAuditEntries(
     {
       category,
-      actor: single(params.actor),
-      from: parseDay(single(params.from), false),
-      to: parseDay(single(params.to), true),
+      actor: firstParamText(params.actor),
+      from: parseDay(firstParamText(params.from), false),
+      to: parseDay(firstParamText(params.to), true),
     },
     parsePageRequest(params, 50),
   );
@@ -86,17 +84,21 @@ export default async function AuditLogPage({
           <span className="text-muted-foreground mb-1 block text-xs">{t("actor")}</span>
           <Input
             name="actor"
-            defaultValue={single(params.actor) ?? ""}
+            defaultValue={firstParamText(params.actor) ?? ""}
             placeholder={t("actorPlaceholder")}
           />
         </label>
         <label>
           <span className="text-muted-foreground mb-1 block text-xs">{t("from")}</span>
-          <Input name="from" type="date" defaultValue={single(params.from) ?? ""} />
+          <Input
+            name="from"
+            type="date"
+            defaultValue={firstParamText(params.from) ?? ""}
+          />
         </label>
         <label>
           <span className="text-muted-foreground mb-1 block text-xs">{t("to")}</span>
-          <Input name="to" type="date" defaultValue={single(params.to) ?? ""} />
+          <Input name="to" type="date" defaultValue={firstParamText(params.to) ?? ""} />
         </label>
         <Button type="submit" variant="secondary" className="self-end">
           {tCommon("search")}

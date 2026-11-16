@@ -19,13 +19,10 @@ import { listDepartmentOptions, listLocationOptions } from "@/modules/directory/
 import { DeleteUserButton, SetPasswordForm } from "../account-controls";
 import { ResetPasswordButton } from "../reset-password-button";
 import { UserForm } from "../user-form";
+import { toDateInput } from "@/lib/format";
 
 interface EditUserPageProps {
   params: Promise<{ id: string }>;
-}
-
-function toDateInput(value: Date | null | undefined): string {
-  return value ? value.toISOString().slice(0, 10) : "";
 }
 
 export async function generateMetadata({ params }: EditUserPageProps): Promise<Metadata> {

@@ -14,13 +14,10 @@ import { setArchivedAction } from "@/modules/documents/actions";
 import { getDocumentForManage, listFolders } from "@/modules/documents/queries";
 import { DocumentForm } from "../../manage/document-form";
 import { VersionForm } from "../../manage/version-form";
+import { toDateInput } from "@/lib/format";
 
 interface EditDocumentPageProps {
   params: Promise<{ slug: string }>;
-}
-
-function toDateInput(value: Date | null): string {
-  return value ? value.toISOString().slice(0, 10) : "";
 }
 
 export async function generateMetadata({

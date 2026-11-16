@@ -8,7 +8,7 @@ import { cn } from "@/lib/utils";
 import { monthGrid } from "@/modules/dashboard/calendar";
 import type { SpotlightData } from "@/modules/dashboard/spotlight";
 import { telHref } from "@/modules/oncall/contacts";
-import { prefersReducedMotion } from "@/components/dashboard/celebration-effects";
+import { prefersReducedMotion } from "@/lib/motion";
 
 const ROTATE_MS = 9000;
 /** Contacts that fit in the card; the rest are on /on-call. */

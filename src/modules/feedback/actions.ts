@@ -19,15 +19,7 @@ import {
   submitFeedbackSchema,
 } from "./schemas";
 import { addFeedbackComment, submitFeedback, updateFeedbackReview } from "./service";
-
-function isRedirect(error: unknown): boolean {
-  return (
-    typeof error === "object" &&
-    error !== null &&
-    "digest" in error &&
-    String((error as { digest: unknown }).digest).startsWith("NEXT_REDIRECT")
-  );
-}
+import { isRedirect } from "@/lib/actions";
 
 async function handleError(error: unknown, context: string): Promise<ActionResult> {
   const t = await getTranslations("feedback.errors");

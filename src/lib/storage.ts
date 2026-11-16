@@ -72,11 +72,3 @@ export async function createSignedDownloadUrl(
   }
   return data.signedUrl;
 }
-
-export async function deleteObject(bucket: Bucket, key: string): Promise<void> {
-  const { error } = await getClient().storage.from(bucket).remove([key]);
-  if (error) {
-    logger.error("storage.delete_failed", error, { bucket, key });
-    throw new Error("Delete failed");
-  }
-}

@@ -33,6 +33,7 @@ import {
   softDeleteEvent,
   updateEvent,
 } from "./service";
+import { isRedirect } from "@/lib/actions";
 
 function revalidateEvents(slug?: string, eventId?: string): void {
   revalidatePath("/");
@@ -40,15 +41,6 @@ function revalidateEvents(slug?: string, eventId?: string): void {
   revalidatePath("/events/manage");
   if (slug) revalidatePath(`/events/${slug}`);
   if (eventId) revalidatePath(`/events/manage/${eventId}`);
-}
-
-function isRedirect(error: unknown): boolean {
-  return (
-    typeof error === "object" &&
-    error !== null &&
-    "digest" in error &&
-    String((error as { digest: unknown }).digest).startsWith("NEXT_REDIRECT")
-  );
 }
 
 async function handleError(error: unknown, context: string): Promise<ActionResult> {

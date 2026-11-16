@@ -35,3 +35,13 @@ export function formDataToObject(formData: FormData): Record<string, unknown> {
     };
   }, {});
 }
+
+/** True for the error `redirect()` throws, which an action must let through. */
+export function isRedirect(error: unknown): boolean {
+  return (
+    typeof error === "object" &&
+    error !== null &&
+    "digest" in error &&
+    String(error.digest).startsWith("NEXT_REDIRECT")
+  );
+}

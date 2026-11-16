@@ -45,10 +45,6 @@ export function claimCelebration(
   }
 }
 
-export function prefersReducedMotion(): boolean {
-  return window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-}
-
 /** Deterministic 0–1 value per index, so server and client render the same. */
 function noise(index: number, salt: number): number {
   const value = Math.sin(index * 12.9898 + salt * 78.233) * 43_758.5453;

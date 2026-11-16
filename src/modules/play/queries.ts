@@ -14,7 +14,7 @@ import {
 } from "./challenge-state";
 import { levelProgress } from "./levels";
 import { type PublicQuizQuestion, toPublicQuestions } from "./quiz";
-import { type RankingPeriod, maputoMonthKey, periodRange, rankRows } from "./ranking";
+import { type RankingPeriod, periodRange, rankRows } from "./ranking";
 
 /** Read models for the employee-facing CdM Play pages. */
 
@@ -734,14 +734,4 @@ export async function listAchievements(userId: string) {
     holders: badge._count.awards,
     earnedAt: earnedAt.get(badge.id) ?? null,
   }));
-}
-
-/** Months (YYYY-MM) with validated activity, for the progress page. */
-export async function activeMonthCount(userId: string): Promise<number> {
-  const rows = await db.playParticipation.findMany({
-    where: { userId, status: "APPROVED" },
-    select: { completedAt: true, createdAt: true },
-  });
-  return new Set(rows.map((row) => maputoMonthKey(row.completedAt ?? row.createdAt)))
-    .size;
 }

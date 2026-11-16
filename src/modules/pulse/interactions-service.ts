@@ -1,6 +1,5 @@
 import "server-only";
 import { getTranslations } from "next-intl/server";
-import { Prisma } from "@/generated/prisma/client";
 import { writeAudit } from "@/lib/audit";
 import { db } from "@/lib/db";
 import { createRateLimiter } from "@/lib/rate-limit";
@@ -17,6 +16,7 @@ import {
 import { extractMentionIds } from "./mentions";
 import { notifyComment, notifyMentions, notifyReaction } from "./notify";
 import type { CommentInput, ReactionInput, ReportInput } from "./schemas";
+import { isUniqueViolation } from "@/lib/db-errors";
 
 /**
  * Comments, reactions and reports. Likes and comments never earn points
@@ -28,10 +28,6 @@ const reactionLimiter = createRateLimiter({
   limit: REACTIONS_PER_MINUTE,
   windowMs: 60_000,
 });
-
-function isUniqueViolation(error: unknown): boolean {
-  return error instanceof Prisma.PrismaClientKnownRequestError && error.code === "P2002";
-}
 
 /** A visible, live comment together with its (visible) post. */
 async function findVisibleComment(principal: Principal, commentId: string) {

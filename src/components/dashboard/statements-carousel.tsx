@@ -5,7 +5,7 @@ import { useTranslations } from "next-intl";
 import { type CSSProperties, useEffect, useRef, useState } from "react";
 import { cn } from "@/lib/utils";
 import type { StatementKind } from "@/modules/statements/kinds";
-import { prefersReducedMotion } from "./celebration-effects";
+import { prefersReducedMotion } from "@/lib/motion";
 
 export interface CarouselStatement {
   id: string;

@@ -25,17 +25,6 @@ export function CardTitle({ className, ...props }: HTMLAttributes<HTMLHeadingEle
   );
 }
 
-export function CardDescription({
-  className,
-  ...props
-}: HTMLAttributes<HTMLParagraphElement>) {
-  return <p className={cn("text-muted-foreground text-sm", className)} {...props} />;
-}
-
 export function CardContent({ className, ...props }: DivProps) {
   return <div className={cn("p-5 pt-0", className)} {...props} />;
-}
-
-export function CardFooter({ className, ...props }: DivProps) {
-  return <div className={cn("flex items-center p-5 pt-0", className)} {...props} />;
 }

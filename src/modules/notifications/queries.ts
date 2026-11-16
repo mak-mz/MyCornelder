@@ -27,15 +27,6 @@ export function countUnread(userId: string): Promise<number> {
   return db.notification.count({ where: { userId, readAt: null } });
 }
 
-export function listRecent(userId: string, take = 8): Promise<NotificationRow[]> {
-  return db.notification.findMany({
-    where: { userId },
-    select,
-    orderBy: { createdAt: "desc" },
-    take,
-  });
-}
-
 export async function listNotifications(
   userId: string,
   page: PageRequest,

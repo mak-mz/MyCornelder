@@ -37,3 +37,8 @@ export function formatFileSize(bytes: number): string {
 export function toDateTimeLocalValue(value: Date | null | undefined): string {
   return toMaputoDateTimeLocal(value);
 }
+
+/** `YYYY-MM-DD` for a date input; empty when there is no date. */
+export function toDateInput(value: Date | null | undefined): string {
+  return value ? value.toISOString().slice(0, 10) : "";
+}

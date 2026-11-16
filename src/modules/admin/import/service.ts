@@ -7,6 +7,7 @@ import { createUser } from "@/modules/admin/users/service";
 import { type ImportColumnKey, type ImportRow, parseEmployeeSheet } from "./parse";
 import { type ImportLookups, type PlannedRow, resolveImport } from "./resolve";
 import { readWorksheetTable } from "./workbook";
+import { isUniqueViolation } from "@/lib/db-errors";
 
 export type ImportMode = "preview" | "apply";
 
@@ -83,15 +84,6 @@ function countLines(lines: readonly ImportLine[]): ImportReport["counts"] {
     update: lines.filter((line) => line.action === "update").length,
     error: lines.filter((line) => line.action === "error").length,
   };
-}
-
-function isUniqueViolation(error: unknown): boolean {
-  return (
-    typeof error === "object" &&
-    error !== null &&
-    "code" in error &&
-    (error as { code: unknown }).code === "P2002"
-  );
 }
 
 /** Fields an import may set; blank cells on an existing account keep the current value. */

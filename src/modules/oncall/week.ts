@@ -55,8 +55,3 @@ export function formatWeekRange(start: Date, end: Date, locale: string): string 
   });
   return format.formatRange(start, end);
 }
-
-/** `YYYY-MM-DD` for a date input, from a `@db.Date` value. */
-export function toDateInput(value: Date): string {
-  return value.toISOString().slice(0, 10);
-}

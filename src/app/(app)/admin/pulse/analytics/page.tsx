@@ -11,13 +11,10 @@ import {
   getPulseAnalytics,
 } from "@/modules/pulse/analytics-queries";
 import { parseAnalyticsRange } from "@/modules/pulse/analytics-range";
+import { firstParam } from "@/lib/search-params";
 
 interface AnalyticsPageProps {
   searchParams: Promise<Record<string, string | string[] | undefined>>;
-}
-
-function single(value: string | string[] | undefined): string | undefined {
-  return Array.isArray(value) ? value[0] : value;
 }
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -40,7 +37,7 @@ export default async function PulseAnalyticsPage({ searchParams }: AnalyticsPage
   await requirePermission("pulse:analytics");
   const params = await searchParams;
   const range = parseAnalyticsRange(
-    { from: single(params.from), to: single(params.to) },
+    { from: firstParam(params.from), to: firstParam(params.to) },
     new Date(),
   );
   const [t, data] = await Promise.all([

@@ -14,6 +14,7 @@ import { can } from "@/modules/authorization/policy";
 import { SEARCH_MAX_LENGTH } from "@/modules/pulse/constants";
 import { listFeed, listPostableGroups } from "@/modules/pulse/feed";
 import { type FeedFilter, feedFilterSchema } from "@/modules/pulse/schemas";
+import { firstParam } from "@/lib/search-params";
 
 // The layout's "%s · CdM Pulse" template only applies to child routes,
 // so the section home names itself.
@@ -23,10 +24,6 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 type SearchParams = Record<string, string | string[] | undefined>;
-
-function single(value: string | string[] | undefined): string | undefined {
-  return Array.isArray(value) ? value[0] : value;
-}
 
 const FILTER_KINDS = ["ANNOUNCEMENT", "QUESTION", "POST"] as const;
 
@@ -46,9 +43,9 @@ export default async function PulseHomePage({
   const user = await requirePermission("pulse:view");
   const params = await searchParams;
   const filter = feedFilterSchema.parse({
-    q: single(params.q),
-    kind: single(params.kind),
-    before: single(params.before),
+    q: firstParam(params.q),
+    kind: firstParam(params.kind),
+    before: firstParam(params.before),
   });
   const canPost = can(user.principal, "pulse:post");
   const [t, feed, groups] = await Promise.all([

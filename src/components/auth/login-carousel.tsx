@@ -3,6 +3,7 @@
 import { useTranslations } from "next-intl";
 import { useEffect, useState } from "react";
 import { cn } from "@/lib/utils";
+import { prefersReducedMotion } from "@/lib/motion";
 
 export interface CarouselSlide {
   id: string;
@@ -13,10 +14,6 @@ export interface CarouselSlide {
 }
 
 const INTERVAL_MS = 6000;
-
-function prefersReducedMotion(): boolean {
-  return window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-}
 
 /**
  * Cross-fading background for the sign-in page. Advances every few seconds,

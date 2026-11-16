@@ -12,13 +12,10 @@ import { can } from "@/modules/authorization/policy";
 import { IDEA_STATUSES } from "@/modules/ideas/access";
 import { countIdeasAwaitingReview, listIdeas } from "@/modules/ideas/queries";
 import { ideaFilterSchema } from "@/modules/ideas/schemas";
+import { firstParam } from "@/lib/search-params";
 
 interface IdeasPageProps {
   searchParams: Promise<Record<string, string | string[] | undefined>>;
-}
-
-function single(value: string | string[] | undefined): string | undefined {
-  return Array.isArray(value) ? value[0] : value;
 }
 
 const CHIP =
@@ -35,8 +32,8 @@ export default async function IdeasPage({ searchParams }: IdeasPageProps) {
   const params = await searchParams;
   const isReviewer = can(user.principal, "ideas:review");
   const filter = ideaFilterSchema.parse({
-    view: single(params.view),
-    status: single(params.status),
+    view: firstParam(params.view),
+    status: firstParam(params.status),
   });
   const view = filter.view === "review" && !isReviewer ? "public" : filter.view;
   const [t, locale, ideas, awaiting] = await Promise.all([

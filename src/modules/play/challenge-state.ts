@@ -17,11 +17,6 @@ export function challengeState(challenge: ChallengeTiming, now: Date): Challenge
   return "active";
 }
 
-/** Employees see published challenges, including scheduled and finished ones. */
-export function isVisibleToEmployees(challenge: ChallengeTiming): boolean {
-  return challenge.publication === "PUBLISHED";
-}
-
 export type ParticipationBlock =
   "not_active" | "already_participating" | "full" | "no_attempts_left" | null;
 

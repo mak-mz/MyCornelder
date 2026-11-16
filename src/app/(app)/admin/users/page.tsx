@@ -25,6 +25,7 @@ import { formatDateTime } from "@/lib/format";
 import { profilePhotoUrl } from "@/lib/photos";
 import { parsePageRequest } from "@/lib/pagination";
 import { listRoleOptions, listUsers } from "@/modules/admin/users/queries";
+import { firstParamText } from "@/lib/search-params";
 
 type SearchParams = Record<string, string | string[] | undefined>;
 
@@ -41,11 +42,6 @@ export async function generateMetadata(): Promise<Metadata> {
   return { title: t("title") };
 }
 
-function single(value: string | string[] | undefined): string | undefined {
-  const raw = Array.isArray(value) ? value[0] : value;
-  return raw?.trim() || undefined;
-}
-
 export default async function AdminUsersPage({
   searchParams,
 }: {
@@ -60,9 +56,9 @@ export default async function AdminUsersPage({
     getLocale(),
     listRoleOptions(),
   ]);
-  const status = STATUSES.find((entry) => entry === single(params.status));
+  const status = STATUSES.find((entry) => entry === firstParamText(params.status));
   const result = await listUsers(
-    { q: single(params.q), status, roleKey: single(params.role) },
+    { q: firstParamText(params.q), status, roleKey: firstParamText(params.role) },
     parsePageRequest(params, 25),
   );
   const now = new Date();
@@ -104,7 +100,7 @@ export default async function AdminUsersPage({
           <Input
             type="search"
             name="q"
-            defaultValue={single(params.q) ?? ""}
+            defaultValue={firstParamText(params.q) ?? ""}
             placeholder={t("searchPlaceholder")}
             className="pl-9"
           />
@@ -130,7 +126,7 @@ export default async function AdminUsersPage({
           <Select
             id="role"
             name="role"
-            defaultValue={single(params.role) ?? ""}
+            defaultValue={firstParamText(params.role) ?? ""}
             className="md:w-56"
           >
             <option value="">{t("allRoles")}</option>

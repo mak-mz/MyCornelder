@@ -174,13 +174,3 @@ async function loadMediaForServing(id: string): Promise<ServedMedia | null> {
 export async function getMediaForServing(id: string): Promise<ServedMedia | null> {
   return servingCache.get(id, () => loadMediaForServing(id));
 }
-
-/** Kind of each asset, so pages render <img> or <video> correctly. */
-export async function mediaKinds(ids: readonly string[]): Promise<Map<string, string>> {
-  if (ids.length === 0) return new Map();
-  const rows = await db.mediaAsset.findMany({
-    where: { id: { in: [...ids] } },
-    select: { id: true, kind: true },
-  });
-  return new Map(rows.map((row) => [row.id, row.kind]));
-}

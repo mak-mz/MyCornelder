@@ -1,5 +1,4 @@
 import "server-only";
-import { Prisma } from "@/generated/prisma/client";
 import { writeAudit } from "@/lib/audit";
 import { db } from "@/lib/db";
 import { logger } from "@/lib/logger";
@@ -23,6 +22,7 @@ import type {
   ParticipationInput,
   ReviewInput,
 } from "./schemas";
+import { isUniqueViolation } from "@/lib/db-errors";
 
 /**
  * CdM Play business rules. XP is awarded only here, on the server; employees
@@ -34,10 +34,6 @@ function requirePermissionKey(
   key: Parameters<typeof can>[1],
 ): void {
   if (!can(principal, key)) throw new ForbiddenError(key);
-}
-
-function isUniqueViolation(error: unknown): boolean {
-  return error instanceof Prisma.PrismaClientKnownRequestError && error.code === "P2002";
 }
 
 /** Locks the challenge row so capacity checks and awards are serialised. */

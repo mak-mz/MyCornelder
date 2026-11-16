@@ -15,6 +15,7 @@ import {
   listLocationOptions,
   searchEmployees,
 } from "@/modules/directory/queries";
+import { firstParamText } from "@/lib/search-params";
 
 type SearchParams = Record<string, string | string[] | undefined>;
 
@@ -27,11 +28,6 @@ export async function generateMetadata(): Promise<Metadata> {
   return { title: t("directory") };
 }
 
-function single(value: string | string[] | undefined): string | undefined {
-  const raw = Array.isArray(value) ? value[0] : value;
-  return raw?.trim() || undefined;
-}
-
 export default async function DirectoryPage({ searchParams }: DirectoryPageProps) {
   await requirePermission("directory:view");
   const params = await searchParams;
@@ -39,9 +35,9 @@ export default async function DirectoryPage({ searchParams }: DirectoryPageProps
   const tCommon = await getTranslations("common");
 
   const filters = {
-    q: single(params.q),
-    departmentId: single(params.department),
-    locationId: single(params.location),
+    q: firstParamText(params.q),
+    departmentId: firstParamText(params.department),
+    locationId: firstParamText(params.location),
   };
   const [result, departments, locations] = await Promise.all([
     searchEmployees(filters, parsePageRequest(params, 24)),

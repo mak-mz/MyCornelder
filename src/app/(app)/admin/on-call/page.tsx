@@ -18,7 +18,8 @@ import {
   getRoster,
   listRosters,
 } from "@/modules/oncall/queries";
-import { formatWeekRange, rosterHighlights, toDateInput } from "@/modules/oncall/week";
+import { toDateInput } from "@/lib/format";
+import { formatWeekRange, rosterHighlights } from "@/modules/oncall/week";
 import { ContactsForm } from "./contacts-form";
 import { RosterForm, type RosterFormValues } from "./roster-form";
 
