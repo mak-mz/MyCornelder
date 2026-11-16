@@ -125,32 +125,64 @@ function HeadPhoto({
 function HeadName({ head, className }: { head: ChartHead | null; className?: string }) {
   const t = useTranslations("departments.organogram");
   return (
-    <span className={cn("block truncate text-xs", className)}>
+    <span className={cn("block text-xs", className)}>
       {head ? head.name : t("noHead")}
     </span>
   );
 }
 
 /** Support units shown as chips beside (under) a box. */
-function StaffChips({ parent, canManage }: { parent: ChartNode; canManage: boolean }) {
+function StaffChip({ unit, compact = false }: { unit: ChartNode; compact?: boolean }) {
+  if (compact) {
+    return (
+      <span className="border-border bg-surface relative flex max-w-[10rem] items-center gap-2 rounded-lg border py-1.5 pr-3 pl-1.5 text-xs leading-snug font-medium">
+        <HeadPhoto head={unit.head} size="xs" />
+        <span className="min-w-0">
+          <DepartmentLink node={unit} />
+          <span className="block">
+            <PeopleCount count={unit.memberCount} />
+          </span>
+        </span>
+      </span>
+    );
+  }
+  return (
+    <span className="border-border bg-surface relative flex items-center gap-2 rounded-full border py-1 pr-3 pl-1 text-xs font-medium">
+      <HeadPhoto head={unit.head} size="xs" />
+      <DepartmentLink node={unit} />
+      <PeopleCount count={unit.memberCount} />
+    </span>
+  );
+}
+
+/**
+ * Support units shown as chips under a box. With `besideOnWide`, the chips
+ * move beside the box on very wide screens (see `SideStaff`) and only the
+ * "add" link stays here.
+ */
+function StaffChips({
+  parent,
+  canManage,
+  besideOnWide = false,
+}: {
+  parent: ChartNode;
+  canManage: boolean;
+  besideOnWide?: boolean;
+}) {
   const t = useTranslations("departments.organogram");
   if (parent.staff.length === 0 && !canManage) return null;
+  const chipClass = besideOnWide ? "2xl:hidden" : undefined;
   return (
     <div className="mt-2">
       {parent.staff.length > 0 ? (
-        <p className="text-muted-foreground mb-1.5 text-center text-xs">
+        <p className={cn("text-muted-foreground mb-1.5 text-center text-xs", chipClass)}>
           {t("staffOf", { name: parent.name })}
         </p>
       ) : null}
       <ul className="flex flex-wrap items-center justify-center gap-2">
         {parent.staff.map((unit) => (
-          <li
-            key={unit.id}
-            className="border-border bg-surface flex items-center gap-2 rounded-full border py-1 pr-3 pl-1 text-xs font-medium"
-          >
-            <HeadPhoto head={unit.head} size="xs" />
-            <DepartmentLink node={unit} />
-            <PeopleCount count={unit.memberCount} />
+          <li key={unit.id} className={chipClass}>
+            <StaffChip unit={unit} />
           </li>
         ))}
         {canManage ? (
@@ -162,6 +194,59 @@ function StaffChips({ parent, canManage }: { parent: ChartNode; canManage: boole
           </li>
         ) : null}
       </ul>
+    </div>
+  );
+}
+
+/**
+ * Support units on one side of a box, joined to it by a line (very wide
+ * screens only, where there is room for them).
+ */
+function SideStaff({
+  units,
+  side,
+}: {
+  units: readonly ChartNode[];
+  side: "left" | "right";
+}) {
+  if (units.length === 0) return <div className="hidden 2xl:block" />;
+  return (
+    <div
+      className={cn("hidden 2xl:flex", side === "left" ? "justify-end" : "justify-start")}
+    >
+      <div className={cn("relative", side === "left" ? "pr-6" : "pl-6")}>
+        <span
+          aria-hidden="true"
+          className="bg-border absolute inset-x-0 top-1/2 h-0.5 -translate-y-1/2"
+        />
+        <ul className="relative flex items-center gap-4">
+          {units.map((unit) => (
+            <li key={unit.id}>
+              <StaffChip unit={unit} compact />
+            </li>
+          ))}
+        </ul>
+      </div>
+    </div>
+  );
+}
+
+/**
+ * The line from the top box to the units that report to it directly, drawn in
+ * the right-hand column: a corner level with the top box, then straight down.
+ */
+function Elbow({ corner = false }: { corner?: boolean }) {
+  return (
+    <div aria-hidden="true" className="relative hidden xl:block">
+      {corner ? (
+        <span className="bg-border absolute top-1/2 right-[calc(50%-1px)] -left-4 h-0.5 -translate-y-1/2" />
+      ) : null}
+      <span
+        className={cn(
+          "bg-border absolute bottom-0 left-1/2 w-0.5 -translate-x-1/2",
+          corner ? "top-1/2" : "top-0",
+        )}
+      />
     </div>
   );
 }
@@ -351,43 +436,58 @@ export function CompanyOrgChart({
         </button>
       </div>
 
-      <div className="border-border space-y-3 rounded-xl border p-4 lg:space-y-0 lg:p-6">
-        {/* Top box */}
-        <Link
-          href={`/departments/${root.slug}`}
-          className="bg-sidebar hover:bg-sidebar/90 mx-auto flex max-w-sm items-center gap-3 rounded-lg px-4 py-3 text-white shadow-sm"
-        >
-          <HeadPhoto head={root.head} size="md" onDark />
-          <span className="min-w-0">
-            <span className="block text-sm font-semibold">{root.name}</span>
-            <HeadName head={root.head} className="text-sm text-white/75" />
-          </span>
-        </Link>
-        {root.staff.length > 0 ? <StaffChips parent={root} canManage={false} /> : null}
-
-        {/* Deputy executive director(s) and the units beside them */}
-        {executives.map((executive) => (
-          <div key={executive.id}>
-            <Connector />
-            <div className="mx-auto max-w-3xl">
-              <div className="border-primary bg-info-soft text-primary mx-auto flex max-w-sm items-center gap-3 rounded-lg border px-4 py-2.5 text-sm font-semibold">
-                <HeadPhoto head={executive.head} />
-                <span className="min-w-0">
-                  <DepartmentLink node={executive} />
-                  <HeadName
-                    head={executive.head}
-                    className="text-muted-foreground font-normal"
-                  />
-                </span>
-              </div>
-              <StaffChips parent={executive} canManage={canManage} />
-            </div>
+      <div className="border-border rounded-xl border p-4 lg:p-6">
+        <div className="space-y-3 lg:space-y-0 xl:grid xl:grid-cols-[4fr_1fr] xl:gap-x-4">
+          {/* Row 1: the top box, with a line out to its direct reports */}
+          <div className="flex items-center">
+            <div aria-hidden="true" className="hidden flex-1 xl:block" />
+            <Link
+              href={`/departments/${root.slug}`}
+              className="bg-sidebar hover:bg-sidebar/90 mx-auto flex w-full max-w-sm shrink-0 items-center gap-3 rounded-lg px-4 py-3 text-white shadow-sm xl:mx-0"
+            >
+              <HeadPhoto head={root.head} size="md" onDark />
+              <span className="min-w-0">
+                <span className="block text-sm font-semibold">{root.name}</span>
+                <HeadName head={root.head} className="text-sm text-white/75" />
+              </span>
+            </Link>
+            <div aria-hidden="true" className="bg-border hidden h-0.5 flex-1 xl:block" />
           </div>
-        ))}
-        <Connector />
+          <Elbow corner />
 
-        {/* Directions, plus the units reporting to the top box */}
-        <div className="grid items-start gap-3 xl:grid-cols-[4fr_1fr] xl:gap-4">
+          {/* Row 2: the deputy executive director and the units beside them */}
+          <div>
+            {root.staff.length > 0 ? (
+              <StaffChips parent={root} canManage={false} />
+            ) : null}
+            {executives.map((executive) => {
+              const half = Math.ceil(executive.staff.length / 2);
+              return (
+                <div key={executive.id}>
+                  <Connector />
+                  <div className="grid items-center 2xl:grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)]">
+                    <SideStaff units={executive.staff.slice(0, half)} side="left" />
+                    <div className="border-primary bg-info-soft text-primary mx-auto flex w-full max-w-sm items-center gap-3 rounded-lg border px-4 py-2.5 text-sm font-semibold 2xl:w-72">
+                      <HeadPhoto head={executive.head} />
+                      <span className="min-w-0">
+                        <DepartmentLink node={executive} />
+                        <HeadName
+                          head={executive.head}
+                          className="text-muted-foreground font-normal"
+                        />
+                      </span>
+                    </div>
+                    <SideStaff units={executive.staff.slice(half)} side="right" />
+                  </div>
+                  <StaffChips parent={executive} canManage={canManage} besideOnWide />
+                </div>
+              );
+            })}
+            <Connector />
+          </div>
+          <Elbow />
+
+          {/* Row 3: the directions, and the units reporting to the top box */}
           <div className="space-y-2">
             <ul
               style={columnStyle}
@@ -399,7 +499,7 @@ export function CompanyOrgChart({
                   className={cn(
                     "relative",
                     // Desktop: a stub up to the bar that joins the directions.
-                    "lg:before:bg-border lg:pt-6 lg:before:absolute lg:before:top-0 lg:before:left-1/2 lg:before:h-6 lg:before:w-0.5",
+                    "lg:before:bg-border lg:pt-6 lg:before:absolute lg:before:top-0 lg:before:left-1/2 lg:before:h-6 lg:before:w-0.5 lg:before:-translate-x-1/2",
                     "lg:after:bg-border lg:after:absolute lg:after:top-0 lg:after:-right-2 lg:after:-left-2 lg:after:h-0.5",
                     "lg:first:after:left-1/2 lg:last:after:right-1/2",
                   )}
@@ -426,7 +526,7 @@ export function CompanyOrgChart({
               </div>
             ) : null}
           </div>
-          <div className="lg:pt-6">
+          <div className="xl:before:bg-border relative mt-3 xl:mt-0 xl:pt-6 xl:before:absolute xl:before:top-0 xl:before:left-1/2 xl:before:h-6 xl:before:w-0.5 xl:before:-translate-x-1/2">
             <UnitGroup
               variant="direct"
               title={t("directReports", { name: root.name })}
