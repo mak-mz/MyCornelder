@@ -1,5 +1,5 @@
 import { type Browser, type Page } from "@playwright/test";
-import { ADMIN_STORAGE_STATE, expect, test } from "./helpers";
+import { ADMIN_STORAGE_STATE, expect, passWelcome, test } from "./helpers";
 
 /**
  * Phase 4 journeys: user administration and the temporary-password lifecycle,
@@ -14,6 +14,7 @@ async function signIn(page: Page, email: string, password: string): Promise<void
   await page.getByLabel("E-mail").fill(email);
   await page.getByLabel("Palavra-passe").fill(password);
   await page.getByRole("button", { name: "Entrar" }).click();
+  await passWelcome(page);
 }
 
 async function anonymousPage(browser: Browser): Promise<Page> {

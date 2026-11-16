@@ -32,4 +32,16 @@ export const test = base.extend({
   },
 });
 
+/**
+ * After a successful sign-in the welcome screen may show a value or the
+ * mission and wait a few seconds so it can be read; "Continuar" skips that
+ * pause. Without a statement there is no button and the intranet opens alone.
+ */
+export async function passWelcome(page: Page): Promise<void> {
+  const welcome = page.getByRole("status").filter({ hasText: "A abrir a intranet" });
+  await expect(welcome).toBeVisible();
+  const proceed = welcome.getByRole("button", { name: "Continuar" });
+  if (await proceed.isVisible()) await proceed.click();
+}
+
 export { expect };
