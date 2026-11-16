@@ -23,15 +23,17 @@ interface SidebarNavProps {
 /**
  * Navigation list shared by the desktop sidebar and the mobile drawer. The
  * highlights scroll with the links: at the bottom when there is room, one
- * scroll away on short screens, so they never disappear.
+ * scroll away on short screens, so they never disappear. On short desktop
+ * screens the links tighten (`short` / `shorter` in globals.css) so the
+ * highlights fit without scrolling.
  */
 export function SidebarNav({ items, onNavigate, spotlight = null }: SidebarNavProps) {
   return (
-    <div className="flex-1 overflow-x-hidden overflow-y-auto px-3 py-2 lg:group-data-[sidebar=collapsed]/shell:px-2">
+    <div className="shorter:py-1.5 flex-1 overflow-x-hidden overflow-y-auto px-3 py-2 lg:group-data-[sidebar=collapsed]/shell:px-2">
       <div className="flex min-h-full flex-col">
         <NavLinks items={items} onNavigate={onNavigate} />
         {spotlight ? (
-          <div className="mt-auto pt-4 lg:group-data-[sidebar=collapsed]/shell:hidden">
+          <div className="short:pt-3 mt-auto pt-4 lg:group-data-[sidebar=collapsed]/shell:hidden">
             <SidebarSpotlight data={spotlight} />
           </div>
         ) : null}
@@ -58,7 +60,7 @@ function NavLinks({ items, onNavigate }: Pick<SidebarNavProps, "items" | "onNavi
                 aria-current={active ? "page" : undefined}
                 title={t(item.key)}
                 className={cn(
-                  "group flex items-center gap-3 rounded-md px-3 py-2 text-sm font-medium transition-colors lg:group-data-[sidebar=collapsed]/shell:justify-center lg:group-data-[sidebar=collapsed]/shell:px-0",
+                  "group short:py-1.5 short:text-[13px] shorter:py-1 flex items-center gap-3 rounded-md px-3 py-2 text-sm font-medium transition-colors lg:group-data-[sidebar=collapsed]/shell:justify-center lg:group-data-[sidebar=collapsed]/shell:px-0",
                   active
                     ? "bg-sidebar-active text-sidebar-active-foreground"
                     : "text-sidebar-foreground hover:bg-white/8 hover:text-white",
@@ -104,7 +106,7 @@ export function Sidebar({ items, spotlight = null }: SidebarProps) {
         {collapsed ? <Brand compact /> : <Brand width={140} />}
       </div>
       <SidebarNav items={items} spotlight={spotlight} />
-      <div className="border-sidebar-border text-sidebar-foreground/70 shrink-0 border-t px-5 py-4 text-[11px] leading-relaxed lg:group-data-[sidebar=collapsed]/shell:hidden">
+      <div className="border-sidebar-border text-sidebar-foreground/70 short:hidden shrink-0 border-t px-5 py-4 text-[11px] leading-relaxed lg:group-data-[sidebar=collapsed]/shell:hidden">
         <p>{t("company")}</p>
         <p>{t("tagline")}</p>
         <AppVersion className="text-sidebar-foreground/55 mt-2" />
@@ -115,7 +117,7 @@ export function Sidebar({ items, spotlight = null }: SidebarProps) {
         aria-expanded={!collapsed}
         aria-label={collapsed ? tNav("expandMenu") : tNav("collapseMenu")}
         title={collapsed ? tNav("expandMenu") : tNav("collapseMenu")}
-        className="border-sidebar-border text-sidebar-foreground/80 flex h-11 shrink-0 items-center justify-center gap-2 border-t text-xs hover:bg-white/8 hover:text-white"
+        className="border-sidebar-border text-sidebar-foreground/80 shorter:h-9 flex h-11 shrink-0 items-center justify-center gap-2 border-t text-xs hover:bg-white/8 hover:text-white"
       >
         {collapsed ? (
           <PanelLeftOpen className="size-[18px]" aria-hidden="true" />

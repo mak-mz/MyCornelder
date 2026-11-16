@@ -59,7 +59,7 @@ function CampaignSlide({ campaign }: { campaign: SpotlightData["campaigns"][numb
       <img
         src={campaign.imageUrl}
         alt=""
-        className="h-36 w-full rounded-md bg-white object-cover"
+        className="shorter:h-24 h-36 w-full rounded-md bg-white object-cover"
       />
       <p className="mt-2 line-clamp-2 text-sm font-medium text-white">{campaign.title}</p>
     </>
@@ -90,7 +90,7 @@ function CalendarSlide({ calendar }: { calendar: SpotlightData["calendar"] }) {
           <span key={i}>{name}</span>
         ))}
       </div>
-      <div className="mt-1 grid grid-cols-7 gap-y-0.5 text-center text-[11px]">
+      <div className="shorter:mt-0.5 shorter:gap-y-0 mt-1 grid grid-cols-7 gap-y-0.5 text-center text-[11px]">
         {Array.from({ length: leadingBlanks }, (_, i) => (
           <span key={`blank-${i}`} />
         ))}
@@ -104,7 +104,7 @@ function CalendarSlide({ calendar }: { calendar: SpotlightData["calendar"] }) {
               aria-current={isToday ? "date" : undefined}
               title={hasEvents ? t("eventDay") : undefined}
               className={cn(
-                "relative mx-auto inline-flex size-6 items-center justify-center rounded-full tabular-nums",
+                "shorter:size-5 relative mx-auto inline-flex size-6 items-center justify-center rounded-full tabular-nums",
                 isToday ? "bg-accent font-semibold text-white" : "text-white/80",
               )}
             >
@@ -124,7 +124,7 @@ function CalendarSlide({ calendar }: { calendar: SpotlightData["calendar"] }) {
       </div>
       <Link
         href="/events"
-        className="mt-1.5 inline-flex items-center gap-1 text-xs text-white/70 hover:text-white"
+        className="shorter:mt-1 mt-1.5 inline-flex items-center gap-1 text-xs text-white/70 hover:text-white"
       >
         {t("openCalendar")}
         <ArrowRight className="size-3" aria-hidden="true" />
@@ -142,7 +142,7 @@ function EmergencySlide({ contacts }: { contacts: SpotlightData["contacts"] }) {
           <a
             href={telHref(contact.phone)}
             aria-label={t("call", { label: contact.label })}
-            className="-mx-1.5 flex items-center justify-between gap-2 rounded px-1.5 py-1 text-xs hover:bg-white/8"
+            className="shorter:py-0.5 -mx-1.5 flex items-center justify-between gap-2 rounded px-1.5 py-1 text-xs hover:bg-white/8"
           >
             <span className="truncate text-white/80">{contact.label}</span>
             <span className="inline-flex shrink-0 items-center gap-1 font-semibold text-white tabular-nums">
@@ -236,7 +236,7 @@ export function SidebarSpotlight({ data }: { data: SpotlightData }) {
     <section
       aria-label={t("label")}
       aria-roledescription="carousel"
-      className="rounded-lg border border-white/10 bg-white/5 p-3"
+      className="shorter:p-2.5 rounded-lg border border-white/10 bg-white/5 p-3"
       onMouseEnter={() => setHovered(true)}
       onMouseLeave={() => setHovered(false)}
       onFocus={() => setFocused(true)}
@@ -244,7 +244,7 @@ export function SidebarSpotlight({ data }: { data: SpotlightData }) {
         if (!event.currentTarget.contains(event.relatedTarget)) setFocused(false);
       }}
     >
-      <div className="mb-2 flex items-center justify-between gap-2">
+      <div className="shorter:mb-1.5 mb-2 flex items-center justify-between gap-2">
         <h2 className="text-accent truncate text-xs font-semibold">{current.title}</h2>
         {total > 1 ? (
           <div className="flex shrink-0 items-center gap-1">
@@ -282,7 +282,7 @@ export function SidebarSpotlight({ data }: { data: SpotlightData }) {
           </div>
         ) : null}
       </div>
-      <div key={current.key} className="mc-fade h-[12.5rem]">
+      <div key={current.key} className="mc-fade shorter:h-40 h-[12.5rem]">
         {current.content}
       </div>
     </section>

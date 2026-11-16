@@ -1,6 +1,14 @@
 @import "tailwindcss";
 
 /*
+ * Desktop screens too short for the full side menu. `short` drops the footer
+ * and tightens the links; `shorter` also compacts the highlights widget, so it
+ * stays in view down to about 680px of window height.
+ */
+@custom-variant short (@media (min-width: 64rem) and (max-height: 1000px));
+@custom-variant shorter (@media (min-width: 64rem) and (max-height: 820px));
+
+/*
  * MyCornelder design tokens — aligned with the Cornelder de Moçambique
  * Look & Feel guide.
  *
