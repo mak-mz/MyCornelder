@@ -38,12 +38,24 @@ jobs:
             echo "::error::Set BACKUP_DATABASE_URL and BACKUP_PASSPHRASE in the repository secrets."
             exit 1
           fi
-          # Forgive a value pasted with quotes, spaces or a leading "psql".
-          url=$(printf '%s' "$DATABASE_URL" | tr -d '\r\n' | sed -E "s/^[[:space:]]*(psql[[:space:]]+)?[\"']?//; s/[\"']?[[:space:]]*$//")
+          # Forgive a value pasted with quotes, spaces, invisible characters
+          # copied from a web page (no-break space, zero-width space, BOM) or a
+          # leading "psql".
+          url=$(printf '%s' "$DATABASE_URL" \
+            | LC_ALL=C sed -e 's/\xC2\xA0//g' -e 's/\xE2\x80\x8B//g' -e 's/\xEF\xBB\xBF//g' \
+            | tr -d '\r\n\t' \
+            | sed -E "s/^[[:space:]]*(psql[[:space:]]+)?[\"']?//; s/[\"']?[[:space:]]*$//")
           case "$url" in
             postgres://*@*|postgresql://*@*) ;;
             *)
-              echo "::error::BACKUP_DATABASE_URL must be the Session pooler connection string, starting with postgresql:// (Supabase → Connect → Session pooler), with the real password in place of [YOUR-PASSWORD]."
+              # Say which part is wrong without printing any of the value.
+              yes_no() { if eval "$1"; then echo yes; else echo no; fi; }
+              echo "Length: ${#url} characters"
+              echo "Starts with postgresql:// or postgres://: $(yes_no 'case "$url" in postgres://*|postgresql://*) true;; *) false;; esac')"
+              echo "Contains @: $(yes_no 'case "$url" in *@*) true;; *) false;; esac')"
+              echo "Contains pooler.supabase.com: $(yes_no 'case "$url" in *pooler.supabase.com*) true;; *) false;; esac')"
+              echo "Other non-ASCII characters: $(printf '%s' "$url" | LC_ALL=C tr -d '\0-\177' | wc -c)"
+              echo "::error::BACKUP_DATABASE_URL must be the Session pooler connection string, starting with postgresql:// (Supabase → Connect → Direct → Session pooler), with the real password in place of [YOUR-PASSWORD]."
               exit 1
               ;;
           esac
