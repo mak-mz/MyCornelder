@@ -265,22 +265,38 @@ model PasswordResetToken {
 
 // ───────────────────────────── Organisation ─────────────────────────────
 
+/// Level of a department in the company org chart, top to bottom.
+enum DepartmentKind {
+  /// Managing director's office: the top of the chart.
+  BOARD
+  /// Deputy executive director: the directions hang below it.
+  EXECUTIVE
+  /// A direction (Direcção) with its sections.
+  DIRECTION
+  /// A section, office or team.
+  UNIT
+}
+
 model Department {
-  id          String       @id @default(cuid())
-  slug        String       @unique
+  id          String         @id @default(cuid())
+  slug        String         @unique
   name        String
   description String?
   parentId    String?
-  parent      Department?  @relation("DepartmentTree", fields: [parentId], references: [id], onDelete: SetNull)
-  children    Department[] @relation("DepartmentTree")
+  parent      Department?    @relation("DepartmentTree", fields: [parentId], references: [id], onDelete: SetNull)
+  children    Department[]   @relation("DepartmentTree")
   headId      String?
-  head        User?        @relation("DepartmentHead", fields: [headId], references: [id], onDelete: SetNull)
+  head        User?          @relation("DepartmentHead", fields: [headId], references: [id], onDelete: SetNull)
   email       String?
   phoneExt    String?
-  sortOrder   Int          @default(0)
-  isActive    Boolean      @default(true)
-  createdAt   DateTime     @default(now())
-  updatedAt   DateTime     @updatedAt
+  sortOrder   Int            @default(0)
+  isActive    Boolean        @default(true)
+  /// Box type in the company org chart.
+  kind        DepartmentKind @default(UNIT)
+  /// Shown beside its parent (support/advisory unit) instead of below it.
+  isStaff     Boolean        @default(false)
+  createdAt   DateTime       @default(now())
+  updatedAt   DateTime       @updatedAt
 
   members          EmployeeProfile[]
   roleAssignments  UserRole[]

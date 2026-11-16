@@ -2,6 +2,7 @@ import "server-only";
 import { db } from "@/lib/db";
 import { profilePhotoUrl } from "@/lib/photos";
 import { type OrgUnit, buildOrgTree } from "./org-tree";
+import type { DepartmentKind } from "./organogram";
 import { localize, localizeOne } from "@/modules/translations/service";
 
 export interface DepartmentListItem {
@@ -9,8 +10,16 @@ export interface DepartmentListItem {
   slug: string;
   name: string;
   description: string | null;
-  head: { userId: string; displayName: string; jobTitle: string | null } | null;
+  head: {
+    userId: string;
+    displayName: string;
+    jobTitle: string | null;
+    photoUrl: string | null;
+  } | null;
   memberCount: number;
+  parentId: string | null;
+  kind: DepartmentKind;
+  isStaff: boolean;
 }
 
 export async function listDepartments(): Promise<DepartmentListItem[]> {
@@ -22,6 +31,9 @@ export async function listDepartments(): Promise<DepartmentListItem[]> {
       slug: true,
       name: true,
       description: true,
+      parentId: true,
+      kind: true,
+      isStaff: true,
       head: {
         select: {
           profile: {
@@ -40,8 +52,18 @@ export async function listDepartments(): Promise<DepartmentListItem[]> {
     slug: row.slug,
     name: row.name,
     description: row.description,
-    head: row.head?.profile ?? null,
+    head: row.head?.profile
+      ? {
+          userId: row.head.profile.userId,
+          displayName: row.head.profile.displayName,
+          jobTitle: row.head.profile.jobTitle,
+          photoUrl: profilePhotoUrl(row.head.profile.userId, row.head.profile.photoKey),
+        }
+      : null,
     memberCount: row._count.members,
+    parentId: row.parentId,
+    kind: row.kind,
+    isStaff: row.isStaff,
   }));
 }
 

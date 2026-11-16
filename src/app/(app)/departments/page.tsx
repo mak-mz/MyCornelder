@@ -1,10 +1,14 @@
 import { Building2, Users } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
-import { getTranslations } from "next-intl/server";
+import { getLocale, getTranslations } from "next-intl/server";
+import { CompanyOrgChart } from "@/components/departments/company-org-chart";
 import { EmptyState } from "@/components/ui/empty-state";
 import { PageHeader } from "@/components/ui/page-header";
 import { requirePermission } from "@/lib/auth/principal";
+import { formatDate } from "@/lib/format";
+import { can } from "@/modules/authorization/policy";
+import { ORGANOGRAM_SOURCE, buildCompanyChart } from "@/modules/departments/organogram";
 import { listDepartments } from "@/modules/departments/queries";
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -13,15 +17,39 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 export default async function DepartmentsPage() {
-  await requirePermission("departments:view");
-  const [departments, t] = await Promise.all([
+  const user = await requirePermission("departments:view");
+  const [departments, t, locale] = await Promise.all([
     listDepartments(),
     getTranslations("departments"),
+    getLocale(),
   ]);
+  const chart = buildCompanyChart(
+    departments.map((department) => ({
+      ...department,
+      head: department.head
+        ? {
+            userId: department.head.userId,
+            name: department.head.displayName,
+            photoUrl: department.head.photoUrl,
+          }
+        : null,
+    })),
+  );
 
   return (
     <div className="space-y-6">
       <PageHeader title={t("title")} description={t("description")} />
+
+      {chart ? (
+        <CompanyOrgChart
+          root={chart}
+          basis={ORGANOGRAM_SOURCE.basis}
+          updatedOn={formatDate(ORGANOGRAM_SOURCE.updatedOn, locale)}
+          canManage={can(user.principal, "departments:manage")}
+        />
+      ) : null}
+
+      <h2 className="text-lg font-semibold">{t("organogram.allDepartments")}</h2>
 
       {departments.length === 0 ? (
         <EmptyState icon={Building2} title={t("empty")} />

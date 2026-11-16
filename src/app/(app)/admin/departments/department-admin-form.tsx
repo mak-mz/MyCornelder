@@ -12,6 +12,7 @@ import { Select } from "@/components/ui/select";
 import { Textarea } from "@/components/ui/textarea";
 import type { ActionResult } from "@/lib/actions";
 import { saveDepartmentAction } from "@/modules/admin/actions";
+import { DEPARTMENT_KINDS, type DepartmentKind } from "@/modules/departments/organogram";
 
 export interface DepartmentAdminValues {
   id?: string;
@@ -23,6 +24,8 @@ export interface DepartmentAdminValues {
   phoneExt: string;
   sortOrder: number;
   isActive: boolean;
+  kind: DepartmentKind;
+  isStaff: boolean;
 }
 
 interface Option {
@@ -73,6 +76,29 @@ export function DepartmentAdminForm({
               ))}
           </Select>
         </FormField>
+        <FormField
+          id="kind"
+          label={t("fields.kind")}
+          hint={t("kindHint")}
+          errors={errors?.kind}
+        >
+          <Select id="kind" name="kind" defaultValue={values.kind}>
+            {DEPARTMENT_KINDS.map((kind) => (
+              <option key={kind} value={kind}>
+                {t(`kinds.${kind}`)}
+              </option>
+            ))}
+          </Select>
+        </FormField>
+        <div className="flex items-end">
+          <Checkbox
+            id="isStaff"
+            name="isStaff"
+            defaultChecked={values.isStaff}
+            label={t("fields.isStaff")}
+            description={t("isStaffHint")}
+          />
+        </div>
         <FormField id="headId" label={t("fields.head")} errors={errors?.headId}>
           <Select id="headId" name="headId" defaultValue={values.headId}>
             <option value="">—</option>

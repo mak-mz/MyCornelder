@@ -260,6 +260,21 @@
         "forbidden": "You may not manage this department's brigades.",
         "generic": "Could not save. Please try again."
       }
+    },
+    "organogram": {
+      "title": "Org chart",
+      "summary": "Click a direction to see its sections.",
+      "staffOf": "Alongside the {name}",
+      "directReports": "Report directly to the {name}",
+      "sections": "{count, plural, =0 {No sections} one {# section} other {# sections}}",
+      "noSections": "No sections yet.",
+      "openDirection": "Open the direction's page",
+      "addSection": "Add section",
+      "addDirection": "Add direction",
+      "addStaff": "Add support unit",
+      "basis": "Source: {basis}, org chart of {date}. The ICT and Cyber Security Direction no longer exists: ICT, the Cyber Security Office and Application Development report directly to the Managing Director. DASSO reports to the Deputy Executive Director.",
+      "allDepartments": "All departments",
+      "noHead": "Head not set yet"
     }
   },
   "news": {
@@ -1091,7 +1106,9 @@
         "phoneExt": "Extension",
         "sortOrder": "Order",
         "description": "Description",
-        "isActive": "Active"
+        "isActive": "Active",
+        "kind": "Place in the org chart",
+        "isStaff": "Support unit"
       },
       "delete": {
         "title": "Delete department",
@@ -1101,7 +1118,16 @@
         "done": "Department deleted.",
         "inUse": "Cannot delete: content is aimed at this department ({articles} news, {documents} documents, {events} events, {services} services). Change the audience of that content first.",
         "error": "Could not delete. Please try again."
-      }
+      },
+      "kinds": {
+        "BOARD": "Top (Managing Director)",
+        "EXECUTIVE": "Executive direction",
+        "DIRECTION": "Direction",
+        "UNIT": "Section, office or unit"
+      },
+      "kindHint": "Together with the parent department, decides where the box appears in the org chart.",
+      "isStaffHint": "Shown beside the parent department (like the Legal Office) instead of below it.",
+      "cycleParent": "This parent department sits below this department."
     },
     "settings": {
       "title": "Settings",

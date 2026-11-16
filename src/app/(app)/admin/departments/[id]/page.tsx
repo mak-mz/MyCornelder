@@ -6,11 +6,18 @@ import { PageHeader } from "@/components/ui/page-header";
 import { requirePermission } from "@/lib/auth/principal";
 import { db } from "@/lib/db";
 import { listManagerOptions } from "@/modules/admin/users/queries";
+import { firstParam } from "@/lib/search-params";
+import { DEPARTMENT_KINDS, type DepartmentKind } from "@/modules/departments/organogram";
 import { DeleteDepartmentButton } from "../delete-department-button";
 import { DepartmentAdminForm } from "../department-admin-form";
 
 interface DepartmentAdminPageProps {
   params: Promise<{ id: string }>;
+  searchParams: Promise<Record<string, string | string[] | undefined>>;
+}
+
+function isKind(value: string | undefined): value is DepartmentKind {
+  return DEPARTMENT_KINDS.some((kind) => kind === value);
 }
 
 export async function generateMetadata({
@@ -27,8 +34,14 @@ export async function generateMetadata({
 }
 
 /** Handles both /admin/departments/new and /admin/departments/:id. */
-export default async function DepartmentAdminPage({ params }: DepartmentAdminPageProps) {
+export default async function DepartmentAdminPage({
+  params,
+  searchParams,
+}: DepartmentAdminPageProps) {
   const { id } = await params;
+  // "Add here" links in the org chart open the form already placed.
+  const query = await searchParams;
+  const placedKind = firstParam(query.kind);
   await requirePermission("departments:manage");
   const isNew = id === "new";
   const [t, department, departments, people] = await Promise.all([
@@ -41,6 +54,14 @@ export default async function DepartmentAdminPage({ params }: DepartmentAdminPag
     listManagerOptions(),
   ]);
   if (!isNew && !department) notFound();
+  // A department added from the org chart goes to the end of its group.
+  const placedParentId = isNew ? (firstParam(query.parentId) ?? null) : null;
+  const lastSibling = placedParentId
+    ? await db.department.aggregate({
+        where: { parentId: placedParentId },
+        _max: { sortOrder: true },
+      })
+    : null;
   const memberCount = department
     ? await db.employeeProfile.count({ where: { departmentId: department.id } })
     : 0;
@@ -53,12 +74,16 @@ export default async function DepartmentAdminPage({ params }: DepartmentAdminPag
           id: department?.id,
           name: department?.name ?? "",
           description: department?.description ?? "",
-          parentId: department?.parentId ?? "",
+          parentId: department
+            ? (department.parentId ?? "")
+            : (firstParam(query.parentId) ?? ""),
           headId: department?.headId ?? "",
           email: department?.email ?? "",
           phoneExt: department?.phoneExt ?? "",
-          sortOrder: department?.sortOrder ?? 0,
+          sortOrder: department?.sortOrder ?? (lastSibling?._max.sortOrder ?? -1) + 1,
           isActive: department?.isActive ?? true,
+          kind: department?.kind ?? (isKind(placedKind) ? placedKind : "UNIT"),
+          isStaff: department?.isStaff ?? firstParam(query.staff) === "1",
         }}
         departments={departments}
         people={people.map((person) => ({ id: person.userId, name: person.displayName }))}

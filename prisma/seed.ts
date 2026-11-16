@@ -7,7 +7,7 @@
 import { resolveDatabaseUrls } from "../src/lib/database-url";
 import "dotenv/config";
 import { PrismaPg } from "@prisma/adapter-pg";
-import { PrismaClient } from "../src/generated/prisma/client";
+import { type DepartmentKind, PrismaClient } from "../src/generated/prisma/client";
 import { hashPassword } from "../src/lib/auth/password";
 import {
   PERMISSIONS,
@@ -58,16 +58,88 @@ const LOCATIONS = [
   { slug: "portao-08", name: "Portão 08", city: "Beira" },
 ];
 
-const DEPARTMENTS = [
-  { slug: "direccao", name: "Direcção Executiva", sortOrder: 0 },
-  { slug: "operacoes", name: "Operações Portuárias", sortOrder: 1 },
-  { slug: "comercial", name: "Comercial e Marketing", sortOrder: 2 },
-  { slug: "financas", name: "Finanças", sortOrder: 3 },
-  { slug: "recursos-humanos", name: "Recursos Humanos", sortOrder: 4 },
-  { slug: "tecnologias", name: "Tecnologias de Informação", sortOrder: 5 },
-  { slug: "hse", name: "Saúde, Segurança e Ambiente", sortOrder: 6 },
-  { slug: "engenharia", name: "Engenharia e Manutenção", sortOrder: 7 },
-  { slug: "comunicacao", name: "Comunicação Corporativa", sortOrder: 8 },
+/**
+ * Departments in org chart order (Organograma, 04/11/2026). `parent` is the
+ * slug of the department above; it must come earlier in the list.
+ */
+const DEPARTMENTS: {
+  slug: string;
+  name: string;
+  sortOrder: number;
+  kind: DepartmentKind;
+  parent?: string;
+  isStaff?: boolean;
+}[] = [
+  {
+    slug: "administrador-delegado",
+    name: "Administrador Delegado",
+    sortOrder: 0,
+    kind: "BOARD",
+  },
+  {
+    slug: "direccao",
+    name: "Director Executivo Adjunto",
+    sortOrder: 0,
+    kind: "EXECUTIVE",
+    parent: "administrador-delegado",
+  },
+  {
+    slug: "hse",
+    name: "Ambiente, Saúde e Segurança Ocupacional",
+    sortOrder: 2,
+    kind: "UNIT",
+    parent: "direccao",
+    isStaff: true,
+  },
+  {
+    slug: "financas",
+    name: "Direcção de Finanças e Contabilidade",
+    sortOrder: 1,
+    kind: "DIRECTION",
+    parent: "direccao",
+  },
+  {
+    slug: "comercial",
+    name: "Direcção Comercial",
+    sortOrder: 2,
+    kind: "DIRECTION",
+    parent: "direccao",
+  },
+  {
+    slug: "comunicacao",
+    name: "Marketing e Comunicação",
+    sortOrder: 2,
+    kind: "UNIT",
+    parent: "comercial",
+  },
+  {
+    slug: "recursos-humanos",
+    name: "Direcção de Recursos Humanos",
+    sortOrder: 3,
+    kind: "DIRECTION",
+    parent: "direccao",
+  },
+  {
+    slug: "operacoes",
+    name: "Direcção de Operações",
+    sortOrder: 4,
+    kind: "DIRECTION",
+    parent: "direccao",
+  },
+  {
+    slug: "engenharia",
+    name: "Manutenção",
+    sortOrder: 3,
+    kind: "UNIT",
+    parent: "operacoes",
+  },
+  {
+    slug: "tecnologias",
+    name: "Tecnologias de Informação e Comunicação (ICT)",
+    sortOrder: 2,
+    kind: "UNIT",
+    parent: "administrador-delegado",
+  },
 ];
 
 const EMPLOYEES: SeedEmployee[] = [
@@ -225,10 +297,12 @@ async function seedOrganisation(): Promise<{
 
   const departments = new Map<string, string>();
   for (const department of DEPARTMENTS) {
+    const { parent, ...fields } = department;
+    // Existing departments are left as administrators arranged them.
     const row = await db.department.upsert({
       where: { slug: department.slug },
-      update: { name: department.name, sortOrder: department.sortOrder },
-      create: department,
+      update: {},
+      create: { ...fields, parentId: parent ? (departments.get(parent) ?? null) : null },
     });
     departments.set(department.slug, row.id);
   }

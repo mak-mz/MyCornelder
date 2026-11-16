@@ -260,6 +260,21 @@
         "forbidden": "Não tem permissão para gerir as brigadas deste departamento.",
         "generic": "Não foi possível guardar. Tente novamente."
       }
+    },
+    "organogram": {
+      "title": "Organograma",
+      "summary": "Clique numa direcção para ver as suas secções.",
+      "staffOf": "Junto do {name}",
+      "directReports": "Reportam directamente ao {name}",
+      "sections": "{count, plural, =0 {Sem secções} one {# secção} other {# secções}}",
+      "noSections": "Ainda sem secções.",
+      "openDirection": "Abrir página da direcção",
+      "addSection": "Adicionar secção",
+      "addDirection": "Adicionar direcção",
+      "addStaff": "Adicionar unidade de apoio",
+      "basis": "Base: {basis}, organograma de {date}. Já não existe a Direcção de TIC e Segurança Cibernética: o ICT, o Gabinete de Segurança Cibernética e o Desenvolvimento de Aplicações reportam directamente ao Administrador Delegado. O DASSO reporta ao Director Executivo Adjunto.",
+      "allDepartments": "Todos os departamentos",
+      "noHead": "Responsável por definir"
     }
   },
   "news": {
@@ -1091,7 +1106,9 @@
         "phoneExt": "Extensão",
         "sortOrder": "Ordem",
         "description": "Descrição",
-        "isActive": "Activo"
+        "isActive": "Activo",
+        "kind": "Lugar no organograma",
+        "isStaff": "Unidade de apoio"
       },
       "delete": {
         "title": "Apagar departamento",
@@ -1101,7 +1118,16 @@
         "done": "Departamento apagado.",
         "inUse": "Não é possível apagar: há conteúdos dirigidos a este departamento ({articles} notícias, {documents} documentos, {events} eventos, {services} serviços). Altere o público desses conteúdos primeiro.",
         "error": "Não foi possível apagar. Tente novamente."
-      }
+      },
+      "kinds": {
+        "BOARD": "Topo (Administrador Delegado)",
+        "EXECUTIVE": "Direcção executiva",
+        "DIRECTION": "Direcção",
+        "UNIT": "Secção, gabinete ou unidade"
+      },
+      "kindHint": "Com o departamento superior, decide onde a caixa aparece no organograma.",
+      "isStaffHint": "Aparece ao lado do departamento superior (como o Gabinete Jurídico), em vez de por baixo.",
+      "cycleParent": "Este departamento superior está por baixo deste departamento."
     },
     "settings": {
       "title": "Definições",

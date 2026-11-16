@@ -24,6 +24,7 @@ import {
   saveBooleanSettings,
 } from "@/modules/settings/service";
 import { translateAfterSave } from "@/modules/translations/service";
+import { DEPARTMENT_KINDS, createsCycle } from "@/modules/departments/organogram";
 
 const checkbox = z.preprocess((value) => value === "on" || value === true, z.boolean());
 const optionalText = (max: number) =>
@@ -112,6 +113,8 @@ const departmentSchema = z.object({
   phoneExt: optionalText(10),
   sortOrder: z.coerce.number().int().min(0).max(9999).default(0),
   isActive: checkbox,
+  kind: z.enum(DEPARTMENT_KINDS).default("UNIT"),
+  isStaff: checkbox,
 });
 
 export async function saveDepartmentAction(
@@ -125,6 +128,13 @@ export async function saveDepartmentAction(
   const { departmentId, ...data } = parsed.data;
   if (departmentId && data.parentId === departmentId) {
     return failure(t("invalid"), { parentId: [t("selfParent")] });
+  }
+  if (departmentId && data.parentId) {
+    const rows = await db.department.findMany({ select: { id: true, parentId: true } });
+    const parents = new Map(rows.map((row) => [row.id, row.parentId]));
+    if (createsCycle(departmentId, data.parentId, parents)) {
+      return failure(t("invalid"), { parentId: [t("cycleParent")] });
+    }
   }
 
   try {
