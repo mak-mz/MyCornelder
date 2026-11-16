@@ -2,7 +2,10 @@
  * Development seed. Idempotent: every write is an upsert keyed on a stable
  * slug/key/e-mail, so it can be re-run safely.
  *
- * Credentials come from SEED_* environment variables (see .env.example).
+ * The first administrator's credentials come from SEED_ADMIN_EMAIL and
+ * SEED_ADMIN_PASSWORD (see .env.example). Employee accounts get a random
+ * temporary password nobody knows: an administrator issues a new one from
+ * Admin → Users when the person needs to sign in.
  */
 import { resolveDatabaseUrls } from "../src/lib/database-url";
 import "dotenv/config";
@@ -13,6 +16,7 @@ import {
   PrismaClient,
 } from "../src/generated/prisma/client";
 import { hashPassword } from "../src/lib/auth/password";
+import { generateTemporaryPassword } from "../src/lib/auth/temporary-password";
 import {
   PERMISSIONS,
   ROLES,
@@ -27,11 +31,8 @@ if (!connectionString) {
 
 const adminEmail = process.env.SEED_ADMIN_EMAIL;
 const adminPassword = process.env.SEED_ADMIN_PASSWORD;
-const defaultPassword = process.env.SEED_DEFAULT_PASSWORD;
-if (!adminEmail || !adminPassword || !defaultPassword) {
-  throw new Error(
-    "SEED_ADMIN_EMAIL, SEED_ADMIN_PASSWORD and SEED_DEFAULT_PASSWORD are required.",
-  );
+if (!adminEmail || !adminPassword) {
+  throw new Error("SEED_ADMIN_EMAIL and SEED_ADMIN_PASSWORD are required.");
 }
 
 const db = new PrismaClient({ adapter: new PrismaPg({ connectionString }) });
@@ -333,13 +334,15 @@ async function upsertUser(input: UserSeedInput): Promise<string> {
     hireDate: input.hireDate ? new Date(input.hireDate) : null,
   };
 
-  // An existing account keeps its password and status: re-running the seed
-  // must never reset people to the seed password or reactivate leavers. A new
-  // account gets the seed password as a temporary one, to change at first login.
+  // An existing account is left as it is: re-running the seed must never reset
+  // people to the seed password, reactivate leavers or undo profile edits made
+  // in the app (job title, department, extension…). It only adds a missing
+  // profile. A new account gets the seed password as a temporary one, to
+  // change at first login.
   const user = await db.user.upsert({
     where: { email: input.email },
     update: {
-      profile: { upsert: { update: profile, create: profile } },
+      profile: { upsert: { update: {}, create: profile } },
     },
     create: {
       email: input.email,
@@ -390,7 +393,7 @@ async function seedUsers(
     const departmentId = departments.get(employee.department) ?? null;
     const id = await upsertUser({
       email: employee.email,
-      password: defaultPassword!,
+      password: generateTemporaryPassword(),
       firstName: employee.firstName,
       lastName: employee.lastName,
       jobTitle: employee.jobTitle,
