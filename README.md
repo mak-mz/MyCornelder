@@ -56,7 +56,6 @@ Fill in `.env`:
 | `AUTH_SECRET`                                | `openssl rand -base64 32`                                                                                    |
 | `AUTH_URL`                                   | Public origin, e.g. `http://localhost:3000`                                                                  |
 | `SEED_ADMIN_EMAIL` / `SEED_ADMIN_PASSWORD`   | First System Administrator created by the seed                                                               |
-| `SEED_DEFAULT_PASSWORD`                      | Password for the sample employees                                                                            |
 | `SUPABASE_URL` / `SUPABASE_SERVICE_ROLE_KEY` | Private object storage for documents (Project Settings → API). Optional: uploads stay disabled until set     |
 | `ANTHROPIC_API_KEY`                          | Optional. Turns on automatic English translation of content; without it content stays Portuguese until typed |
 
