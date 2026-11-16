@@ -38,12 +38,31 @@ jobs:
             echo "::error::Set BACKUP_DATABASE_URL and BACKUP_PASSPHRASE in the repository secrets."
             exit 1
           fi
+          # Forgive a value pasted with quotes, spaces or a leading "psql".
+          url=$(printf '%s' "$DATABASE_URL" | tr -d '\r\n' | sed -E "s/^[[:space:]]*(psql[[:space:]]+)?[\"']?//; s/[\"']?[[:space:]]*$//")
+          case "$url" in
+            postgres://*@*|postgresql://*@*) ;;
+            *)
+              echo "::error::BACKUP_DATABASE_URL must be the Session pooler connection string, starting with postgresql:// (Supabase → Connect → Session pooler), with the real password in place of [YOUR-PASSWORD]."
+              exit 1
+              ;;
+          esac
+          if printf '%s' "$url" | grep -q 'YOUR-PASSWORD'; then
+            echo "::error::BACKUP_DATABASE_URL still contains [YOUR-PASSWORD]; put the database password there."
+            exit 1
+          fi
+          echo "::add-mask::$url"
+          {
+            echo "BACKUP_URL<<__URL__"
+            echo "$url"
+            echo "__URL__"
+          } >> "$GITHUB_ENV"
 
       - name: Dump the database
         run: |
           echo "STAMP=$(date -u +%Y-%m-%dT%H%MZ)" >> "$GITHUB_ENV"
-          # The URL goes in as an environment variable, never on a command line.
-          docker run --rm -e DATABASE_URL "$POSTGRES_IMAGE" sh -c \
+          # The cleaned URL goes in as an environment variable, never on a command line.
+          DATABASE_URL="$BACKUP_URL" docker run --rm -e DATABASE_URL "$POSTGRES_IMAGE" sh -c \
             'pg_dump --dbname="$DATABASE_URL" --schema=public --format=custom --compress=9 --no-owner --no-privileges' \
             > backup.dump
           size=$(stat -c %s backup.dump)
