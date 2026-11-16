@@ -307,6 +307,8 @@ async function seedOrganisation(): Promise<{
 interface UserSeedInput {
   email: string;
   password: string;
+  /** The first administrator chose their password; employees get a temporary one. */
+  mustChangePassword: boolean;
   firstName: string;
   lastName: string;
   jobTitle: string;
@@ -347,7 +349,7 @@ async function upsertUser(input: UserSeedInput): Promise<string> {
     create: {
       email: input.email,
       passwordHash,
-      mustChangePassword: true,
+      mustChangePassword: input.mustChangePassword,
       status: "ACTIVE",
       profile: { create: profile },
     },
@@ -380,6 +382,7 @@ async function seedUsers(
   const adminId = await upsertUser({
     email: adminEmail!,
     password: adminPassword!,
+    mustChangePassword: false,
     firstName: "Administrador",
     lastName: "MyCornelder",
     jobTitle: "Administrador de Sistema",
@@ -394,6 +397,7 @@ async function seedUsers(
     const id = await upsertUser({
       email: employee.email,
       password: generateTemporaryPassword(),
+      mustChangePassword: true,
       firstName: employee.firstName,
       lastName: employee.lastName,
       jobTitle: employee.jobTitle,
