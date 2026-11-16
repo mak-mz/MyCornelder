@@ -494,6 +494,13 @@
     "manageTitle": "Event management",
     "manageDescription": "Drafts, published events and archive.",
     "manageEmpty": "No events yet.",
+    "columns": {
+      "title": "Event",
+      "status": "Status",
+      "when": "When",
+      "department": "Department",
+      "going": "Going"
+    },
     "newEvent": "New event",
     "newEventDescription": "The event is created as a draft; publish it to notify the audience.",
     "upcoming": "Upcoming",

@@ -494,6 +494,13 @@
     "manageTitle": "Gestão de eventos",
     "manageDescription": "Rascunhos, eventos publicados e arquivo.",
     "manageEmpty": "Ainda não há eventos.",
+    "columns": {
+      "title": "Evento",
+      "status": "Estado",
+      "when": "Quando",
+      "department": "Departamento",
+      "going": "Confirmados"
+    },
     "newEvent": "Novo evento",
     "newEventDescription": "O evento é criado como rascunho; publique-o para notificar a audiência.",
     "upcoming": "Próximos",

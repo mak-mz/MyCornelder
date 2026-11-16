@@ -3,6 +3,7 @@ import { db } from "@/lib/db";
 import { ForbiddenError, type Principal, can } from "@/modules/authorization/policy";
 import type { PermissionKey } from "@/modules/authorization/permissions";
 import { type MediaBox, MediaValidationError, prepareMedia } from "./process";
+import { createMediaCache } from "./serving-cache";
 
 /**
  * Where an upload will be used. Each purpose fixes who may upload, the size
@@ -130,13 +131,24 @@ export interface ServedMedia {
   isPublic: boolean;
 }
 
-export async function getMediaForServing(id: string): Promise<ServedMedia | null> {
+/** Up to 48 MB of recently served assets per server instance, for 10 minutes. */
+const servingCache = createMediaCache<ServedMedia>((media) => media.data.byteLength, {
+  maxBytes: 48 * 1024 * 1024,
+  ttlMs: 10 * 60 * 1000,
+});
+
+async function loadMediaForServing(id: string): Promise<ServedMedia | null> {
   const asset = await db.mediaAsset.findUnique({
     where: { id },
     select: { data: true, mimeType: true, isPublic: true },
   });
   if (!asset?.data) return null;
   return { data: asset.data, mimeType: asset.mimeType, isPublic: asset.isPublic };
+}
+
+/** Bytes and serving flags of an asset; repeat requests skip the database. */
+export async function getMediaForServing(id: string): Promise<ServedMedia | null> {
+  return servingCache.get(id, () => loadMediaForServing(id));
 }
 
 /** Kind of each asset, so pages render <img> or <video> correctly. */
