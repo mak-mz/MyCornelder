@@ -4,6 +4,7 @@ import { type PageRequest, type Paginated, buildPageMeta } from "@/lib/paginatio
 import type { Principal } from "@/modules/authorization/policy";
 import type { Prisma } from "@/generated/prisma/client";
 import { profilePhotoUrl } from "@/lib/photos";
+import { localize } from "@/modules/translations/service";
 import { visibleFields } from "./privacy";
 
 export interface DirectoryFilters {
@@ -119,6 +120,8 @@ export interface EmployeeDetail extends EmployeeSummary {
   hireDate: Date | null;
   manager: PersonLink | null;
   reports: PersonLink[];
+  /** Departments this person heads; one person can head several. */
+  leads: { slug: string; name: string }[];
 }
 
 /** Loads a profile with privacy rules applied for the viewer. */
@@ -156,6 +159,11 @@ export async function getEmployeeDetail(
             select: { userId: true, displayName: true, jobTitle: true, photoKey: true },
             orderBy: { lastName: "asc" },
           },
+          headOfDepartments: {
+            where: { isActive: true },
+            select: { id: true, slug: true, name: true },
+            orderBy: [{ sortOrder: "asc" }, { name: "asc" }],
+          },
         },
       },
     },
@@ -163,6 +171,7 @@ export async function getEmployeeDetail(
   if (!row) return null;
 
   const visibility = visibleFields(row, viewer);
+  const leads = await localize("department", row.user.headOfDepartments);
   return {
     ...toSummary(row),
     firstName: row.firstName,
@@ -175,6 +184,7 @@ export async function getEmployeeDetail(
     hireDate: visibility.hireDate ? row.hireDate : null,
     manager: row.manager?.profile ? toPersonLink(row.manager.profile) : null,
     reports: row.user.managedReports.map(toPersonLink),
+    leads: leads.map((department) => ({ slug: department.slug, name: department.name })),
   };
 }
 

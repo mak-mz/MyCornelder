@@ -265,16 +265,19 @@ model PasswordResetToken {
 
 // ───────────────────────────── Organisation ─────────────────────────────
 
-/// Level of a department in the company org chart, top to bottom.
+/// Box type of a department in the company org chart.
 enum DepartmentKind {
-  /// Managing director's office: the top of the chart.
-  BOARD
-  /// Deputy executive director: the directions hang below it.
-  EXECUTIVE
   /// A direction (Direcção) with its sections.
   DIRECTION
   /// A section, office or team.
   UNIT
+}
+
+/// Positions at the top of the org chart, held by people (not departments).
+/// Their holders are in the "orgChart.positions" setting.
+enum OrgPosition {
+  MANAGING_DIRECTOR
+  DEPUTY_DIRECTOR
 }
 
 model Department {
@@ -295,6 +298,8 @@ model Department {
   kind        DepartmentKind @default(UNIT)
   /// Shown beside its parent (support/advisory unit) instead of below it.
   isStaff     Boolean        @default(false)
+  /// For a top-level department: the position it reports to.
+  reportsTo   OrgPosition?
   createdAt   DateTime       @default(now())
   updatedAt   DateTime       @updatedAt
 

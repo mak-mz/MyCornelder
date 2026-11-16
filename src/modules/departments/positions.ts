@@ -1,0 +1,68 @@
+import "server-only";
+import { writeAudit } from "@/lib/audit";
+import { db } from "@/lib/db";
+import { profilePhotoUrl } from "@/lib/photos";
+import { type ChartPerson, ORG_POSITIONS, type OrgPosition } from "./organogram";
+import { type PositionHolderIds, parsePositionHolders } from "./position-holders";
+
+/** Setting that records who holds each org chart position. */
+const SETTING_KEY = "orgChart.positions";
+
+export async function getPositionHolderIds(): Promise<PositionHolderIds> {
+  const row = await db.setting.findUnique({ where: { key: SETTING_KEY } });
+  return parsePositionHolders(row?.value);
+}
+
+/**
+ * The people holding the positions, with their current photo. A holder who
+ * has left (inactive or deleted) shows as "to be defined".
+ */
+export async function getPositionHolders(): Promise<
+  Record<OrgPosition, ChartPerson | null>
+> {
+  const ids = await getPositionHolderIds();
+  const userIds = ORG_POSITIONS.map((position) => ids[position]).filter(
+    (id): id is string => id !== null,
+  );
+  const profiles =
+    userIds.length === 0
+      ? []
+      : await db.employeeProfile.findMany({
+          where: { userId: { in: userIds }, user: { status: "ACTIVE", deletedAt: null } },
+          select: { userId: true, displayName: true, photoKey: true },
+        });
+  const byId = new Map(
+    profiles.map((profile) => [
+      profile.userId,
+      {
+        userId: profile.userId,
+        name: profile.displayName,
+        photoUrl: profilePhotoUrl(profile.userId, profile.photoKey),
+      },
+    ]),
+  );
+  return Object.fromEntries(
+    ORG_POSITIONS.map((position) => {
+      const id = ids[position];
+      return [position, id ? (byId.get(id) ?? null) : null];
+    }),
+  ) as Record<OrgPosition, ChartPerson | null>;
+}
+
+export async function savePositionHolders(
+  actorId: string,
+  holders: PositionHolderIds,
+): Promise<void> {
+  await db.setting.upsert({
+    where: { key: SETTING_KEY },
+    update: { value: holders, updatedById: actorId },
+    create: { key: SETTING_KEY, value: holders, updatedById: actorId },
+  });
+  await writeAudit({
+    actorId,
+    action: "orgChart.positions.update",
+    entityType: "Setting",
+    entityId: SETTING_KEY,
+    metadata: holders,
+  });
+}

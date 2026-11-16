@@ -13,23 +13,27 @@ import { type CSSProperties, useId, useState } from "react";
 import { Avatar } from "@/components/ui/avatar";
 import { cn } from "@/lib/utils";
 import {
-  type ChartHead,
   type ChartNode,
+  type ChartPerson,
+  type CompanyChart,
   type DepartmentKind,
-  chartAreas,
+  type OrgPosition,
   flattenUnits,
 } from "@/modules/departments/organogram";
 
 /** Key of the group of units that report to the top box. */
 const DIRECT_REPORTS = "direct-reports";
 
+/** Where a new department goes: under a department, or under a position. */
+type Placement = { parentId: string } | { reportsTo: OrgPosition };
+
 /** Link to the "new department" form, already placed in the chart. */
 function newDepartmentHref(
-  parentId: string,
+  placement: Placement,
   kind: DepartmentKind,
   staff = false,
 ): string {
-  const params = new URLSearchParams({ parentId, kind });
+  const params = new URLSearchParams({ ...placement, kind });
   if (staff) params.set("staff", "1");
   return `/admin/departments/new?${params.toString()}`;
 }
@@ -88,7 +92,7 @@ function HeadPhoto({
   size = "sm",
   onDark = false,
 }: {
-  head: ChartHead | null;
+  head: ChartPerson | null;
   size?: keyof typeof PHOTO_SIZES;
   onDark?: boolean;
 }) {
@@ -122,7 +126,7 @@ function HeadPhoto({
 }
 
 /** The head's name, or "to be defined". */
-function HeadName({ head, className }: { head: ChartHead | null; className?: string }) {
+function HeadName({ head, className }: { head: ChartPerson | null; className?: string }) {
   const t = useTranslations("departments.organogram");
   return (
     <span className={cn("block text-xs", className)}>
@@ -161,26 +165,29 @@ function StaffChip({ unit, compact = false }: { unit: ChartNode; compact?: boole
  * "add" link stays here.
  */
 function StaffChips({
-  parent,
+  title,
+  units,
   canManage,
   besideOnWide = false,
 }: {
-  parent: ChartNode;
+  /** The box the units support, for the caption. */
+  title: string;
+  units: readonly ChartNode[];
   canManage: boolean;
   besideOnWide?: boolean;
 }) {
   const t = useTranslations("departments.organogram");
-  if (parent.staff.length === 0 && !canManage) return null;
+  if (units.length === 0 && !canManage) return null;
   const chipClass = besideOnWide ? "2xl:hidden" : undefined;
   return (
     <div className="mt-2">
-      {parent.staff.length > 0 ? (
+      {units.length > 0 ? (
         <p className={cn("text-muted-foreground mb-1.5 text-center text-xs", chipClass)}>
-          {t("staffOf", { name: parent.name })}
+          {t("staffOf", { name: title })}
         </p>
       ) : null}
       <ul className="flex flex-wrap items-center justify-center gap-2">
-        {parent.staff.map((unit) => (
+        {units.map((unit) => (
           <li key={unit.id} className={chipClass}>
             <StaffChip unit={unit} />
           </li>
@@ -188,7 +195,7 @@ function StaffChips({
         {canManage ? (
           <li>
             <AddLink
-              href={newDepartmentHref(parent.id, "UNIT", true)}
+              href={newDepartmentHref({ reportsTo: "DEPUTY_DIRECTOR" }, "UNIT", true)}
               label={t("addStaff")}
             />
           </li>
@@ -375,8 +382,55 @@ function UnitGroup({
   );
 }
 
+/**
+ * A position at the top of the chart: the holder's photo and name, linked to
+ * their profile, under the position's title.
+ */
+function PositionBox({
+  title,
+  person,
+  variant,
+  className,
+}: {
+  title: string;
+  person: ChartPerson | null;
+  variant: "chief" | "deputy";
+  className?: string;
+}) {
+  const chief = variant === "chief";
+  const content = (
+    <>
+      <HeadPhoto head={person} size={chief ? "md" : "sm"} onDark={chief} />
+      <span className="min-w-0">
+        <span className="block text-sm font-semibold">{title}</span>
+        <HeadName
+          head={person}
+          className={
+            chief ? "text-sm text-white/75" : "text-muted-foreground font-normal"
+          }
+        />
+      </span>
+    </>
+  );
+  const boxClass = cn(
+    "flex w-full max-w-sm items-center gap-3 rounded-lg",
+    chief
+      ? "bg-sidebar px-4 py-3 text-white shadow-sm"
+      : "border-primary bg-info-soft text-primary border px-4 py-2.5",
+    person && (chief ? "hover:bg-sidebar/90" : "hover:border-accent"),
+    className,
+  );
+  return person ? (
+    <Link href={`/directory/${person.userId}`} className={boxClass}>
+      {content}
+    </Link>
+  ) : (
+    <div className={boxClass}>{content}</div>
+  );
+}
+
 interface CompanyOrgChartProps {
-  root: ChartNode;
+  chart: CompanyChart;
   /** The chart's source date, formatted on the server. */
   updatedOn: string;
   basis: string;
@@ -391,16 +445,18 @@ interface CompanyOrgChartProps {
  * to the top box.
  */
 export function CompanyOrgChart({
-  root,
+  chart,
   updatedOn,
   basis,
   canManage,
 }: CompanyOrgChartProps) {
   const t = useTranslations("departments.organogram");
   const tOrg = useTranslations("departments.org");
-  const { executives, directions, directReports } = chartAreas(root);
-  const lead = executives[0] ?? null;
-  const columns = [...(lead?.children ?? []), ...directions];
+  const { deputyStaff, directReports } = chart;
+  const columns = chart.directions;
+  const chiefTitle = t("positions.MANAGING_DIRECTOR");
+  const deputyTitle = t("positions.DEPUTY_DIRECTOR");
+  const half = Math.ceil(deputyStaff.length / 2);
   const groupKeys = [...columns.map((node) => node.id), DIRECT_REPORTS];
   const [expanded, setExpanded] = useState<ReadonlySet<string>>(() => new Set());
   const allOpen = groupKeys.every((key) => expanded.has(key));
@@ -441,48 +497,35 @@ export function CompanyOrgChart({
           {/* Row 1: the top box, with a line out to its direct reports */}
           <div className="flex items-center">
             <div aria-hidden="true" className="hidden flex-1 xl:block" />
-            <Link
-              href={`/departments/${root.slug}`}
-              className="bg-sidebar hover:bg-sidebar/90 mx-auto flex w-full max-w-sm shrink-0 items-center gap-3 rounded-lg px-4 py-3 text-white shadow-sm xl:mx-0"
-            >
-              <HeadPhoto head={root.head} size="md" onDark />
-              <span className="min-w-0">
-                <span className="block text-sm font-semibold">{root.name}</span>
-                <HeadName head={root.head} className="text-sm text-white/75" />
-              </span>
-            </Link>
+            <PositionBox
+              title={chiefTitle}
+              person={chart.managingDirector}
+              variant="chief"
+              className="mx-auto shrink-0 xl:mx-0"
+            />
             <div aria-hidden="true" className="bg-border hidden h-0.5 flex-1 xl:block" />
           </div>
           <Elbow corner />
 
           {/* Row 2: the deputy executive director and the units beside them */}
           <div>
-            {root.staff.length > 0 ? (
-              <StaffChips parent={root} canManage={false} />
-            ) : null}
-            {executives.map((executive) => {
-              const half = Math.ceil(executive.staff.length / 2);
-              return (
-                <div key={executive.id}>
-                  <Connector />
-                  <div className="grid items-center 2xl:grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)]">
-                    <SideStaff units={executive.staff.slice(0, half)} side="left" />
-                    <div className="border-primary bg-info-soft text-primary mx-auto flex w-full max-w-sm items-center gap-3 rounded-lg border px-4 py-2.5 text-sm font-semibold 2xl:w-72">
-                      <HeadPhoto head={executive.head} />
-                      <span className="min-w-0">
-                        <DepartmentLink node={executive} />
-                        <HeadName
-                          head={executive.head}
-                          className="text-muted-foreground font-normal"
-                        />
-                      </span>
-                    </div>
-                    <SideStaff units={executive.staff.slice(half)} side="right" />
-                  </div>
-                  <StaffChips parent={executive} canManage={canManage} besideOnWide />
-                </div>
-              );
-            })}
+            <Connector />
+            <div className="grid items-center 2xl:grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)]">
+              <SideStaff units={deputyStaff.slice(0, half)} side="left" />
+              <PositionBox
+                title={deputyTitle}
+                person={chart.deputyDirector}
+                variant="deputy"
+                className="mx-auto 2xl:w-72"
+              />
+              <SideStaff units={deputyStaff.slice(half)} side="right" />
+            </div>
+            <StaffChips
+              title={deputyTitle}
+              units={deputyStaff}
+              canManage={canManage}
+              besideOnWide
+            />
             <Connector />
           </div>
           <Elbow />
@@ -511,7 +554,9 @@ export function CompanyOrgChart({
                     open={expanded.has(direction.id)}
                     onToggle={() => toggle(direction.id)}
                     addHref={
-                      canManage ? newDepartmentHref(direction.id, "UNIT") : undefined
+                      canManage
+                        ? newDepartmentHref({ parentId: direction.id }, "UNIT")
+                        : undefined
                     }
                   />
                 </li>
@@ -520,7 +565,7 @@ export function CompanyOrgChart({
             {canManage ? (
               <div className="text-center">
                 <AddLink
-                  href={newDepartmentHref((lead ?? root).id, "DIRECTION")}
+                  href={newDepartmentHref({ reportsTo: "DEPUTY_DIRECTOR" }, "DIRECTION")}
                   label={t("addDirection")}
                 />
               </div>
@@ -529,11 +574,15 @@ export function CompanyOrgChart({
           <div className="xl:before:bg-border relative mt-3 xl:mt-0 xl:pt-6 xl:before:absolute xl:before:top-0 xl:before:left-1/2 xl:before:h-6 xl:before:w-0.5 xl:before:-translate-x-1/2">
             <UnitGroup
               variant="direct"
-              title={t("directReports", { name: root.name })}
+              title={t("directReports", { name: chiefTitle })}
               units={directReports}
               open={expanded.has(DIRECT_REPORTS)}
               onToggle={() => toggle(DIRECT_REPORTS)}
-              addHref={canManage ? newDepartmentHref(root.id, "UNIT") : undefined}
+              addHref={
+                canManage
+                  ? newDepartmentHref({ reportsTo: "MANAGING_DIRECTOR" }, "UNIT")
+                  : undefined
+              }
             />
           </div>
         </div>

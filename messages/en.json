@@ -158,7 +158,8 @@
     "recentPosts": "Recent CdM Pulse posts",
     "noPosts": "No posts yet.",
     "recognitionReceived": "Recognition received",
-    "noRecognition": "No recognition yet."
+    "noRecognition": "No recognition yet.",
+    "leads": "Leads"
   },
   "profile": {
     "title": "My profile",
@@ -274,7 +275,11 @@
       "addStaff": "Add support unit",
       "basis": "Source: {basis}, org chart of {date}. The ICT and Cyber Security Direction no longer exists: ICT, the Cyber Security Office and Application Development report directly to the Managing Director. DASSO reports to the Deputy Executive Director.",
       "allDepartments": "All departments",
-      "noHead": "Head not set yet"
+      "noHead": "Not set yet",
+      "positions": {
+        "MANAGING_DIRECTOR": "Managing Director",
+        "DEPUTY_DIRECTOR": "Deputy Executive Director"
+      }
     }
   },
   "news": {
@@ -1108,7 +1113,8 @@
         "description": "Description",
         "isActive": "Active",
         "kind": "Place in the org chart",
-        "isStaff": "Support unit"
+        "isStaff": "Support unit",
+        "reportsTo": "Reports to"
       },
       "delete": {
         "title": "Delete department",
@@ -1120,14 +1126,21 @@
         "error": "Could not delete. Please try again."
       },
       "kinds": {
-        "BOARD": "Top (Managing Director)",
-        "EXECUTIVE": "Executive direction",
         "DIRECTION": "Direction",
         "UNIT": "Section, office or unit"
       },
-      "kindHint": "Together with the parent department, decides where the box appears in the org chart.",
+      "kindHint": "A direction is a column in the org chart; a section sits inside its parent department.",
       "isStaffHint": "Shown beside the parent department (like the Legal Office) instead of below it.",
-      "cycleParent": "This parent department sits below this department."
+      "cycleParent": "This parent department sits below this department.",
+      "reportsToNone": "— (has a parent department)",
+      "reportsToHint": "For departments without a parent: whom they report to in the org chart.",
+      "positions": {
+        "title": "Org chart positions",
+        "description": "Who holds the positions at the top of the org chart. Their photo shows as soon as it is on their profile.",
+        "vacant": "Not set yet",
+        "saved": "Positions saved."
+      },
+      "headHint": "The same person can lead several areas (for example, Finance and Procurement)."
     },
     "settings": {
       "title": "Settings",

@@ -9,6 +9,7 @@ import { requirePermission } from "@/lib/auth/principal";
 import { formatDate } from "@/lib/format";
 import { can } from "@/modules/authorization/policy";
 import { ORGANOGRAM_SOURCE, buildCompanyChart } from "@/modules/departments/organogram";
+import { getPositionHolders } from "@/modules/departments/positions";
 import { listDepartments } from "@/modules/departments/queries";
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -18,8 +19,9 @@ export async function generateMetadata(): Promise<Metadata> {
 
 export default async function DepartmentsPage() {
   const user = await requirePermission("departments:view");
-  const [departments, t, locale] = await Promise.all([
+  const [departments, holders, t, locale] = await Promise.all([
     listDepartments(),
+    getPositionHolders(),
     getTranslations("departments"),
     getLocale(),
   ]);
@@ -34,20 +36,19 @@ export default async function DepartmentsPage() {
           }
         : null,
     })),
+    holders,
   );
 
   return (
     <div className="space-y-6">
       <PageHeader title={t("title")} description={t("description")} />
 
-      {chart ? (
-        <CompanyOrgChart
-          root={chart}
-          basis={ORGANOGRAM_SOURCE.basis}
-          updatedOn={formatDate(ORGANOGRAM_SOURCE.updatedOn, locale)}
-          canManage={can(user.principal, "departments:manage")}
-        />
-      ) : null}
+      <CompanyOrgChart
+        chart={chart}
+        basis={ORGANOGRAM_SOURCE.basis}
+        updatedOn={formatDate(ORGANOGRAM_SOURCE.updatedOn, locale)}
+        canManage={can(user.principal, "departments:manage")}
+      />
 
       <h2 className="text-lg font-semibold">{t("organogram.allDepartments")}</h2>
 

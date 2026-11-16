@@ -158,7 +158,8 @@
     "recentPosts": "Publicações recentes no CdM Pulse",
     "noPosts": "Ainda sem publicações.",
     "recognitionReceived": "Reconhecimento recebido",
-    "noRecognition": "Ainda sem reconhecimentos."
+    "noRecognition": "Ainda sem reconhecimentos.",
+    "leads": "Responsável por"
   },
   "profile": {
     "title": "O meu perfil",
@@ -274,7 +275,11 @@
       "addStaff": "Adicionar unidade de apoio",
       "basis": "Base: {basis}, organograma de {date}. Já não existe a Direcção de TIC e Segurança Cibernética: o ICT, o Gabinete de Segurança Cibernética e o Desenvolvimento de Aplicações reportam directamente ao Administrador Delegado. O DASSO reporta ao Director Executivo Adjunto.",
       "allDepartments": "Todos os departamentos",
-      "noHead": "Responsável por definir"
+      "noHead": "Por definir",
+      "positions": {
+        "MANAGING_DIRECTOR": "Administrador Delegado",
+        "DEPUTY_DIRECTOR": "Director Executivo Adjunto"
+      }
     }
   },
   "news": {
@@ -1108,7 +1113,8 @@
         "description": "Descrição",
         "isActive": "Activo",
         "kind": "Lugar no organograma",
-        "isStaff": "Unidade de apoio"
+        "isStaff": "Unidade de apoio",
+        "reportsTo": "Reporta a"
       },
       "delete": {
         "title": "Apagar departamento",
@@ -1120,14 +1126,21 @@
         "error": "Não foi possível apagar. Tente novamente."
       },
       "kinds": {
-        "BOARD": "Topo (Administrador Delegado)",
-        "EXECUTIVE": "Direcção executiva",
         "DIRECTION": "Direcção",
         "UNIT": "Secção, gabinete ou unidade"
       },
-      "kindHint": "Com o departamento superior, decide onde a caixa aparece no organograma.",
+      "kindHint": "Uma direcção aparece como coluna no organograma; uma secção aparece dentro do departamento superior.",
       "isStaffHint": "Aparece ao lado do departamento superior (como o Gabinete Jurídico), em vez de por baixo.",
-      "cycleParent": "Este departamento superior está por baixo deste departamento."
+      "cycleParent": "Este departamento superior está por baixo deste departamento.",
+      "reportsToNone": "— (tem departamento superior)",
+      "reportsToHint": "Para departamentos sem departamento superior: a quem reportam no organograma.",
+      "positions": {
+        "title": "Cargos do organograma",
+        "description": "Quem ocupa os cargos do topo do organograma. A foto aparece assim que a pessoa a tiver no perfil.",
+        "vacant": "Por definir",
+        "saved": "Cargos guardados."
+      },
+      "headHint": "A mesma pessoa pode ser responsável por várias áreas (por exemplo, Finanças e Procurement)."
     },
     "settings": {
       "title": "Definições",

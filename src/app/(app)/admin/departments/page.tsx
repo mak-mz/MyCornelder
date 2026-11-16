@@ -16,6 +16,9 @@ import {
 } from "@/components/ui/table";
 import { requirePermission } from "@/lib/auth/principal";
 import { db } from "@/lib/db";
+import { listManagerOptions } from "@/modules/admin/users/queries";
+import { getPositionHolderIds } from "@/modules/departments/positions";
+import { PositionsForm } from "./positions-form";
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations("admin.departments");
@@ -29,7 +32,7 @@ export default async function AdminDepartmentsPage({
 }) {
   await requirePermission("departments:manage");
   const { deleted } = await searchParams;
-  const [t, departments] = await Promise.all([
+  const [t, departments, holders, people] = await Promise.all([
     getTranslations("admin.departments"),
     db.department.findMany({
       select: {
@@ -43,6 +46,8 @@ export default async function AdminDepartmentsPage({
       },
       orderBy: [{ sortOrder: "asc" }, { name: "asc" }],
     }),
+    getPositionHolderIds(),
+    listManagerOptions(),
   ]);
 
   return (
@@ -58,6 +63,10 @@ export default async function AdminDepartmentsPage({
         }
       />
       {deleted ? <Alert variant="success">{t("delete.done")}</Alert> : null}
+      <PositionsForm
+        holders={holders}
+        people={people.map((person) => ({ id: person.userId, name: person.displayName }))}
+      />
       <Table>
         <TableHead>
           <TableRow>

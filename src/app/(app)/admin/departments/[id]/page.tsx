@@ -7,7 +7,12 @@ import { requirePermission } from "@/lib/auth/principal";
 import { db } from "@/lib/db";
 import { listManagerOptions } from "@/modules/admin/users/queries";
 import { firstParam } from "@/lib/search-params";
-import { DEPARTMENT_KINDS, type DepartmentKind } from "@/modules/departments/organogram";
+import {
+  DEPARTMENT_KINDS,
+  type DepartmentKind,
+  ORG_POSITIONS,
+  type OrgPosition,
+} from "@/modules/departments/organogram";
 import { DeleteDepartmentButton } from "../delete-department-button";
 import { DepartmentAdminForm } from "../department-admin-form";
 
@@ -18,6 +23,10 @@ interface DepartmentAdminPageProps {
 
 function isKind(value: string | undefined): value is DepartmentKind {
   return DEPARTMENT_KINDS.some((kind) => kind === value);
+}
+
+function isPosition(value: string | undefined): value is OrgPosition {
+  return ORG_POSITIONS.some((position) => position === value);
 }
 
 export async function generateMetadata({
@@ -42,6 +51,7 @@ export default async function DepartmentAdminPage({
   // "Add here" links in the org chart open the form already placed.
   const query = await searchParams;
   const placedKind = firstParam(query.kind);
+  const placedReportsTo = firstParam(query.reportsTo);
   await requirePermission("departments:manage");
   const isNew = id === "new";
   const [t, department, departments, people] = await Promise.all([
@@ -84,6 +94,11 @@ export default async function DepartmentAdminPage({
           isActive: department?.isActive ?? true,
           kind: department?.kind ?? (isKind(placedKind) ? placedKind : "UNIT"),
           isStaff: department?.isStaff ?? firstParam(query.staff) === "1",
+          reportsTo: department
+            ? (department.reportsTo ?? "")
+            : isPosition(placedReportsTo)
+              ? placedReportsTo
+              : "",
         }}
         departments={departments}
         people={people.map((person) => ({ id: person.userId, name: person.displayName }))}

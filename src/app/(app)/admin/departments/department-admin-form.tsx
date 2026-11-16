@@ -12,7 +12,12 @@ import { Select } from "@/components/ui/select";
 import { Textarea } from "@/components/ui/textarea";
 import type { ActionResult } from "@/lib/actions";
 import { saveDepartmentAction } from "@/modules/admin/actions";
-import { DEPARTMENT_KINDS, type DepartmentKind } from "@/modules/departments/organogram";
+import {
+  DEPARTMENT_KINDS,
+  type DepartmentKind,
+  ORG_POSITIONS,
+  type OrgPosition,
+} from "@/modules/departments/organogram";
 
 export interface DepartmentAdminValues {
   id?: string;
@@ -26,6 +31,7 @@ export interface DepartmentAdminValues {
   isActive: boolean;
   kind: DepartmentKind;
   isStaff: boolean;
+  reportsTo: OrgPosition | "";
 }
 
 interface Option {
@@ -48,6 +54,7 @@ export function DepartmentAdminForm({
 }: DepartmentAdminFormProps) {
   const t = useTranslations("admin.departments");
   const tCommon = useTranslations("common");
+  const tPositions = useTranslations("departments.organogram.positions");
   const [state, formAction, pending] = useActionState(saveDepartmentAction, initialState);
   const errors = state.ok ? undefined : state.fieldErrors;
 
@@ -90,6 +97,21 @@ export function DepartmentAdminForm({
             ))}
           </Select>
         </FormField>
+        <FormField
+          id="reportsTo"
+          label={t("fields.reportsTo")}
+          hint={t("reportsToHint")}
+          errors={errors?.reportsTo}
+        >
+          <Select id="reportsTo" name="reportsTo" defaultValue={values.reportsTo}>
+            <option value="">{t("reportsToNone")}</option>
+            {ORG_POSITIONS.map((position) => (
+              <option key={position} value={position}>
+                {tPositions(position)}
+              </option>
+            ))}
+          </Select>
+        </FormField>
         <div className="flex items-end">
           <Checkbox
             id="isStaff"
@@ -99,7 +121,12 @@ export function DepartmentAdminForm({
             description={t("isStaffHint")}
           />
         </div>
-        <FormField id="headId" label={t("fields.head")} errors={errors?.headId}>
+        <FormField
+          id="headId"
+          label={t("fields.head")}
+          hint={t("headHint")}
+          errors={errors?.headId}
+        >
           <Select id="headId" name="headId" defaultValue={values.headId}>
             <option value="">—</option>
             {people.map((person) => (

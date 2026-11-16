@@ -18,6 +18,8 @@ import { requirePermission } from "@/lib/auth/principal";
 import { formatDate } from "@/lib/format";
 import { listCongratulationsFor } from "@/modules/congratulations/queries";
 import { can } from "@/modules/authorization/policy";
+import { positionsHeldBy } from "@/modules/departments/position-holders";
+import { getPositionHolderIds } from "@/modules/departments/positions";
 import { getEmployeeDetail } from "@/modules/directory/queries";
 import { listRecentPostsByAuthor } from "@/modules/pulse/queries";
 import { listRecognitionReceived } from "@/modules/recognition/queries";
@@ -47,17 +49,33 @@ export default async function EmployeeProfilePage({ params }: ProfilePageProps) 
   const employee = await getEmployeeDetail(userId, viewer.principal);
   if (!employee) notFound();
 
-  const [locale, t, tc, congratulations, recentPosts, recognition] = await Promise.all([
-    getLocale(),
-    getTranslations("directory"),
-    getTranslations("congratulations"),
-    listCongratulationsFor(employee.userId),
-    listRecentPostsByAuthor(viewer.principal, employee.userId),
-    can(viewer.principal, "recognition:view")
-      ? listRecognitionReceived(employee.userId)
-      : Promise.resolve([]),
-  ]);
+  const [locale, t, tc, tPositions, holders, congratulations, recentPosts, recognition] =
+    await Promise.all([
+      getLocale(),
+      getTranslations("directory"),
+      getTranslations("congratulations"),
+      getTranslations("departments.organogram.positions"),
+      getPositionHolderIds(),
+      listCongratulationsFor(employee.userId),
+      listRecentPostsByAuthor(viewer.principal, employee.userId),
+      can(viewer.principal, "recognition:view")
+        ? listRecognitionReceived(employee.userId)
+        : Promise.resolve([]),
+    ]);
   const isSelf = viewer.id === employee.userId;
+  // Everything this person leads: positions first, then departments.
+  const roles = [
+    ...positionsHeldBy(holders, employee.userId).map((position) => ({
+      key: position,
+      label: tPositions(position),
+      href: "/departments",
+    })),
+    ...employee.leads.map((department) => ({
+      key: department.slug,
+      label: department.name,
+      href: `/departments/${department.slug}`,
+    })),
+  ];
 
   const facts: { label: string; value: string }[] = [
     { label: t("fields.email"), value: employee.email },
@@ -110,6 +128,16 @@ export default async function EmployeeProfilePage({ params }: ProfilePageProps) 
               >
                 <Badge variant="info">{employee.department.name}</Badge>
               </Link>
+            ) : null}
+            {roles.length > 0 ? (
+              <div className="mt-2 flex flex-wrap items-center gap-1.5">
+                <span className="text-muted-foreground text-xs">{t("leads")}</span>
+                {roles.map((role) => (
+                  <Link key={role.key} href={role.href}>
+                    <Badge variant="neutral">{role.label}</Badge>
+                  </Link>
+                ))}
+              </div>
             ) : null}
           </div>
         </div>

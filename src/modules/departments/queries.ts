@@ -2,7 +2,7 @@ import "server-only";
 import { db } from "@/lib/db";
 import { profilePhotoUrl } from "@/lib/photos";
 import { type OrgUnit, buildOrgTree } from "./org-tree";
-import type { DepartmentKind } from "./organogram";
+import type { DepartmentKind, OrgPosition } from "./organogram";
 import { localize, localizeOne } from "@/modules/translations/service";
 
 export interface DepartmentListItem {
@@ -20,6 +20,7 @@ export interface DepartmentListItem {
   parentId: string | null;
   kind: DepartmentKind;
   isStaff: boolean;
+  reportsTo: OrgPosition | null;
 }
 
 export async function listDepartments(): Promise<DepartmentListItem[]> {
@@ -34,6 +35,7 @@ export async function listDepartments(): Promise<DepartmentListItem[]> {
       parentId: true,
       kind: true,
       isStaff: true,
+      reportsTo: true,
       head: {
         select: {
           profile: {
@@ -64,6 +66,7 @@ export async function listDepartments(): Promise<DepartmentListItem[]> {
     parentId: row.parentId,
     kind: row.kind,
     isStaff: row.isStaff,
+    reportsTo: row.reportsTo,
   }));
 }
 

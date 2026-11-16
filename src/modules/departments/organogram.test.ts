@@ -1,8 +1,8 @@
 import { describe, expect, it } from "vitest";
 import {
   type ChartDepartment,
+  type ChartPerson,
   buildCompanyChart,
-  chartAreas,
   createsCycle,
   flattenUnits,
 } from "./organogram";
@@ -10,86 +10,103 @@ import {
 function dept(
   id: string,
   parentId: string | null,
-  kind: ChartDepartment["kind"] = "UNIT",
-  isStaff = false,
+  options: Partial<ChartDepartment> = {},
 ): ChartDepartment {
   return {
     id,
     slug: id,
     name: id.toUpperCase(),
     parentId,
-    kind,
-    isStaff,
+    kind: "UNIT",
+    isStaff: false,
+    reportsTo: null,
     memberCount: 0,
     head: null,
+    ...options,
   };
 }
 
+const JAN: ChartPerson = { userId: "u1", name: "Jan", photoUrl: "/api/photos/u1?v=1" };
+const NO_HOLDERS = { MANAGING_DIRECTOR: null, DEPUTY_DIRECTOR: null };
+
 const COMPANY = [
-  dept("ad", null, "BOARD"),
-  dept("dea", "ad", "EXECUTIVE"),
-  dept("juridico", "dea", "UNIT", true),
-  dept("financas", "dea", "DIRECTION"),
+  dept("juridico", null, { reportsTo: "DEPUTY_DIRECTOR", isStaff: true }),
+  dept("financas", null, { reportsTo: "DEPUTY_DIRECTOR", kind: "DIRECTION" }),
   dept("contabilidade", "financas"),
-  dept("operacoes", "dea", "DIRECTION"),
+  dept("operacoes", null, { reportsTo: "DEPUTY_DIRECTOR", kind: "DIRECTION" }),
   dept("manutencao", "operacoes"),
   dept("manutencao-civil", "manutencao"),
-  dept("procurement", "ad"),
+  dept("procurement", null, { reportsTo: "MANAGING_DIRECTOR" }),
 ];
 
 describe("buildCompanyChart", () => {
-  it("starts at the board department with no parent", () => {
-    expect(buildCompanyChart(COMPANY)?.id).toBe("ad");
+  it("puts the position holders at the top", () => {
+    const chart = buildCompanyChart(COMPANY, { ...NO_HOLDERS, MANAGING_DIRECTOR: JAN });
+    expect(chart.managingDirector).toEqual(JAN);
+    expect(chart.deputyDirector).toBeNull();
   });
 
-  it("returns null when there is no board department", () => {
-    expect(buildCompanyChart([dept("x", null)])).toBeNull();
+  it("splits top-level departments by the position they report to", () => {
+    const chart = buildCompanyChart(COMPANY, NO_HOLDERS);
+    expect(chart.deputyStaff.map((node) => node.id)).toEqual(["juridico"]);
+    expect(chart.directions.map((node) => node.id)).toEqual(["financas", "operacoes"]);
+    expect(chart.directReports.map((node) => node.id)).toEqual(["procurement"]);
   });
 
-  it("puts staff units beside their parent and the rest below", () => {
-    const dea = buildCompanyChart(COMPANY)?.children.find((node) => node.id === "dea");
-    expect(dea?.staff.map((node) => node.id)).toEqual(["juridico"]);
-    expect(dea?.children.map((node) => node.id)).toEqual(["financas", "operacoes"]);
+  it("treats a top-level department without a position as a direct report", () => {
+    const chart = buildCompanyChart([dept("nova", null)], NO_HOLDERS);
+    expect(chart.directReports.map((node) => node.id)).toEqual(["nova"]);
   });
 
-  it("places a new direction under the executive in the given order", () => {
-    const withNew = [
-      ...COMPANY.slice(0, 6),
-      dept("nova", "dea", "DIRECTION"),
-      ...COMPANY.slice(6),
-    ];
-    const dea = buildCompanyChart(withNew)?.children[0];
-    expect(dea?.children.map((node) => node.id)).toEqual([
+  it("treats a department whose parent is missing as top level", () => {
+    const chart = buildCompanyChart(
+      [dept("orfa", "gone", { reportsTo: "DEPUTY_DIRECTOR", kind: "DIRECTION" })],
+      NO_HOLDERS,
+    );
+    expect(chart.directions.map((node) => node.id)).toEqual(["orfa"]);
+  });
+
+  it("places a new direction at the end of the columns", () => {
+    const chart = buildCompanyChart(
+      [
+        ...COMPANY,
+        dept("nova", null, { reportsTo: "DEPUTY_DIRECTOR", kind: "DIRECTION" }),
+      ],
+      NO_HOLDERS,
+    );
+    expect(chart.directions.map((node) => node.id)).toEqual([
       "financas",
       "operacoes",
       "nova",
     ]);
   });
 
-  it("cuts cycles instead of looping", () => {
-    const looped = [
-      dept("ad", null, "BOARD"),
-      dept("a", "ad"),
-      dept("b", "a"),
-      { ...dept("a2", "b"), id: "a" },
-    ];
-    expect(() => buildCompanyChart(looped)).not.toThrow();
+  it("shows the same person as head of several areas", () => {
+    const chief = { userId: "u9", name: "Chefe", photoUrl: null };
+    const chart = buildCompanyChart(
+      [
+        dept("financas", null, {
+          reportsTo: "DEPUTY_DIRECTOR",
+          kind: "DIRECTION",
+          head: chief,
+        }),
+        dept("procurement", null, { reportsTo: "MANAGING_DIRECTOR", head: chief }),
+      ],
+      NO_HOLDERS,
+    );
+    expect(chart.directions[0]?.head).toEqual(chief);
+    expect(chart.directReports[0]?.head).toEqual(chief);
   });
-});
 
-describe("chartAreas", () => {
-  it("splits the top box's children into executives, directions and direct reports", () => {
-    const root = buildCompanyChart([...COMPANY, dept("direct-dir", "ad", "DIRECTION")]);
-    const areas = chartAreas(root!);
-    expect(areas.executives.map((node) => node.id)).toEqual(["dea"]);
-    expect(areas.directions.map((node) => node.id)).toEqual(["direct-dir"]);
-    expect(areas.directReports.map((node) => node.id)).toEqual(["procurement"]);
+  it("cuts cycles instead of looping", () => {
+    const looped = [dept("a", null), dept("b", "a"), { ...dept("c", "b"), id: "a" }];
+    expect(() => buildCompanyChart(looped, NO_HOLDERS)).not.toThrow();
   });
 });
 
 describe("flattenUnits", () => {
   it("lists nested units with their depth", () => {
-    const operacoes = buildCompanyChart(COMPANY)!.children[0]!.children[1]!;
+    const operacoes = buildCompanyChart(COMPANY, NO_HOLDERS).directions[1]!;
     expect(flattenUnits(operacoes.children).map((u) => [u.node.id, u.depth])).toEqual([
       ["manutencao", 0],
       ["manutencao-civil", 1],
@@ -99,16 +116,16 @@ describe("flattenUnits", () => {
 
 describe("createsCycle", () => {
   const parents = new Map<string, string | null>([
-    ["ad", null],
-    ["dea", "ad"],
-    ["financas", "dea"],
+    ["operacoes", null],
+    ["manutencao", "operacoes"],
+    ["manutencao-civil", "manutencao"],
   ]);
 
   it("rejects a parent that sits below the department", () => {
-    expect(createsCycle("dea", "financas", parents)).toBe(true);
+    expect(createsCycle("operacoes", "manutencao-civil", parents)).toBe(true);
   });
 
   it("accepts a parent elsewhere in the tree", () => {
-    expect(createsCycle("financas", "ad", parents)).toBe(false);
+    expect(createsCycle("manutencao-civil", "operacoes", parents)).toBe(false);
   });
 });

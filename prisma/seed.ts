@@ -7,7 +7,11 @@
 import { resolveDatabaseUrls } from "../src/lib/database-url";
 import "dotenv/config";
 import { PrismaPg } from "@prisma/adapter-pg";
-import { type DepartmentKind, PrismaClient } from "../src/generated/prisma/client";
+import {
+  type DepartmentKind,
+  type OrgPosition,
+  PrismaClient,
+} from "../src/generated/prisma/client";
 import { hashPassword } from "../src/lib/auth/password";
 import {
   PERMISSIONS,
@@ -59,36 +63,26 @@ const LOCATIONS = [
 ];
 
 /**
- * Departments in org chart order (Organograma, 04/11/2026). `parent` is the
- * slug of the department above; it must come earlier in the list.
+ * Departments in org chart order (Organograma, 04/11/2026). A top-level
+ * department says which position it reports to; `parent` is the slug of the
+ * department above and must come earlier in the list. The managing director
+ * and the deputy executive director are people, set in the admin area.
  */
 const DEPARTMENTS: {
   slug: string;
   name: string;
   sortOrder: number;
   kind: DepartmentKind;
+  reportsTo?: OrgPosition;
   parent?: string;
   isStaff?: boolean;
 }[] = [
-  {
-    slug: "administrador-delegado",
-    name: "Administrador Delegado",
-    sortOrder: 0,
-    kind: "BOARD",
-  },
-  {
-    slug: "direccao",
-    name: "Director Executivo Adjunto",
-    sortOrder: 0,
-    kind: "EXECUTIVE",
-    parent: "administrador-delegado",
-  },
   {
     slug: "hse",
     name: "Ambiente, Saúde e Segurança Ocupacional",
     sortOrder: 2,
     kind: "UNIT",
-    parent: "direccao",
+    reportsTo: "DEPUTY_DIRECTOR",
     isStaff: true,
   },
   {
@@ -96,14 +90,14 @@ const DEPARTMENTS: {
     name: "Direcção de Finanças e Contabilidade",
     sortOrder: 1,
     kind: "DIRECTION",
-    parent: "direccao",
+    reportsTo: "DEPUTY_DIRECTOR",
   },
   {
     slug: "comercial",
     name: "Direcção Comercial",
     sortOrder: 2,
     kind: "DIRECTION",
-    parent: "direccao",
+    reportsTo: "DEPUTY_DIRECTOR",
   },
   {
     slug: "comunicacao",
@@ -117,14 +111,14 @@ const DEPARTMENTS: {
     name: "Direcção de Recursos Humanos",
     sortOrder: 3,
     kind: "DIRECTION",
-    parent: "direccao",
+    reportsTo: "DEPUTY_DIRECTOR",
   },
   {
     slug: "operacoes",
     name: "Direcção de Operações",
     sortOrder: 4,
     kind: "DIRECTION",
-    parent: "direccao",
+    reportsTo: "DEPUTY_DIRECTOR",
   },
   {
     slug: "engenharia",
@@ -138,7 +132,7 @@ const DEPARTMENTS: {
     name: "Tecnologias de Informação e Comunicação (ICT)",
     sortOrder: 2,
     kind: "UNIT",
-    parent: "administrador-delegado",
+    reportsTo: "MANAGING_DIRECTOR",
   },
 ];
 

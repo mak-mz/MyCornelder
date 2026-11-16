@@ -1,25 +1,34 @@
 /**
- * The company org chart, built from the `Department` table: each department's
- * parent, kind and `isStaff` flag decide where its box goes, so a new
- * department appears in the right place as soon as it is saved.
+ * The company org chart, built from the `Department` table plus the two
+ * positions at the top, which are people rather than departments:
  *
- * Layout, top to bottom (see `CompanyOrgChart`):
- *   BOARD      the managing director's office, the top box
- *   EXECUTIVE  the deputy executive director, below the top box
- *   DIRECTION  columns below the executive, each opening to list its units
- *   UNIT       sections inside a direction; directly under the top box they
- *              form the "report directly to the managing director" group
- * `isStaff` units sit beside their parent instead of below it.
+ *   MANAGING_DIRECTOR  the top box (Administrador Delegado)
+ *   DEPUTY_DIRECTOR    below it (Director Executivo Adjunto)
+ *
+ * A top-level department (no parent) says which position it reports to:
+ * under the deputy it is a column (a direction) or, with `isStaff`, a support
+ * unit beside the deputy; under the managing director it joins the "report
+ * directly" group. Departments with a parent sit inside that parent's box.
  */
 
-export const DEPARTMENT_KINDS = ["BOARD", "EXECUTIVE", "DIRECTION", "UNIT"] as const;
+export const DEPARTMENT_KINDS = ["DIRECTION", "UNIT"] as const;
 export type DepartmentKind = (typeof DEPARTMENT_KINDS)[number];
+
+export const ORG_POSITIONS = ["MANAGING_DIRECTOR", "DEPUTY_DIRECTOR"] as const;
+export type OrgPosition = (typeof ORG_POSITIONS)[number];
 
 /** Source of the published chart, shown under it. */
 export const ORGANOGRAM_SOURCE = {
   basis: "Ordem de Serviço n.º 19/2021",
   updatedOn: "2026-11-04",
 } as const;
+
+/** A person shown in a box: the holder of a position or a department's head. */
+export interface ChartPerson {
+  userId: string;
+  name: string;
+  photoUrl: string | null;
+}
 
 export interface ChartDepartment {
   id: string;
@@ -28,15 +37,9 @@ export interface ChartDepartment {
   parentId: string | null;
   kind: DepartmentKind;
   isStaff: boolean;
+  reportsTo: OrgPosition | null;
   memberCount: number;
-  head: ChartHead | null;
-}
-
-/** The person responsible for a box. */
-export interface ChartHead {
-  userId: string;
-  name: string;
-  photoUrl: string | null;
+  head: ChartPerson | null;
 }
 
 export interface ChartNode {
@@ -45,23 +48,34 @@ export interface ChartNode {
   name: string;
   kind: DepartmentKind;
   memberCount: number;
-  head: ChartHead | null;
+  head: ChartPerson | null;
   /** Support units shown beside this box. */
   staff: ChartNode[];
   /** Units shown below this box, in order. */
   children: ChartNode[];
 }
 
+export interface CompanyChart {
+  managingDirector: ChartPerson | null;
+  deputyDirector: ChartPerson | null;
+  /** Support units beside the deputy executive director. */
+  deputyStaff: ChartNode[];
+  /** Columns below the deputy executive director. */
+  directions: ChartNode[];
+  /** Units that report directly to the managing director. */
+  directReports: ChartNode[];
+}
+
 /**
- * Turns the (already ordered) departments into the chart's tree. The top is
- * the first BOARD department without a parent; null when there is none.
- * Departments outside that tree are left out; cycles are cut.
+ * Turns the (already ordered) departments and the position holders into the
+ * chart. A department whose parent is not in the list counts as top level;
+ * one without `reportsTo` reports to the managing director. Cycles are cut.
  */
 export function buildCompanyChart(
   departments: readonly ChartDepartment[],
-): ChartNode | null {
-  const root = departments.find((d) => d.kind === "BOARD" && d.parentId === null);
-  if (!root) return null;
+  holders: Readonly<Record<OrgPosition, ChartPerson | null>>,
+): CompanyChart {
+  const ids = new Set(departments.map((department) => department.id));
 
   const build = (department: ChartDepartment, path: ReadonlySet<string>): ChartNode => {
     const inner = new Set([...path, department.id]);
@@ -79,24 +93,17 @@ export function buildCompanyChart(
       children: below.filter((b) => !b.department.isStaff).map((b) => b.node),
     };
   };
-  return build(root, new Set());
-}
 
-/** How the top box's children split into the chart's three areas. */
-export interface ChartAreas {
-  executives: ChartNode[];
-  /** Directions hanging straight from the top box (no executive between). */
-  directions: ChartNode[];
-  directReports: ChartNode[];
-}
-
-export function chartAreas(root: ChartNode): ChartAreas {
+  const top = departments.filter((d) => !d.parentId || !ids.has(d.parentId));
+  const underDeputy = top.filter((d) => d.reportsTo === "DEPUTY_DIRECTOR");
   return {
-    executives: root.children.filter((node) => node.kind === "EXECUTIVE"),
-    directions: root.children.filter((node) => node.kind === "DIRECTION"),
-    directReports: root.children.filter(
-      (node) => node.kind === "UNIT" || node.kind === "BOARD",
-    ),
+    managingDirector: holders.MANAGING_DIRECTOR,
+    deputyDirector: holders.DEPUTY_DIRECTOR,
+    deputyStaff: underDeputy.filter((d) => d.isStaff).map((d) => build(d, new Set())),
+    directions: underDeputy.filter((d) => !d.isStaff).map((d) => build(d, new Set())),
+    directReports: top
+      .filter((d) => d.reportsTo !== "DEPUTY_DIRECTOR")
+      .map((d) => build(d, new Set())),
   };
 }
 

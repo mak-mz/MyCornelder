@@ -24,7 +24,12 @@ import {
   saveBooleanSettings,
 } from "@/modules/settings/service";
 import { translateAfterSave } from "@/modules/translations/service";
-import { DEPARTMENT_KINDS, createsCycle } from "@/modules/departments/organogram";
+import {
+  DEPARTMENT_KINDS,
+  ORG_POSITIONS,
+  createsCycle,
+} from "@/modules/departments/organogram";
+import { savePositionHolders } from "@/modules/departments/positions";
 
 const checkbox = z.preprocess((value) => value === "on" || value === true, z.boolean());
 const optionalText = (max: number) =>
@@ -115,6 +120,10 @@ const departmentSchema = z.object({
   isActive: checkbox,
   kind: z.enum(DEPARTMENT_KINDS).default("UNIT"),
   isStaff: checkbox,
+  reportsTo: z
+    .union([z.enum(ORG_POSITIONS), z.literal("")])
+    .default("")
+    .transform((value) => (value === "" ? null : value)),
 });
 
 export async function saveDepartmentAction(
@@ -125,7 +134,9 @@ export async function saveDepartmentAction(
   const t = await getTranslations("admin.departments");
   const parsed = departmentSchema.safeParse(formDataToObject(formData));
   if (!parsed.success) return failure(t("invalid"), zodFieldErrors(parsed.error));
-  const { departmentId, ...data } = parsed.data;
+  const { departmentId, ...fields } = parsed.data;
+  // Only a top-level department reports to a position.
+  const data = { ...fields, reportsTo: fields.parentId ? null : fields.reportsTo };
   if (departmentId && data.parentId === departmentId) {
     return failure(t("invalid"), { parentId: [t("selfParent")] });
   }
@@ -172,6 +183,39 @@ export async function saveDepartmentAction(
     return failure(t("error"));
   }
   redirect("/admin/departments");
+}
+
+// ───────────────────────────── Org chart positions ─────────────────────────────
+
+const positionsSchema = z.object({
+  MANAGING_DIRECTOR: optionalText(40),
+  DEPUTY_DIRECTOR: optionalText(40),
+});
+
+/** Who holds the managing director and deputy executive director positions. */
+export async function savePositionsAction(
+  _previous: ActionResult,
+  formData: FormData,
+): Promise<ActionResult> {
+  const admin = await requirePermission("departments:manage");
+  const t = await getTranslations("admin.departments");
+  const parsed = positionsSchema.safeParse(formDataToObject(formData));
+  if (!parsed.success) return failure(t("invalid"), zodFieldErrors(parsed.error));
+  try {
+    const chosen = Object.values(parsed.data).filter((id): id is string => Boolean(id));
+    const found = await db.user.count({ where: { id: { in: chosen }, deletedAt: null } });
+    if (found !== new Set(chosen).size) return failure(t("invalid"));
+    await savePositionHolders(admin.id, {
+      MANAGING_DIRECTOR: parsed.data.MANAGING_DIRECTOR ?? null,
+      DEPUTY_DIRECTOR: parsed.data.DEPUTY_DIRECTOR ?? null,
+    });
+    revalidatePath("/departments");
+    revalidatePath("/admin/departments");
+    return success(undefined);
+  } catch (error: unknown) {
+    logger.error("admin.org_positions.save_failed", error);
+    return failure(t("error"));
+  }
 }
 
 // ───────────────────────────── Settings ─────────────────────────────
