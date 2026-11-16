@@ -113,6 +113,7 @@ export interface EmployeeDetail extends EmployeeSummary {
   lastName: string;
   bio: string | null;
   skills: string[];
+  interests: string[];
   mobilePhone: string | null;
   birthDate: Date | null;
   hireDate: Date | null;
@@ -133,6 +134,7 @@ export async function getEmployeeDetail(
       lastName: true,
       bio: true,
       skills: true,
+      interests: true,
       mobilePhone: true,
       birthDate: true,
       hireDate: true,
@@ -167,6 +169,7 @@ export async function getEmployeeDetail(
     lastName: row.lastName,
     bio: row.bio,
     skills: row.skills,
+    interests: row.interests,
     mobilePhone: visibility.mobilePhone ? row.mobilePhone : null,
     birthDate: visibility.birthday ? row.birthDate : null,
     hireDate: visibility.hireDate ? row.hireDate : null,
@@ -182,6 +185,7 @@ export interface OwnProfile {
   mobilePhone: string | null;
   bio: string | null;
   skills: string[];
+  interests: string[];
   showBirthday: boolean;
   showMobilePhone: boolean;
   showHireDate: boolean;
@@ -198,6 +202,7 @@ export async function getOwnProfile(userId: string): Promise<OwnProfile | null> 
       mobilePhone: true,
       bio: true,
       skills: true,
+      interests: true,
       showBirthday: true,
       showMobilePhone: true,
       showHireDate: true,

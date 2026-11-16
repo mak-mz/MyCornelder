@@ -77,6 +77,20 @@ model User {
   playQuizAttempts      PlayQuizAttempt[]
   playChallengesCreated PlayChallenge[]     @relation("PlayChallengeAuthor")
 
+  // CdM Pulse
+  pulsePosts          PulsePost[]        @relation("PulsePostAuthor")
+  pulsePostsHidden    PulsePost[]        @relation("PulsePostHider")
+  pulseComments       PulseComment[]     @relation("PulseCommentAuthor")
+  pulseReactions      PulseReaction[]
+  pulseMentions       PulseMention[]
+  pulseReports        PulseReport[]      @relation("PulseReporter")
+  pulseReportsHandled PulseReport[]      @relation("PulseReportResolver")
+  pulseGroupsCreated  PulseGroup[]       @relation("PulseGroupCreator")
+  pulseMemberships    PulseGroupMember[] @relation("PulseGroupMember")
+  pulseInvitesSent    PulseGroupMember[] @relation("PulseGroupInviter")
+  pulseIdeas          PulseIdea[]        @relation("PulseIdeaAuthor")
+  pulseIdeasAnswered  PulseIdea[]        @relation("PulseIdeaResponder")
+
   @@index([status])
 }
 
@@ -94,6 +108,8 @@ model EmployeeProfile {
   mobilePhone  String?
   bio          String?
   skills       String[]    @default([])
+  /// Professional interests shown on the profile (CdM Pulse).
+  interests    String[]    @default([])
   birthDate    DateTime?   @db.Date
   hireDate     DateTime?   @db.Date
   departmentId String?
@@ -278,6 +294,7 @@ model Department {
   playXpEntries    PlayXpEntry[]
   playEntries      PlayParticipation[]
   brigades         Brigade[]
+  pulseGroups      PulseGroup[]
 }
 
 /// A team of workers inside a department that works together, e.g. the
@@ -378,16 +395,19 @@ model MediaAsset {
   uploadedById String?
   createdAt    DateTime @default(now())
 
-  featuredIn         Article[]           @relation("ArticleFeaturedImage")
+  featuredIn         Article[]             @relation("ArticleFeaturedImage")
   loginSlides        LoginSlide[]
   campaigns          Campaign[]
-  recognitionPosts   RecognitionPost[]   @relation("RecognitionImage")
+  recognitionPosts   RecognitionPost[]     @relation("RecognitionImage")
   articleAttachments ArticleAttachment[]
   eventAttachments   EventAttachment[]
   statements         CompanyStatement[]
-  playCovers         PlayChallenge[]     @relation("PlayChallengeCover")
-  playEvidence       PlayParticipation[] @relation("PlayEvidence")
+  playCovers         PlayChallenge[]       @relation("PlayChallengeCover")
+  playEvidence       PlayParticipation[]   @relation("PlayEvidence")
   onCallRosters      OnCallRoster[]
+  pulsePostMedia     PulsePostMedia[]
+  pulseGroupCovers   PulseGroup[]          @relation("PulseGroupCover")
+  pulseIdeaFiles     PulseIdeaAttachment[]
 }
 
 model Article {
@@ -651,6 +671,9 @@ model Event {
   rsvpEnabled     Boolean       @default(true)
   capacity        Int?
   reminderMinutes Int?
+  /// Optional CdM Pulse community that hosts the event.
+  groupId         String?
+  group           PulseGroup?   @relation(fields: [groupId], references: [id], onDelete: SetNull)
   createdAt       DateTime      @default(now())
   updatedAt       DateTime      @updatedAt
   deletedAt       DateTime?
@@ -661,6 +684,7 @@ model Event {
 
   @@index([startsAt])
   @@index([departmentId])
+  @@index([groupId])
 }
 
 model EventAudience {
@@ -678,23 +702,27 @@ model EventAudience {
 }
 
 model EventRsvp {
-  eventId   String
-  event     Event      @relation(fields: [eventId], references: [id], onDelete: Cascade)
-  userId    String
-  user      User       @relation(fields: [userId], references: [id], onDelete: Cascade)
-  status    RsvpStatus
-  note      String?
-  createdAt DateTime   @default(now())
-  updatedAt DateTime   @updatedAt
+  eventId    String
+  event      Event      @relation(fields: [eventId], references: [id], onDelete: Cascade)
+  userId     String
+  user       User       @relation(fields: [userId], references: [id], onDelete: Cascade)
+  status     RsvpStatus
+  note       String?
+  /// Attendance confirmed by the organiser (CdM Pulse points need this, not the RSVP).
+  attendedAt DateTime?
+  createdAt  DateTime   @default(now())
+  updatedAt  DateTime   @updatedAt
 
   @@id([eventId, userId])
 }
 
 model EventAttachment {
-  eventId String
-  event   Event      @relation(fields: [eventId], references: [id], onDelete: Cascade)
-  assetId String
-  asset   MediaAsset @relation(fields: [assetId], references: [id], onDelete: Cascade)
+  eventId   String
+  event     Event      @relation(fields: [eventId], references: [id], onDelete: Cascade)
+  assetId   String
+  asset     MediaAsset @relation(fields: [assetId], references: [id], onDelete: Cascade)
+  /// Photo of the event shown in the gallery after it has taken place.
+  isGallery Boolean    @default(false)
 
   @@id([eventId, assetId])
 }
@@ -824,25 +852,48 @@ enum ModerationStatus {
 }
 
 model RecognitionPost {
-  id            String           @id @default(cuid())
+  id            String               @id @default(cuid())
   kind          RecognitionKind
   title         String
   body          String?
   authorId      String
-  author        User             @relation("RecognitionAuthor", fields: [authorId], references: [id])
+  author        User                 @relation("RecognitionAuthor", fields: [authorId], references: [id])
   recipientId   String?
-  recipient     User?            @relation("RecognitionRecipient", fields: [recipientId], references: [id], onDelete: SetNull)
+  recipient     User?                @relation("RecognitionRecipient", fields: [recipientId], references: [id], onDelete: SetNull)
   imageId       String?
-  image         MediaAsset?      @relation("RecognitionImage", fields: [imageId], references: [id], onDelete: SetNull)
-  moderation    ModerationStatus @default(PENDING)
+  image         MediaAsset?          @relation("RecognitionImage", fields: [imageId], references: [id], onDelete: SetNull)
+  /// Admin-managed category (teamwork, safety…); null for older posts.
+  categoryId    String?
+  category      RecognitionCategory? @relation(fields: [categoryId], references: [id], onDelete: SetNull)
+  /// Highlighted by HR on the recognition wall.
+  isHighlighted Boolean              @default(false)
+  highlightedAt DateTime?
+  moderation    ModerationStatus     @default(PENDING)
   moderatedById String?
   moderatedAt   DateTime?
   publishedAt   DateTime?
-  createdAt     DateTime         @default(now())
-  updatedAt     DateTime         @updatedAt
+  createdAt     DateTime             @default(now())
+  updatedAt     DateTime             @updatedAt
   deletedAt     DateTime?
 
+  pulsePost PulsePost?
+
   @@index([moderation, publishedAt(sort: Desc)])
+  @@index([categoryId])
+}
+
+/// Recognition categories managed by HR (CdM Pulse).
+model RecognitionCategory {
+  id        String   @id @default(cuid())
+  slug      String   @unique
+  name      String
+  icon      String   @default("award")
+  sortOrder Int      @default(0)
+  isActive  Boolean  @default(true)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  posts RecognitionPost[]
 }
 
 enum CelebrationOccasion {
@@ -903,6 +954,12 @@ enum NotificationType {
   RECOGNITION
   SYSTEM
   PLAY
+  PULSE_COMMENT
+  PULSE_REPLY
+  PULSE_REACTION
+  PULSE_MENTION
+  PULSE_GROUP
+  IDEA_STATUS
 }
 
 model Notification {
@@ -1009,6 +1066,8 @@ enum PlayXpSource {
   CHALLENGE
   BONUS
   ADJUSTMENT
+  /// Automatic points for CdM Pulse activity (posts, ideas, recognition, events).
+  ACTIVITY
 }
 
 enum PlayQuestionKind {
@@ -1220,6 +1279,8 @@ model PlayXpEntry {
   /// Unique: a participation can be rewarded at most once.
   participationId String?            @unique
   participation   PlayParticipation? @relation(fields: [participationId], references: [id], onDelete: SetNull)
+  /// Unique: an activity (e.g. "pulse.post:<id>") is rewarded at most once.
+  activityKey     String?            @unique
   challengeId     String?
   challenge       PlayChallenge?     @relation(fields: [challengeId], references: [id], onDelete: SetNull)
   departmentId    String?
@@ -1282,4 +1343,265 @@ model PlayRankingPublication {
   publishedAt   DateTime @default(now())
 
   @@map("gamification_ranking_publications")
+}
+
+// ───────────────────────────── CdM Pulse (corporate social network) ─────────────────────────────
+// Access is enforced in the server layer (modules/pulse/access.ts), not by RLS:
+// the database is only reached through Prisma on the server.
+
+/// What the composer published. Photos and video are media on any kind.
+enum PulsePostKind {
+  POST
+  ANNOUNCEMENT
+  QUESTION
+  RECOGNITION
+}
+
+model PulsePost {
+  id            String           @id @default(cuid())
+  authorId      String
+  author        User             @relation("PulsePostAuthor", fields: [authorId], references: [id], onDelete: Cascade)
+  /// Null = company-wide feed; otherwise the community it was posted in.
+  groupId       String?
+  group         PulseGroup?      @relation(fields: [groupId], references: [id], onDelete: Cascade)
+  kind          PulsePostKind    @default(POST)
+  /// Plain text (mentions as @[Name](userId) tokens); rendered escaped.
+  body          String
+  /// Set when the post is a recognition card.
+  recognitionId String?          @unique
+  recognition   RecognitionPost? @relation(fields: [recognitionId], references: [id], onDelete: Cascade)
+  /// Set when the post shares another post into a community.
+  sharedFromId  String?
+  sharedFrom    PulsePost?       @relation("PulseShare", fields: [sharedFromId], references: [id], onDelete: SetNull)
+  shares        PulsePost[]      @relation("PulseShare")
+  isPinned      Boolean          @default(false)
+  pinnedAt      DateTime?
+  editedAt      DateTime?
+  /// Hidden by a moderator (kept for the audit trail).
+  hiddenAt      DateTime?
+  hiddenById    String?
+  hiddenBy      User?            @relation("PulsePostHider", fields: [hiddenById], references: [id], onDelete: SetNull)
+  createdAt     DateTime         @default(now())
+  updatedAt     DateTime         @updatedAt
+  deletedAt     DateTime?
+
+  media     PulsePostMedia[]
+  comments  PulseComment[]
+  reactions PulseReaction[]
+  mentions  PulseMention[]
+  reports   PulseReport[]
+
+  @@index([deletedAt, createdAt(sort: Desc)])
+  @@index([groupId, createdAt(sort: Desc)])
+  @@index([authorId, createdAt(sort: Desc)])
+  @@index([isPinned, pinnedAt(sort: Desc)])
+  @@index([kind, createdAt(sort: Desc)])
+}
+
+model PulsePostMedia {
+  postId    String
+  post      PulsePost  @relation(fields: [postId], references: [id], onDelete: Cascade)
+  assetId   String
+  asset     MediaAsset @relation(fields: [assetId], references: [id], onDelete: Cascade)
+  sortOrder Int        @default(0)
+
+  @@id([postId, assetId])
+  @@index([assetId])
+}
+
+model PulseComment {
+  id        String         @id @default(cuid())
+  postId    String
+  post      PulsePost      @relation(fields: [postId], references: [id], onDelete: Cascade)
+  authorId  String
+  author    User           @relation("PulseCommentAuthor", fields: [authorId], references: [id], onDelete: Cascade)
+  /// One level of replies: a reply's parent is always a top-level comment.
+  parentId  String?
+  parent    PulseComment?  @relation("PulseReplies", fields: [parentId], references: [id], onDelete: Cascade)
+  replies   PulseComment[] @relation("PulseReplies")
+  body      String
+  editedAt  DateTime?
+  hiddenAt  DateTime?
+  createdAt DateTime       @default(now())
+  updatedAt DateTime       @updatedAt
+  deletedAt DateTime?
+
+  mentions PulseMention[]
+  reports  PulseReport[]
+
+  @@index([postId, createdAt])
+  @@index([parentId])
+  @@index([authorId])
+}
+
+/// One reaction per person per post; `kind` is one of PULSE_REACTIONS.
+model PulseReaction {
+  postId    String
+  post      PulsePost @relation(fields: [postId], references: [id], onDelete: Cascade)
+  userId    String
+  user      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  kind      String
+  createdAt DateTime  @default(now())
+
+  @@id([postId, userId])
+  @@index([userId])
+}
+
+model PulseMention {
+  id        String        @id @default(cuid())
+  userId    String
+  user      User          @relation(fields: [userId], references: [id], onDelete: Cascade)
+  postId    String?
+  post      PulsePost?    @relation(fields: [postId], references: [id], onDelete: Cascade)
+  commentId String?
+  comment   PulseComment? @relation(fields: [commentId], references: [id], onDelete: Cascade)
+  createdAt DateTime      @default(now())
+
+  @@unique([postId, userId])
+  @@unique([commentId, userId])
+  @@index([userId, createdAt(sort: Desc)])
+}
+
+enum PulseReportStatus {
+  OPEN
+  RESOLVED
+  DISMISSED
+}
+
+model PulseReport {
+  id           String            @id @default(cuid())
+  reporterId   String
+  reporter     User              @relation("PulseReporter", fields: [reporterId], references: [id], onDelete: Cascade)
+  postId       String?
+  post         PulsePost?        @relation(fields: [postId], references: [id], onDelete: Cascade)
+  commentId    String?
+  comment      PulseComment?     @relation(fields: [commentId], references: [id], onDelete: Cascade)
+  reason       String
+  details      String?
+  status       PulseReportStatus @default(OPEN)
+  resolvedById String?
+  resolvedBy   User?             @relation("PulseReportResolver", fields: [resolvedById], references: [id], onDelete: SetNull)
+  resolvedAt   DateTime?
+  resolution   String?
+  createdAt    DateTime          @default(now())
+
+  /// One report per person per item.
+  @@unique([reporterId, postId])
+  @@unique([reporterId, commentId])
+  @@index([status, createdAt(sort: Desc)])
+}
+
+enum PulseGroupVisibility {
+  PUBLIC
+  PRIVATE
+}
+
+enum PulseMemberRole {
+  ADMIN
+  MEMBER
+}
+
+enum PulseMemberStatus {
+  ACTIVE
+  /// Invited by a group administrator, not yet accepted.
+  INVITED
+  /// Asked to join a private group, awaiting a group administrator.
+  REQUESTED
+}
+
+model PulseGroup {
+  id           String               @id @default(cuid())
+  slug         String               @unique
+  name         String
+  description  String               @default("")
+  visibility   PulseGroupVisibility @default(PUBLIC)
+  coverId      String?
+  cover        MediaAsset?          @relation("PulseGroupCover", fields: [coverId], references: [id], onDelete: SetNull)
+  /// Department community, managed by that department's administrators.
+  departmentId String?
+  department   Department?          @relation(fields: [departmentId], references: [id], onDelete: SetNull)
+  createdById  String?
+  createdBy    User?                @relation("PulseGroupCreator", fields: [createdById], references: [id], onDelete: SetNull)
+  archivedAt   DateTime?
+  createdAt    DateTime             @default(now())
+  updatedAt    DateTime             @updatedAt
+
+  members PulseGroupMember[]
+  posts   PulsePost[]
+  events  Event[]
+
+  @@index([visibility, archivedAt])
+  @@index([departmentId])
+}
+
+model PulseGroupMember {
+  groupId     String
+  group       PulseGroup        @relation(fields: [groupId], references: [id], onDelete: Cascade)
+  userId      String
+  user        User              @relation("PulseGroupMember", fields: [userId], references: [id], onDelete: Cascade)
+  role        PulseMemberRole   @default(MEMBER)
+  status      PulseMemberStatus @default(ACTIVE)
+  invitedById String?
+  invitedBy   User?             @relation("PulseGroupInviter", fields: [invitedById], references: [id], onDelete: SetNull)
+  joinedAt    DateTime?
+  createdAt   DateTime          @default(now())
+
+  @@id([groupId, userId])
+  @@index([userId, status])
+}
+
+enum PulseIdeaCategory {
+  OPERATIONS
+  SAFETY
+  CUSTOMER
+  WELLBEING
+  ENVIRONMENT
+  TECHNOLOGY
+  GENERAL
+}
+
+enum PulseIdeaStatus {
+  SUBMITTED
+  UNDER_REVIEW
+  APPROVED
+  IN_PROGRESS
+  COMPLETED
+  NOT_APPROVED
+}
+
+/// Anonymous ideas store NO authorId (same rule as Feedback): nobody,
+/// administrators included, can recover who submitted them.
+model PulseIdea {
+  id              String            @id @default(cuid())
+  reference       String            @unique // e.g. ID-2026-00042
+  title           String
+  description     String
+  category        PulseIdeaCategory @default(GENERAL)
+  status          PulseIdeaStatus   @default(SUBMITTED)
+  isAnonymous     Boolean           @default(false)
+  authorId        String?
+  author          User?             @relation("PulseIdeaAuthor", fields: [authorId], references: [id], onDelete: SetNull)
+  /// Public answer from the reviewing department.
+  response        String?
+  respondedById   String?
+  respondedBy     User?             @relation("PulseIdeaResponder", fields: [respondedById], references: [id], onDelete: SetNull)
+  statusChangedAt DateTime          @default(now())
+  createdAt       DateTime          @default(now())
+  updatedAt       DateTime          @updatedAt
+
+  attachments PulseIdeaAttachment[]
+
+  @@index([status, createdAt(sort: Desc)])
+  @@index([category])
+  @@index([authorId])
+}
+
+model PulseIdeaAttachment {
+  ideaId  String
+  idea    PulseIdea  @relation(fields: [ideaId], references: [id], onDelete: Cascade)
+  assetId String
+  asset   MediaAsset @relation(fields: [assetId], references: [id], onDelete: Cascade)
+
+  @@id([ideaId, assetId])
+  @@index([assetId])
 }

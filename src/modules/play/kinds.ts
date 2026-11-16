@@ -14,7 +14,7 @@ export type ValidationMethod = (typeof VALIDATION_METHODS)[number];
 
 export const QUESTION_KINDS = ["SINGLE_CHOICE", "TRUE_FALSE"] as const;
 
-export const XP_SOURCES = ["CHALLENGE", "BONUS", "ADJUSTMENT"] as const;
+export const XP_SOURCES = ["CHALLENGE", "BONUS", "ADJUSTMENT", "ACTIVITY"] as const;
 export type XpSource = (typeof XP_SOURCES)[number];
 
 /** Icon keys administrators may pick for levels, categories and badges. */

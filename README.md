@@ -18,6 +18,8 @@ Corporate intranet for **Cornelder de Moçambique, S.A.**
 | Deploy     | Docker multi-stage image (Next standalone), `docker-compose.yml`                  |
 
 Architecture notes live in [`docs/DECISIONS.md`](docs/DECISIONS.md).
+Module guides: [`docs/CDM_PLAY.md`](docs/CDM_PLAY.md) (gamification) and
+[`docs/CDM_PULSE.md`](docs/CDM_PULSE.md) (the CdM Pulse social space).
 
 ## Project layout
 
@@ -218,3 +220,4 @@ check on `/login`. Set `AUTH_URL` to the public HTTPS origin and keep
 - **Phase 2 — Core intranet** ✅ data-driven dashboard, news with editorial workflow and audience targeting, directory with privacy controls, department pages, document centre with versions, acknowledgements and signed downloads
 - **Phase 3 — Engagement** ✅ events with list/calendar views and RSVP (capacity-aware), configurable services and quick links, feedback with anonymous submissions and a reviewer workflow, moderated recognition wall, in-app notifications with unread badge
 - **Phase 4 — Administration & hardening** ✅ administration hub (users, roles and permissions, departments, settings), temporary-password lifecycle with forced change and session revocation, audit log viewer, global search across news, documents, people and events, nonce-based Content-Security-Policy, mobile search entry
+- **CdM Pulse** ✅ company feed, communities, ideas, recognition and events in one social space, with moderation, statistics and CdM Play points (see `docs/CDM_PULSE.md`)

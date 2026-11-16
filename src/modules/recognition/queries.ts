@@ -10,7 +10,9 @@ const postSelect = {
   title: true,
   body: true,
   moderation: true,
+  isHighlighted: true,
   publishedAt: true,
+  category: { select: { id: true, name: true } },
   createdAt: true,
   image: { select: { id: true, kind: true } },
   author: { select: { profile: { select: { userId: true, displayName: true } } } },
@@ -38,7 +40,7 @@ export async function listApprovedRecognition(
     db.recognitionPost.findMany({
       where,
       select: postSelect,
-      orderBy: { publishedAt: "desc" },
+      orderBy: [{ isHighlighted: "desc" }, { publishedAt: "desc" }],
       skip: page.skip,
       take: page.take,
     }),
@@ -72,5 +74,44 @@ export function listRecipientOptions() {
     where: { user: { status: "ACTIVE", deletedAt: null } },
     select: { userId: true, displayName: true },
     orderBy: [{ lastName: "asc" }, { firstName: "asc" }],
+  });
+}
+
+/** Approved recognition a colleague received, newest first (profile page). */
+export async function listRecognitionReceived(
+  recipientId: string,
+  take = 6,
+): Promise<RecognitionRow[]> {
+  const rows = await db.recognitionPost.findMany({
+    where: { recipientId, moderation: "APPROVED", deletedAt: null },
+    select: postSelect,
+    orderBy: { publishedAt: "desc" },
+    take,
+  });
+  return localize("recognition", rows);
+}
+
+export interface RecognitionCategoryRow {
+  id: string;
+  name: string;
+  sortOrder: number;
+  isActive: boolean;
+  _count: { posts: number };
+}
+
+/** Categories for the form (active only) or the HR management page (all). */
+export function listRecognitionCategories(
+  options: { includeInactive?: boolean } = {},
+): Promise<RecognitionCategoryRow[]> {
+  return db.recognitionCategory.findMany({
+    where: options.includeInactive ? {} : { isActive: true },
+    select: {
+      id: true,
+      name: true,
+      sortOrder: true,
+      isActive: true,
+      _count: { select: { posts: true } },
+    },
+    orderBy: [{ sortOrder: "asc" }, { name: "asc" }],
   });
 }

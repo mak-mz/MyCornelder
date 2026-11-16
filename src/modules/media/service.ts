@@ -59,6 +59,30 @@ export const MEDIA_PURPOSES = {
     pdf: false,
     isPublic: false,
   },
+  /** CdM Pulse posts: photos (WebP, max 1600 px for low data use) or one short video. */
+  pulse: {
+    anyOf: ["pulse:post"],
+    box: { maxWidth: 1600 },
+    video: true,
+    pdf: false,
+    isPublic: false,
+  },
+  /** Photos of an event that has taken place (event gallery). */
+  eventGallery: {
+    anyOf: ["events:manage", "events:manage_department"],
+    box: { maxWidth: 1600 },
+    video: false,
+    pdf: false,
+    isPublic: false,
+  },
+  /** Attachments of a (named) idea: a photo or a PDF. */
+  idea: {
+    anyOf: ["ideas:submit"],
+    box: { maxWidth: 1600 },
+    video: false,
+    pdf: true,
+    isPublic: false,
+  },
   /** Weekly on-call table: a wide image stays readable, or the emailed PDF. */
   onCall: {
     anyOf: ["oncall:manage"],

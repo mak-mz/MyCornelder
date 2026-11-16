@@ -59,7 +59,10 @@ export function maputoToday(now: Date): Date {
 }
 
 /** Birthdays and work anniversaries in the next week, respecting privacy flags. */
-async function listCelebrations(now: Date, viewerId: string): Promise<Celebration[]> {
+export async function listCelebrations(
+  now: Date,
+  viewerId: string,
+): Promise<Celebration[]> {
   const profiles = await db.employeeProfile.findMany({
     where: {
       user: { status: "ACTIVE", deletedAt: null },

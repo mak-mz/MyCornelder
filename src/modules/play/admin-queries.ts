@@ -348,7 +348,12 @@ export async function getEmployeeBadges(userId: string) {
 
 // ───────────── Points ─────────────
 
-export const TRANSACTION_SOURCES = ["CHALLENGE", "BONUS", "ADJUSTMENT"] as const;
+export const TRANSACTION_SOURCES = [
+  "CHALLENGE",
+  "BONUS",
+  "ADJUSTMENT",
+  "ACTIVITY",
+] as const;
 
 export async function listAllTransactions(
   filters: { source?: string; userId?: string },

@@ -18,6 +18,8 @@ export interface XpEntryInput {
   challengeId?: string | null;
   awardedById?: string | null;
   correctsEntryId?: string | null;
+  /** Unique per activity (e.g. "pulse.post:<id>"); a repeat raises P2002. */
+  activityKey?: string | null;
 }
 
 export interface XpResult {
@@ -65,6 +67,7 @@ export async function recordXp(tx: Tx, input: XpEntryInput): Promise<XpResult> {
       challengeId: input.challengeId ?? null,
       awardedById: input.awardedById ?? null,
       correctsEntryId: input.correctsEntryId ?? null,
+      activityKey: input.activityKey ?? null,
       departmentId: profile?.departmentId ?? null,
     },
     select: { id: true },

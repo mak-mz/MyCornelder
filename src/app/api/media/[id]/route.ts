@@ -1,5 +1,7 @@
 import { getCurrentUser } from "@/lib/auth/principal";
 import { getMediaForServing } from "@/modules/media/service";
+import { canViewIdeaMedia } from "@/modules/ideas/queries";
+import { canViewPulseMedia } from "@/modules/pulse/media-access";
 
 const RANGE = /^bytes=(\d*)-(\d*)$/;
 
@@ -15,8 +17,17 @@ export async function GET(
   const { id } = await params;
   const media = await getMediaForServing(id);
   if (!media) return new Response(null, { status: 404 });
-  if (!media.isPublic && !(await getCurrentUser())) {
-    return new Response(null, { status: 401 });
+  if (!media.isPublic) {
+    const user = await getCurrentUser();
+    if (!user) return new Response(null, { status: 401 });
+    // Media of private-community posts follows the post's visibility.
+    // ...and so do idea attachments the idea's.
+    if (
+      !(await canViewPulseMedia(user.principal, id)) ||
+      !(await canViewIdeaMedia(user.principal, id))
+    ) {
+      return new Response(null, { status: 404 });
+    }
   }
 
   const headers = {

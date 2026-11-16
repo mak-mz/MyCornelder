@@ -9,6 +9,7 @@ import {
   canAccessEventManagement,
   manageableEventDepartmentIds,
 } from "@/modules/events/access";
+import { listCommunityOptions } from "@/modules/events/queries";
 import { EventForm } from "../event-form";
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -19,10 +20,11 @@ export async function generateMetadata(): Promise<Metadata> {
 export default async function NewEventPage() {
   const user = await requireUser();
   if (!canAccessEventManagement(user.principal)) forbidden();
-  const [t, departments, locations] = await Promise.all([
+  const [t, departments, locations, communities] = await Promise.all([
     getTranslations("events"),
     listDepartmentOptions(),
     listLocationOptions(),
+    listCommunityOptions(),
   ]);
   const restricted = manageableEventDepartmentIds(user.principal);
 
@@ -45,6 +47,7 @@ export default async function NewEventPage() {
           audience: { mode: "all", departmentIds: [], locationIds: [], roleKeys: [] },
         }}
         departments={departments}
+        communities={communities}
         locations={locations}
         roles={Object.entries(ROLES).map(([key, role]) => ({ key, name: role.name }))}
         restrictedDepartmentIds={restricted}

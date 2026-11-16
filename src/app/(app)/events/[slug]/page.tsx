@@ -9,6 +9,7 @@ import { buttonVariants } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { requirePermission } from "@/lib/auth/principal";
 import { formatDate, formatDateTime } from "@/lib/format";
+import { mediaUrl } from "@/lib/media";
 import { profilePhotoUrl } from "@/lib/photos";
 import { renderMarkdown } from "@/lib/markdown";
 import { can } from "@/modules/authorization/policy";
@@ -74,6 +75,11 @@ export default async function EventPage({ params }: EventPageProps) {
               <Badge>{event.department.name}</Badge>
             </Link>
           ) : null}
+          {event.group ? (
+            <Link href={`/pulse/communities/${event.group.slug}`}>
+              <Badge variant="accent">{event.group.name}</Badge>
+            </Link>
+          ) : null}
           {isPast ? <Badge>{t("pastBadge")}</Badge> : null}
         </div>
         <h1 className="text-3xl font-semibold tracking-tight">{event.title}</h1>
@@ -110,6 +116,31 @@ export default async function EventPage({ params }: EventPageProps) {
             className="prose-a:text-primary max-w-none space-y-4 text-[15px] leading-relaxed [&_h2]:mt-6 [&_h2]:text-xl [&_h2]:font-semibold [&_li]:ml-5 [&_ol]:list-decimal [&_ul]:list-disc"
             dangerouslySetInnerHTML={{ __html: renderMarkdown(event.description) }}
           />
+          {event.attachments.length > 0 ? (
+            <section className="mt-8 space-y-3" aria-labelledby="event-gallery">
+              <h2 id="event-gallery" className="text-xl font-semibold">
+                {t("gallery.title")}
+              </h2>
+              <ul className="grid grid-cols-2 gap-2 sm:grid-cols-3">
+                {event.attachments.map(({ asset }) => (
+                  <li
+                    key={asset.id}
+                    className="border-border aspect-square overflow-hidden rounded-md border"
+                  >
+                    <a href={mediaUrl(asset.id)} target="_blank" rel="noreferrer">
+                      {/* eslint-disable-next-line @next/next/no-img-element -- uploaded media, served by /api/media */}
+                      <img
+                        src={mediaUrl(asset.id)}
+                        alt={t("gallery.photoAlt", { title: event.title })}
+                        loading="lazy"
+                        className="size-full object-cover"
+                      />
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            </section>
+          ) : null}
         </div>
 
         <aside className="space-y-6">

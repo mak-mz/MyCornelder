@@ -1,4 +1,5 @@
 import "server-only";
+import type { NotificationType } from "@/generated/prisma/enums";
 import { db } from "@/lib/db";
 import { type PageRequest, type Paginated, buildPageMeta } from "@/lib/pagination";
 
@@ -51,4 +52,13 @@ export async function listNotifications(
     db.notification.count({ where }),
   ]);
   return { items, meta: buildPageMeta(page, total) };
+}
+
+export function listPreferences(
+  userId: string,
+): Promise<{ type: NotificationType; inApp: boolean }[]> {
+  return db.notificationPreference.findMany({
+    where: { userId },
+    select: { type: true, inApp: true },
+  });
 }

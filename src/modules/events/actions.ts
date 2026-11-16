@@ -13,10 +13,21 @@ import {
 import { requirePermission, requireUser } from "@/lib/auth/principal";
 import { logger } from "@/lib/logger";
 import { ForbiddenError } from "@/modules/authorization/policy";
-import { eventSchema, eventStatusSchema, rsvpSchema } from "./schemas";
+import {
+  attendanceSchema,
+  eventSchema,
+  eventStatusSchema,
+  galleryAddSchema,
+  rsvpSchema,
+} from "./schemas";
 import {
   EventFullError,
+  EventNotStartedError,
+  GalleryFullError,
+  addGalleryPhotos,
   createEvent,
+  removeGalleryPhoto,
+  setAttendance,
   setEventStatus,
   setRsvp,
   softDeleteEvent,
@@ -44,6 +55,8 @@ async function handleError(error: unknown, context: string): Promise<ActionResul
   const t = await getTranslations("events.errors");
   if (error instanceof ForbiddenError) return failure(t("forbidden"));
   if (error instanceof EventFullError) return failure(t("full"));
+  if (error instanceof GalleryFullError) return failure(t("galleryFull"));
+  if (error instanceof EventNotStartedError) return failure(t("notStarted"));
   logger.error(context, error);
   return failure(t("generic"));
 }
@@ -148,4 +161,60 @@ export async function deleteEventAction(eventId: string): Promise<void> {
     logger.error("events.delete_failed", error, { eventId });
   }
   redirect("/events/manage");
+}
+
+export async function addGalleryPhotosAction(
+  eventId: string,
+  assetIds: string[],
+): Promise<ActionResult> {
+  const user = await requireUser();
+  const parsed = galleryAddSchema.safeParse({ eventId, assetIds });
+  if (!parsed.success)
+    return failure((await getTranslations("events.errors"))("invalid"));
+  try {
+    await addGalleryPhotos(user.principal, parsed.data.eventId, parsed.data.assetIds);
+    revalidateEvents(undefined, parsed.data.eventId);
+    revalidatePath("/events/[slug]", "page");
+    return success(undefined);
+  } catch (error: unknown) {
+    return handleError(error, "events.gallery_add_failed");
+  }
+}
+
+export async function removeGalleryPhotoAction(
+  eventId: string,
+  assetId: string,
+): Promise<ActionResult> {
+  const user = await requireUser();
+  try {
+    await removeGalleryPhoto(user.principal, eventId, assetId);
+    revalidateEvents(undefined, eventId);
+    revalidatePath("/events/[slug]", "page");
+    return success(undefined);
+  } catch (error: unknown) {
+    return handleError(error, "events.gallery_remove_failed");
+  }
+}
+
+export async function setAttendanceAction(
+  eventId: string,
+  userId: string,
+  attended: boolean,
+): Promise<ActionResult> {
+  const user = await requireUser();
+  const parsed = attendanceSchema.safeParse({ eventId, userId, attended });
+  if (!parsed.success)
+    return failure((await getTranslations("events.errors"))("invalid"));
+  try {
+    await setAttendance(
+      user.principal,
+      parsed.data.eventId,
+      parsed.data.userId,
+      parsed.data.attended,
+    );
+    revalidateEvents(undefined, parsed.data.eventId);
+    return success(undefined);
+  } catch (error: unknown) {
+    return handleError(error, "events.attendance_failed");
+  }
 }

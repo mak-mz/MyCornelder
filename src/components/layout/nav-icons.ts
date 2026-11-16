@@ -1,4 +1,5 @@
 import {
+  Activity,
   Award,
   Briefcase,
   Building2,
@@ -19,6 +20,7 @@ import type { NavLabelKey } from "./nav-items";
 export const NAV_ICONS: Record<NavLabelKey, LucideIcon> = {
   home: Home,
   news: Newspaper,
+  pulse: Activity,
   directory: Users,
   documents: FileText,
   events: CalendarDays,

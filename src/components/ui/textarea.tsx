@@ -1,7 +1,8 @@
-import type { TextareaHTMLAttributes } from "react";
+import type { ComponentProps } from "react";
 import { cn } from "@/lib/utils";
 
-export type TextareaProps = TextareaHTMLAttributes<HTMLTextAreaElement>;
+/** Includes `ref` (a plain prop in React 19), e.g. for caret-aware editors. */
+export type TextareaProps = ComponentProps<"textarea">;
 
 export function Textarea({ className, ...props }: TextareaProps) {
   return (

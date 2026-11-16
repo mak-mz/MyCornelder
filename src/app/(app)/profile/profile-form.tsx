@@ -87,6 +87,18 @@ export function ProfileForm({ profile }: ProfileFormProps) {
             {...fieldControlProps("skills", errors?.skills, t("hints.skills"))}
           />
         </FormField>
+        <FormField
+          id="interests"
+          label={t("fields.interests")}
+          errors={errors?.interests}
+          hint={t("hints.interests")}
+        >
+          <Input
+            name="interests"
+            defaultValue={profile.interests.join(", ")}
+            {...fieldControlProps("interests", errors?.interests, t("hints.interests"))}
+          />
+        </FormField>
       </section>
 
       <section className="space-y-3">

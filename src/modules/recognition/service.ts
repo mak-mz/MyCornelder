@@ -2,9 +2,11 @@ import "server-only";
 import { writeAudit } from "@/lib/audit";
 import { getBooleanSetting } from "@/modules/settings/service";
 import { db } from "@/lib/db";
+import { slugify } from "@/lib/slug";
 import { ForbiddenError, type Principal, can } from "@/modules/authorization/policy";
 import { notifyUsers, userIdsWithPermission } from "@/modules/notifications/service";
-import type { RecognitionInput } from "./schemas";
+import { scheduleRecognitionFeed } from "@/modules/pulse/recognition-feed";
+import type { CategoryInput, RecognitionInput } from "./schemas";
 import { translateAfterSave } from "@/modules/translations/service";
 
 /**
@@ -19,6 +21,14 @@ export async function createRecognition(
     throw new ForbiddenError("recognition:create");
   if (input.recipientId === principal.userId)
     throw new ForbiddenError("recognition:create");
+
+  if (input.categoryId) {
+    const category = await db.recognitionCategory.findFirst({
+      where: { id: input.categoryId, isActive: true },
+      select: { id: true },
+    });
+    if (!category) throw new ForbiddenError("recognition:create");
+  }
 
   const approved =
     can(principal, "recognition:moderate") ||
@@ -45,6 +55,7 @@ export async function createRecognition(
   translateAfterSave("recognition", post.id);
 
   if (approved) {
+    scheduleRecognitionFeed(post.id);
     if (input.recipientId) {
       await notifyUsers([input.recipientId], {
         type: "RECOGNITION",
@@ -93,6 +104,8 @@ export async function moderateRecognition(
     entityId: postId,
   });
 
+  if (decision === "APPROVED") scheduleRecognitionFeed(postId);
+
   const recipients =
     decision === "APPROVED"
       ? [post.authorId, ...(post.recipientId ? [post.recipientId] : [])]
@@ -102,4 +115,58 @@ export async function moderateRecognition(
     { type: "RECOGNITION", title: post.title, body: decision, href: "/recognition" },
     principal.userId,
   );
+}
+
+/** HR highlights a published recognition on the wall (or removes the highlight). */
+export async function setRecognitionHighlight(
+  principal: Principal,
+  postId: string,
+  highlighted: boolean,
+): Promise<void> {
+  if (!can(principal, "recognition:moderate"))
+    throw new ForbiddenError("recognition:moderate");
+  const result = await db.recognitionPost.updateMany({
+    where: { id: postId, moderation: "APPROVED", deletedAt: null },
+    data: { isHighlighted: highlighted, highlightedAt: highlighted ? new Date() : null },
+  });
+  if (result.count === 0) throw new Error("Recognition not found");
+  await writeAudit({
+    actorId: principal.userId,
+    action: highlighted ? "recognition.highlight" : "recognition.unhighlight",
+    entityType: "RecognitionPost",
+    entityId: postId,
+  });
+}
+
+function categorySlug(name: string): string {
+  return `${slugify(name).slice(0, 50) || "categoria"}-${Date.now().toString(36)}`;
+}
+
+/** Creates or updates a recognition category (HR). Categories are never deleted. */
+export async function saveRecognitionCategory(
+  principal: Principal,
+  input: CategoryInput,
+): Promise<void> {
+  if (!can(principal, "recognition:moderate"))
+    throw new ForbiddenError("recognition:moderate");
+  const data = { name: input.name, sortOrder: input.sortOrder, isActive: input.isActive };
+  const category = input.categoryId
+    ? await db.recognitionCategory.update({
+        where: { id: input.categoryId },
+        data,
+        select: { id: true },
+      })
+    : await db.recognitionCategory.create({
+        data: { ...data, slug: categorySlug(input.name) },
+        select: { id: true },
+      });
+  await writeAudit({
+    actorId: principal.userId,
+    action: input.categoryId
+      ? "recognition.category.update"
+      : "recognition.category.create",
+    entityType: "RecognitionCategory",
+    entityId: category.id,
+    metadata: { name: input.name, isActive: input.isActive },
+  });
 }

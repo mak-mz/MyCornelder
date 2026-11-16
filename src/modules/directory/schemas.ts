@@ -8,27 +8,31 @@ const optionalText = (max: number) =>
     .transform((value) => (value === "" ? null : value))
     .nullable();
 
+/** Comma-separated in the form; stored as a lower-cased, de-duplicated array. */
+const tagList = z
+  .string()
+  .trim()
+  .max(500)
+  .transform((value) =>
+    [
+      ...new Set(
+        value
+          .split(",")
+          .map((s) => s.trim().toLowerCase())
+          .filter(Boolean),
+      ),
+    ].slice(0, 20),
+  );
+
 const checkbox = z.preprocess((value) => value === "on" || value === true, z.boolean());
 
 export const updateOwnProfileSchema = z.object({
   phoneExt: optionalText(10),
   mobilePhone: optionalText(30),
   bio: optionalText(1000),
-  /** Comma-separated in the form; stored as a lower-cased, de-duplicated array. */
-  skills: z
-    .string()
-    .trim()
-    .max(500)
-    .transform((value) =>
-      [
-        ...new Set(
-          value
-            .split(",")
-            .map((s) => s.trim().toLowerCase())
-            .filter(Boolean),
-        ),
-      ].slice(0, 20),
-    ),
+  skills: tagList,
+  /** Professional interests (CdM Pulse); absent in older forms means none. */
+  interests: tagList.default([]),
   showBirthday: checkbox,
   showMobilePhone: checkbox,
   showHireDate: checkbox,

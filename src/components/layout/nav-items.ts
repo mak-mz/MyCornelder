@@ -3,6 +3,7 @@ import type { PermissionKey } from "@/modules/authorization/permissions";
 export type NavLabelKey =
   | "home"
   | "news"
+  | "pulse"
   | "directory"
   | "documents"
   | "events"
@@ -29,6 +30,7 @@ export interface NavItem {
 export const NAV_ITEMS: readonly NavItem[] = [
   { key: "home", href: "/" },
   { key: "news", href: "/news", permission: "news:view" },
+  { key: "pulse", href: "/pulse", permission: "pulse:view" },
   { key: "directory", href: "/directory", permission: "directory:view" },
   { key: "documents", href: "/documents", permission: "documents:view" },
   { key: "events", href: "/events", permission: "events:view" },

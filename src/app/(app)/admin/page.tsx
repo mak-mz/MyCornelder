@@ -16,11 +16,13 @@ import {
   SlidersHorizontal,
   Trophy,
   Users,
+  Activity,
 } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { getTranslations } from "next-intl/server";
 import { PageHeader } from "@/components/ui/page-header";
+import { PULSE_ADMIN_PERMISSIONS } from "@/modules/pulse/admin-access";
 import { requirePermission } from "@/lib/auth/principal";
 import type { PermissionKey } from "@/modules/authorization/permissions";
 import { can } from "@/modules/authorization/policy";
@@ -113,6 +115,12 @@ const LINKS: AdminLink[] = [
     href: "/recognition/moderate",
     icon: Award,
     permissions: ["recognition:moderate"],
+  },
+  {
+    key: "pulse",
+    href: "/admin/pulse",
+    icon: Activity,
+    permissions: [...PULSE_ADMIN_PERMISSIONS],
   },
   {
     key: "play",

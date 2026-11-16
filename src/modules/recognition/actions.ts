@@ -12,13 +12,24 @@ import {
 import { requirePermission } from "@/lib/auth/principal";
 import { logger } from "@/lib/logger";
 import { ForbiddenError } from "@/modules/authorization/policy";
-import { moderationSchema, recognitionSchema } from "./schemas";
-import { createRecognition, moderateRecognition } from "./service";
+import {
+  categorySchema,
+  highlightSchema,
+  moderationSchema,
+  recognitionSchema,
+} from "./schemas";
+import {
+  createRecognition,
+  moderateRecognition,
+  saveRecognitionCategory,
+  setRecognitionHighlight,
+} from "./service";
 
 function revalidateRecognition(): void {
   revalidatePath("/");
   revalidatePath("/recognition");
   revalidatePath("/recognition/moderate");
+  revalidatePath("/pulse");
 }
 
 export async function createRecognitionAction(
@@ -50,5 +61,42 @@ export async function moderateRecognitionAction(formData: FormData): Promise<voi
     revalidateRecognition();
   } catch (error: unknown) {
     logger.error("recognition.moderate_failed", error, { postId: parsed.data.postId });
+  }
+}
+
+/** Plain-form action: HR highlights a recognition (or removes the highlight). */
+export async function highlightRecognitionAction(formData: FormData): Promise<void> {
+  const user = await requirePermission("recognition:moderate");
+  const parsed = highlightSchema.safeParse(formDataToObject(formData));
+  if (!parsed.success) return;
+  try {
+    await setRecognitionHighlight(
+      user.principal,
+      parsed.data.postId,
+      parsed.data.highlighted,
+    );
+    revalidateRecognition();
+  } catch (error: unknown) {
+    logger.error("recognition.highlight_failed", error, { postId: parsed.data.postId });
+  }
+}
+
+export async function saveRecognitionCategoryAction(
+  _previous: ActionResult,
+  formData: FormData,
+): Promise<ActionResult> {
+  const user = await requirePermission("recognition:moderate");
+  const t = await getTranslations("recognition.errors");
+  const parsed = categorySchema.safeParse(formDataToObject(formData));
+  if (!parsed.success) return failure(t("invalid"), zodFieldErrors(parsed.error));
+  try {
+    await saveRecognitionCategory(user.principal, parsed.data);
+    revalidatePath("/recognition/categories");
+    revalidatePath("/recognition");
+    return success(undefined);
+  } catch (error: unknown) {
+    if (error instanceof ForbiddenError) return failure(t("forbidden"));
+    logger.error("recognition.category_failed", error);
+    return failure(t("generic"));
   }
 }

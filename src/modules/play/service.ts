@@ -115,7 +115,7 @@ export async function awardEarnedBadges(userId: string): Promise<string[]> {
 }
 
 /** After any XP change: new badges and level-up notices. Never throws. */
-async function afterXpChange(userId: string, xp: XpResult): Promise<void> {
+export async function afterXpChange(userId: string, xp: XpResult): Promise<void> {
   try {
     const badgeNames = await awardEarnedBadges(userId);
     await notifyBadges(userId, badgeNames);

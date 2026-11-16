@@ -89,6 +89,11 @@ export async function getEventBySlug(slug: string, principal: Principal) {
       organiserId: true,
       departmentId: true,
       status: true,
+      group: { select: { slug: true, name: true } },
+      attachments: {
+        where: { isGallery: true },
+        select: { asset: { select: { id: true, kind: true } } },
+      },
       organiser: { select: { profile: { select: { userId: true, displayName: true } } } },
       rsvps: {
         where: { status: "GOING" },
@@ -178,10 +183,25 @@ export function getEventForEdit(id: string) {
       locationText: true,
       locationId: true,
       departmentId: true,
+      groupId: true,
       organiserId: true,
       rsvpEnabled: true,
       capacity: true,
       reminderMinutes: true,
+      attachments: {
+        where: { isGallery: true },
+        select: { asset: { select: { id: true, kind: true } } },
+      },
+      rsvps: {
+        where: { status: "GOING" },
+        select: {
+          attendedAt: true,
+          user: {
+            select: { id: true, profile: { select: { displayName: true } } },
+          },
+        },
+        orderBy: { createdAt: "asc" },
+      },
       audiences: {
         select: { type: true, departmentId: true, locationId: true, roleKey: true },
       },
@@ -191,3 +211,27 @@ export function getEventForEdit(id: string) {
 }
 
 export type EventForEdit = NonNullable<Awaited<ReturnType<typeof getEventForEdit>>>;
+
+/** Communities an event can be linked to (active ones), for the event form. */
+export function listCommunityOptions(): Promise<{ id: string; name: string }[]> {
+  return db.pulseGroup.findMany({
+    where: { archivedAt: null },
+    select: { id: true, name: true },
+    orderBy: { name: "asc" },
+  });
+}
+
+/** Upcoming events hosted by a community that the viewer may see. */
+export async function listCommunityEvents(
+  principal: Principal,
+  groupId: string,
+  take = 3,
+): Promise<EventCard[]> {
+  const rows = await db.event.findMany({
+    where: { ...visibleWhere(principal), groupId, endsAt: { gte: new Date() } },
+    select: cardSelect,
+    orderBy: { startsAt: "asc" },
+    take,
+  });
+  return localize("event", rows);
+}

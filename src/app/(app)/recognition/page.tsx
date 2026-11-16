@@ -1,10 +1,10 @@
-import { Award, ShieldCheck } from "lucide-react";
+import { Award, ShieldCheck, Star, Tags } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { getTranslations } from "next-intl/server";
 import { RecognitionCard } from "@/components/recognition/recognition-card";
 import { Badge } from "@/components/ui/badge";
-import { buttonVariants } from "@/components/ui/button";
+import { Button, buttonVariants } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { EmptyState } from "@/components/ui/empty-state";
 import { PageHeader } from "@/components/ui/page-header";
@@ -12,8 +12,10 @@ import { Pagination } from "@/components/ui/pagination";
 import { requirePermission } from "@/lib/auth/principal";
 import { parsePageRequest } from "@/lib/pagination";
 import { can } from "@/modules/authorization/policy";
+import { highlightRecognitionAction } from "@/modules/recognition/actions";
 import {
   listApprovedRecognition,
+  listRecognitionCategories,
   listOwnPendingRecognition,
   listPendingRecognition,
   listRecipientOptions,
@@ -40,12 +42,13 @@ export default async function RecognitionPage({ searchParams }: RecognitionPageP
   const params = await searchParams;
   const canCreate = can(user.principal, "recognition:create");
   const canModerate = can(user.principal, "recognition:moderate");
-  const [t, result, recipients, ownPending, queue] = await Promise.all([
+  const [t, result, recipients, ownPending, queue, categories] = await Promise.all([
     getTranslations("recognition"),
     listApprovedRecognition(parsePageRequest(params, 12)),
     canCreate ? listRecipientOptions() : Promise.resolve([]),
     canCreate ? listOwnPendingRecognition(user.id) : Promise.resolve([]),
     canModerate ? listPendingRecognition() : Promise.resolve([]),
+    canCreate ? listRecognitionCategories() : Promise.resolve([]),
   ]);
   // "Dar os parabéns" from the dashboard links here with the colleague and occasion.
   const congratulate = recipients.find((person) => person.userId === single(params.para));
@@ -71,26 +74,57 @@ export default async function RecognitionPage({ searchParams }: RecognitionPageP
         description={t("description")}
         actions={
           canModerate ? (
-            <Link
-              href="/recognition/moderate"
-              className={buttonVariants({ variant: "secondary" })}
-            >
-              <ShieldCheck aria-hidden="true" />
-              {t("moderate")}
-              {queue.length > 0 ? <Badge variant="gold">{queue.length}</Badge> : null}
-            </Link>
+            <div className="flex flex-wrap gap-2">
+              <Link
+                href="/recognition/categories"
+                className={buttonVariants({ variant: "ghost" })}
+              >
+                <Tags aria-hidden="true" />
+                {t("categories.title")}
+              </Link>
+              <Link
+                href="/recognition/moderate"
+                className={buttonVariants({ variant: "secondary" })}
+              >
+                <ShieldCheck aria-hidden="true" />
+                {t("moderate")}
+                {queue.length > 0 ? <Badge variant="gold">{queue.length}</Badge> : null}
+              </Link>
+            </div>
           ) : null
         }
       />
 
       <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_360px]">
-        <section className="space-y-4" aria-label={t("wall")}>
+        <section className="space-y-4" aria-labelledby="recognition-wall">
+          <h2 id="recognition-wall" className="sr-only">
+            {t("wall")}
+          </h2>
           {result.items.length === 0 ? (
             <EmptyState icon={Award} title={t("empty")} description={t("emptyHint")} />
           ) : (
             <div className="grid gap-4 md:grid-cols-2">
               {result.items.map((post) => (
-                <RecognitionCard key={post.id} post={post} />
+                <RecognitionCard
+                  key={post.id}
+                  post={post}
+                  footer={
+                    canModerate ? (
+                      <form action={highlightRecognitionAction}>
+                        <input type="hidden" name="postId" value={post.id} />
+                        <input
+                          type="hidden"
+                          name="highlighted"
+                          value={post.isHighlighted ? "false" : "true"}
+                        />
+                        <Button type="submit" variant="ghost" size="sm">
+                          <Star aria-hidden="true" />
+                          {post.isHighlighted ? t("unhighlight") : t("highlight")}
+                        </Button>
+                      </form>
+                    ) : null
+                  }
+                />
               ))}
             </div>
           )}
@@ -106,6 +140,7 @@ export default async function RecognitionPage({ searchParams }: RecognitionPageP
               <CardContent>
                 <RecognitionForm
                   recipients={recipients}
+                  categories={categories}
                   currentUserId={user.id}
                   prefill={prefill}
                 />

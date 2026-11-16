@@ -1,8 +1,8 @@
-import { BellOff, CheckCheck } from "lucide-react";
+import { BellOff, CheckCheck, Settings } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { getLocale, getTranslations } from "next-intl/server";
-import { Button } from "@/components/ui/button";
+import { Button, buttonVariants } from "@/components/ui/button";
 import { EmptyState } from "@/components/ui/empty-state";
 import { PageHeader } from "@/components/ui/page-header";
 import { Pagination } from "@/components/ui/pagination";
@@ -42,14 +42,23 @@ export default async function NotificationsPage({
         title={t("title")}
         description={t("description")}
         actions={
-          hasUnread ? (
-            <form action={markAllNotificationsReadAction}>
-              <Button type="submit" variant="secondary">
-                <CheckCheck aria-hidden="true" />
-                {t("markAllRead")}
-              </Button>
-            </form>
-          ) : null
+          <div className="flex flex-wrap gap-2">
+            <Link
+              href="/notifications/settings"
+              className={buttonVariants({ variant: "ghost" })}
+            >
+              <Settings aria-hidden="true" />
+              {t("settings.title")}
+            </Link>
+            {hasUnread ? (
+              <form action={markAllNotificationsReadAction}>
+                <Button type="submit" variant="secondary">
+                  <CheckCheck aria-hidden="true" />
+                  {t("markAllRead")}
+                </Button>
+              </form>
+            ) : null}
+          </div>
         }
       />
 

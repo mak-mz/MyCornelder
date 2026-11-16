@@ -14,9 +14,11 @@ import { ROLES } from "@/modules/authorization/permissions";
 import { listDepartmentOptions, listLocationOptions } from "@/modules/directory/queries";
 import { canManageEvent, manageableEventDepartmentIds } from "@/modules/events/access";
 import { deleteEventAction, setEventStatusFormAction } from "@/modules/events/actions";
-import { getEventForEdit } from "@/modules/events/queries";
+import { getEventForEdit, listCommunityOptions } from "@/modules/events/queries";
 import { audienceSelectionFromRows } from "@/modules/news/audience";
 import { EventForm } from "../event-form";
+import { AttendanceList } from "./attendance-list";
+import { GalleryManager } from "./gallery-manager";
 
 interface EditEventPageProps {
   params: Promise<{ id: string }>;
@@ -47,10 +49,11 @@ export default async function EditEventPage({ params }: EditEventPageProps) {
   if (!event) notFound();
   if (!canManageEvent(user.principal, event)) forbidden();
 
-  const [t, departments, locations] = await Promise.all([
+  const [t, departments, locations, communities] = await Promise.all([
     getTranslations("events"),
     listDepartmentOptions(),
     listLocationOptions(),
+    listCommunityOptions(),
   ]);
 
   return (
@@ -83,16 +86,18 @@ export default async function EditEventPage({ params }: EditEventPageProps) {
             locationText: event.locationText ?? "",
             locationId: event.locationId,
             departmentId: event.departmentId,
+            groupId: event.groupId,
             rsvpEnabled: event.rsvpEnabled,
             capacity: event.capacity?.toString() ?? "",
             audience: audienceSelectionFromRows(event.audiences),
           }}
           departments={departments}
+          communities={communities}
           locations={locations}
           roles={Object.entries(ROLES).map(([key, role]) => ({ key, name: role.name }))}
           restrictedDepartmentIds={manageableEventDepartmentIds(user.principal)}
         />
-        <aside>
+        <aside className="space-y-6">
           <Card>
             <CardHeader>
               <CardTitle>{t("workflow")}</CardTitle>
@@ -120,6 +125,35 @@ export default async function EditEventPage({ params }: EditEventPageProps) {
                   </Button>
                 </form>
               </div>
+            </CardContent>
+          </Card>
+          {event.rsvpEnabled ? (
+            <Card>
+              <CardHeader>
+                <CardTitle>{t("attendance.title")}</CardTitle>
+              </CardHeader>
+              <CardContent>
+                <AttendanceList
+                  eventId={event.id}
+                  canConfirm={event.startsAt <= new Date()}
+                  attendees={event.rsvps.map((rsvp) => ({
+                    userId: rsvp.user.id,
+                    displayName: rsvp.user.profile?.displayName ?? "—",
+                    attended: rsvp.attendedAt !== null,
+                  }))}
+                />
+              </CardContent>
+            </Card>
+          ) : null}
+          <Card>
+            <CardHeader>
+              <CardTitle>{t("gallery.title")}</CardTitle>
+            </CardHeader>
+            <CardContent>
+              <GalleryManager
+                eventId={event.id}
+                photos={event.attachments.map((item) => ({ id: item.asset.id }))}
+              />
             </CardContent>
           </Card>
         </aside>

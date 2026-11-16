@@ -12,6 +12,12 @@ describe("visibleNavItems", () => {
     expect(items.map((item) => item.key)).toEqual(["home", "news", "onCall", "admin"]);
   });
 
+  it("shows CdM Pulse only with pulse:view", () => {
+    expect(visibleNavItems(new Set()).some((item) => item.key === "pulse")).toBe(false);
+    const items = visibleNavItems(new Set(["pulse:view"]));
+    expect(items.find((item) => item.key === "pulse")?.href).toBe("/pulse");
+  });
+
   it("preserves the declared order", () => {
     const all = visibleNavItems(
       new Set(NAV_ITEMS.flatMap((item) => (item.permission ? [item.permission] : []))),

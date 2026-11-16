@@ -41,6 +41,8 @@ export const eventSchema = z
     locationText: optionalText(200),
     locationId: optionalId,
     departmentId: optionalId,
+    /** Optional CdM Pulse community hosting the event. */
+    groupId: optionalId.optional().transform((value) => value ?? null),
     rsvpEnabled: checkbox,
     capacity: optionalInt,
     reminderMinutes: optionalInt,
@@ -65,4 +67,17 @@ export const rsvpSchema = z.object({
 export const eventStatusSchema = z.object({
   eventId: z.string().min(1),
   status: z.enum(["DRAFT", "PUBLISHED", "ARCHIVED"]),
+});
+
+export const MAX_GALLERY_PHOTOS = 30;
+
+export const galleryAddSchema = z.object({
+  eventId: z.string().min(1),
+  assetIds: z.array(z.string().min(1)).min(1).max(10),
+});
+
+export const attendanceSchema = z.object({
+  eventId: z.string().min(1),
+  userId: z.string().min(1),
+  attended: z.boolean(),
 });

@@ -52,6 +52,17 @@ export const PERMISSIONS = {
   "play:validate": "Approve or reject CdM Play participations",
   "play:manage": "Manage CdM Play challenges, badges, points and reports",
 
+  // CdM Pulse (corporate social network)
+  "pulse:view": "View CdM Pulse",
+  "pulse:post": "Publish, comment and react in CdM Pulse",
+  "pulse:announce": "Publish and pin CdM Pulse announcements",
+  "pulse:moderate": "Moderate CdM Pulse posts, comments and reports",
+  "pulse:groups_create": "Create CdM Pulse communities",
+  "pulse:groups_manage": "Manage all CdM Pulse communities and their administrators",
+  "pulse:analytics": "View CdM Pulse engagement statistics",
+  "ideas:submit": "Submit ideas and suggestions",
+  "ideas:review": "Review ideas and update their status",
+
   // On-call (piquete) and emergency contacts
   "oncall:manage": "Publish the weekly on-call table and emergency contacts",
 
@@ -85,6 +96,9 @@ export const EMPLOYEE_PERMISSIONS: readonly PermissionKey[] = [
   "recognition:create",
   "play:view",
   "play:participate",
+  "pulse:view",
+  "pulse:post",
+  "ideas:submit",
 ];
 
 export interface RoleDefinition {
@@ -109,6 +123,7 @@ export const ROLES = {
       "news:manage_department",
       "events:manage_department",
       "departments:manage_own",
+      "pulse:groups_create",
     ],
   },
   hr_team: {
@@ -124,6 +139,9 @@ export const ROLES = {
       "feedback:review",
       "play:validate",
       "play:manage",
+      "pulse:groups_create",
+      "pulse:analytics",
+      "ideas:review",
       "admin:access",
     ],
   },
@@ -138,6 +156,11 @@ export const ROLES = {
       "events:manage",
       "recognition:moderate",
       "play:manage",
+      "pulse:announce",
+      "pulse:moderate",
+      "pulse:groups_create",
+      "pulse:groups_manage",
+      "pulse:analytics",
       "oncall:manage",
       "admin:access",
     ],

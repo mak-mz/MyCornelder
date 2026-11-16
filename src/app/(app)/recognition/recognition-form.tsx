@@ -15,6 +15,7 @@ import { RECOGNITION_KINDS } from "@/modules/recognition/schemas";
 
 interface RecognitionFormProps {
   recipients: { userId: string; displayName: string }[];
+  categories: { id: string; name: string }[];
   currentUserId: string;
   /** Filled in when arriving from "Dar os parabéns" on the dashboard. */
   prefill?: { recipientId: string; kind: string; title: string };
@@ -24,6 +25,7 @@ const initialState: ActionResult<{ approved: boolean }> = { ok: false, error: ""
 
 export function RecognitionForm({
   recipients,
+  categories,
   currentUserId,
   prefill,
 }: RecognitionFormProps) {
@@ -75,6 +77,18 @@ export function RecognitionForm({
           </Select>
         </FormField>
       </div>
+      {categories.length > 0 ? (
+        <FormField id="categoryId" label={t("form.category")} errors={errors?.categoryId}>
+          <Select id="categoryId" name="categoryId" defaultValue="">
+            <option value="">{t("form.noCategory")}</option>
+            {categories.map((category) => (
+              <option key={category.id} value={category.id}>
+                {category.name}
+              </option>
+            ))}
+          </Select>
+        </FormField>
+      ) : null}
       <FormField id="title" label={t("form.title")} required errors={errors?.title}>
         <Input
           name="title"

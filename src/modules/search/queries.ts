@@ -5,12 +5,13 @@ import { db } from "@/lib/db";
 import { type Principal, can } from "@/modules/authorization/policy";
 import { documentAccessWhere } from "@/modules/documents/access";
 import { audienceWhere } from "@/modules/news/audience";
+import { searchPulse } from "@/modules/pulse/search";
 
 export const SEARCH_MIN_LENGTH = 2;
 const PER_SOURCE = 6;
 
 export interface SearchHit {
-  kind: "news" | "document" | "person" | "event";
+  kind: "news" | "document" | "person" | "event" | "post" | "community";
   id: string;
   title: string;
   subtitle: string | null;
@@ -37,7 +38,7 @@ export async function globalSearch(
     return ids.length > 0 ? [{ id: { in: ids } }] : [];
   };
 
-  const [rawNews, rawDocuments, people, rawEvents] = await Promise.all([
+  const [rawNews, rawDocuments, people, rawEvents, pulse] = await Promise.all([
     can(principal, "news:view")
       ? db.article.findMany({
           where: {
@@ -130,6 +131,7 @@ export async function globalSearch(
           take: PER_SOURCE,
         })
       : Promise.resolve([]),
+    searchPulse(principal, q),
   ]);
   const [news, documents, events] = await Promise.all([
     localize("article", rawNews),
@@ -170,5 +172,6 @@ export async function globalSearch(
       href: `/events/${e.slug}`,
       date: e.startsAt,
     })),
+    ...pulse,
   ];
 }

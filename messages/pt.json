@@ -25,6 +25,7 @@
     "expandMenu": "Expandir menu",
     "collapseMenu": "Recolher menu",
     "play": "CdM Play",
+    "pulse": "CdM Pulse",
     "onCall": "Piquete"
   },
   "auth": {
@@ -151,8 +152,13 @@
       "birthday": "Aniversário",
       "skills": "Competências",
       "manager": "Responsável",
-      "reports": "Equipa directa"
-    }
+      "reports": "Equipa directa",
+      "interests": "Interesses profissionais"
+    },
+    "recentPosts": "Publicações recentes no CdM Pulse",
+    "noPosts": "Ainda sem publicações.",
+    "recognitionReceived": "Reconhecimento recebido",
+    "noRecognition": "Ainda sem reconhecimentos."
   },
   "profile": {
     "title": "O meu perfil",
@@ -173,11 +179,13 @@
       "showBirthday": "Mostrar o meu aniversário aos colegas",
       "showMobilePhone": "Mostrar o meu telemóvel aos colegas",
       "showHireDate": "Mostrar a data de entrada na empresa",
-      "locale": "Idioma da interface"
+      "locale": "Idioma da interface",
+      "interests": "Interesses profissionais"
     },
     "hints": {
       "bio": "Até 1000 caracteres.",
-      "skills": "Separe por vírgulas, por exemplo: logística, excel, inglês."
+      "skills": "Separe por vírgulas, por exemplo: logística, excel, inglês.",
+      "interests": "Separe por vírgulas, por exemplo: segurança, inovação, formação."
     },
     "errors": {
       "invalid": "Verifique os campos assinalados.",
@@ -472,7 +480,70 @@
       "FEEDBACK_STATUS": "Feedback",
       "RECOGNITION": "Reconhecimento",
       "SYSTEM": "Sistema",
-      "PLAY": "CdM Play"
+      "PLAY": "CdM Play",
+      "PULSE_COMMENT": "CdM Pulse",
+      "PULSE_REPLY": "CdM Pulse",
+      "PULSE_REACTION": "CdM Pulse",
+      "PULSE_MENTION": "Menção",
+      "PULSE_GROUP": "Comunidade",
+      "IDEA_STATUS": "Ideia"
+    },
+    "settings": {
+      "title": "Definições de notificações",
+      "description": "Escolha que notificações quer receber na intranet.",
+      "saved": "Preferências guardadas.",
+      "save": "Guardar preferências",
+      "alwaysOn": "Pedidos de confirmação de documentos, respostas ao seu feedback e mensagens do sistema são sempre enviados.",
+      "groups": {
+        "pulse": "CdM Pulse",
+        "company": "Empresa"
+      },
+      "types": {
+        "PULSE_MENTION": {
+          "label": "Menções",
+          "hint": "Quando um colega o menciona numa publicação ou comentário."
+        },
+        "PULSE_COMMENT": {
+          "label": "Comentários nas suas publicações",
+          "hint": "Quando alguém comenta o que publicou."
+        },
+        "PULSE_REPLY": {
+          "label": "Respostas aos seus comentários",
+          "hint": "Quando alguém responde a um comentário seu."
+        },
+        "PULSE_REACTION": {
+          "label": "Reacções",
+          "hint": "Quando alguém reage a uma publicação sua. Desligado por omissão."
+        },
+        "PULSE_GROUP": {
+          "label": "Comunidades",
+          "hint": "Convites e novidades das suas comunidades."
+        },
+        "IDEA_STATUS": {
+          "label": "Ideias",
+          "hint": "Mudanças de estado das ideias que submeteu (ou que revê)."
+        },
+        "ANNOUNCEMENT": {
+          "label": "Comunicados",
+          "hint": "Comunicados da empresa e das suas comunidades."
+        },
+        "RECOGNITION": {
+          "label": "Reconhecimento",
+          "hint": "Quando é reconhecido por um colega."
+        },
+        "EVENT_REMINDER": {
+          "label": "Eventos",
+          "hint": "Novos eventos publicados para si."
+        },
+        "EVENT_RSVP": {
+          "label": "Inscrições nos seus eventos",
+          "hint": "Quando alguém confirma presença num evento que organiza."
+        },
+        "PLAY": {
+          "label": "CdM Play",
+          "hint": "Pontos, níveis e conquistas."
+        }
+      }
     }
   },
   "audience": {
@@ -561,14 +632,35 @@
       "capacityHint": "Deixe vazio para ilimitada.",
       "isAllDay": "Dia inteiro",
       "rsvpEnabled": "Permitir confirmação de presença",
-      "createDraft": "Criar rascunho"
+      "createDraft": "Criar rascunho",
+      "community": "Comunidade (CdM Pulse)",
+      "noCommunity": "Nenhuma"
     },
     "errors": {
       "invalid": "Verifique os campos assinalados.",
       "forbidden": "Não tem permissão para esta acção.",
       "endsBeforeStarts": "O fim tem de ser depois do início.",
       "full": "A lotação do evento está esgotada.",
-      "generic": "Não foi possível concluir a acção. Tente novamente."
+      "generic": "Não foi possível concluir a acção. Tente novamente.",
+      "galleryFull": "A galeria está cheia.",
+      "notStarted": "Só pode confirmar presenças depois de o evento começar."
+    },
+    "gallery": {
+      "title": "Galeria",
+      "empty": "Ainda sem fotografias.",
+      "add": "Adicionar fotografias",
+      "uploading": "A carregar…",
+      "remove": "Remover fotografia",
+      "full": "A galeria aceita até {max} fotografias.",
+      "count": "{count} de {max} fotografias",
+      "photoAlt": "Fotografia do evento {title}"
+    },
+    "attendance": {
+      "title": "Presenças",
+      "label": "Confirmar presenças",
+      "none": "Ninguém confirmou que vinha.",
+      "notYet": "Pode confirmar quem esteve presente depois de o evento começar.",
+      "summary": "{confirmed} de {total} presenças confirmadas. Cada presença confirmada vale pontos no CdM Play."
     }
   },
   "services": {
@@ -727,7 +819,9 @@
       "titlePlaceholder": "Ex.: Obrigado pelo apoio na operação do fim-de-semana!",
       "body": "Detalhes (opcional)",
       "submit": "Publicar reconhecimento",
-      "image": "Fotografia (opcional)"
+      "image": "Fotografia (opcional)",
+      "category": "Categoria",
+      "noCategory": "Sem categoria"
     },
     "errors": {
       "invalid": "Verifique os campos assinalados.",
@@ -737,6 +831,23 @@
     "prefill": {
       "birthday": "Feliz aniversário, {name}!",
       "anniversary": "Parabéns pelos anos na Cornelder, {name}!"
+    },
+    "highlighted": "Em destaque",
+    "highlight": "Destacar",
+    "unhighlight": "Retirar destaque",
+    "to": "Para",
+    "categories": {
+      "title": "Categorias",
+      "description": "Categorias propostas no formulário de reconhecimento. As inactivas deixam de aparecer, mas mantêm-se nos reconhecimentos antigos.",
+      "new": "Nova categoria",
+      "existing": "{count, plural, one {# categoria} other {# categorias}}",
+      "name": "Nome",
+      "order": "Ordem",
+      "active": "Activa",
+      "save": "Guardar",
+      "add": "Adicionar",
+      "saved": "Guardado.",
+      "uses": "{count, plural, =0 {Ainda não usada} one {Usada em # reconhecimento} other {Usada em # reconhecimentos}}"
     }
   },
   "errors": {
@@ -788,7 +899,9 @@
       "news": "Notícias",
       "document": "Documentos",
       "person": "Pessoas",
-      "event": "Eventos"
+      "event": "Eventos",
+      "post": "CdM Pulse",
+      "community": "Comunidades"
     }
   },
   "admin": {
@@ -859,6 +972,10 @@
         "onCall": {
           "title": "Piquete e emergência",
           "description": "Tabela de piquete semanal e contactos de emergência."
+        },
+        "pulse": {
+          "title": "CdM Pulse",
+          "description": "Moderação, comunidades, estatísticas e pontos."
         }
       }
     },
@@ -1497,7 +1614,8 @@
     "source": {
       "CHALLENGE": "Desafio",
       "BONUS": "Bónus",
-      "ADJUSTMENT": "Correcção"
+      "ADJUSTMENT": "Correcção",
+      "ACTIVITY": "Actividade no CdM Pulse"
     },
     "block": {
       "not_active": "Este desafio não está aberto a participações neste momento.",
@@ -1985,6 +2103,327 @@
       }
     }
   },
+  "pulse": {
+    "name": "CdM Pulse",
+    "tagline": "A nossa empresa. A nossa comunidade.",
+    "message": "Comunicar. Partilhar. Participar.",
+    "nav": {
+      "label": "Secções do CdM Pulse",
+      "home": "Início",
+      "communities": "Comunidades",
+      "people": "Pessoas",
+      "recognition": "Reconhecimento",
+      "events": "Eventos",
+      "notifications": "Notificações",
+      "ideas": "Ideias",
+      "admin": "Administração"
+    },
+    "sidebar": {
+      "label": "Destaques",
+      "announcements": "Anúncios importantes",
+      "events": "Próximos eventos",
+      "birthdays": "Aniversários",
+      "recognised": "Colegas reconhecidos",
+      "communities": "Comunidades populares",
+      "seeAll": "Ver tudo",
+      "none": "Nada de momento.",
+      "today": "Hoje"
+    },
+    "communities": {
+      "title": "Comunidades",
+      "description": "Departamentos, projectos e interesses partilhados.",
+      "searchLabel": "Pesquisar comunidades",
+      "searchPlaceholder": "Nome da comunidade",
+      "search": "Pesquisar",
+      "public": "Pública",
+      "private": "Privada",
+      "members": "{count, plural, =0 {Sem membros} one {# membro} other {# membros}}",
+      "membership": {
+        "ACTIVE": "Membro",
+        "INVITED": "Convidado",
+        "REQUESTED": "Pedido enviado"
+      },
+      "emptyTitle": "Ainda não há comunidades",
+      "emptySearch": "Nenhuma comunidade corresponde a «{query}».",
+      "create": "Criar comunidade"
+    },
+    "feed": {
+      "title": "Publicações",
+      "searchLabel": "Pesquisar publicações",
+      "searchPlaceholder": "Pesquisar publicações ou autores",
+      "kindLabel": "Tipo de publicação",
+      "allKinds": "Todos os tipos",
+      "kinds": {
+        "ANNOUNCEMENT": "Anúncios",
+        "QUESTION": "Perguntas",
+        "POST": "Publicações"
+      },
+      "search": "Pesquisar",
+      "clear": "Limpar",
+      "noResults": "Nenhuma publicação corresponde à pesquisa.",
+      "emptyTitle": "Ainda não há publicações",
+      "emptyBody": "Seja o primeiro a partilhar algo com os colegas.",
+      "older": "Ver publicações anteriores"
+    },
+    "composer": {
+      "label": "Nova publicação",
+      "placeholder": "O que gostaria de partilhar com os seus colegas?",
+      "audience": "Publicar em",
+      "everyone": "Toda a empresa",
+      "kind": "Tipo de publicação",
+      "kinds": {
+        "POST": "Publicação",
+        "QUESTION": "Pergunta",
+        "ANNOUNCEMENT": "Anúncio"
+      },
+      "recognition": "Reconhecer um colega",
+      "publish": "Publicar",
+      "publishing": "A publicar…",
+      "published": "Publicado.",
+      "photo": "Fotografia",
+      "video": "Vídeo",
+      "removeMedia": "Remover",
+      "tooMany": "Pode juntar até {max} fotografias ou vídeos.",
+      "oneVideo": "Só pode juntar um vídeo por publicação."
+    },
+    "mentions": {
+      "label": "Colegas"
+    },
+    "reactions": {
+      "label": "Reacções",
+      "like": "Gosto",
+      "celebrate": "Parabéns",
+      "support": "Apoio",
+      "insightful": "Útil",
+      "count": "{count, plural, one {# reacção} other {# reacções}}"
+    },
+    "report": {
+      "title": "Denunciar conteúdo",
+      "intro": "A denúncia é confidencial e vai para a equipa de moderação.",
+      "reason": "Motivo",
+      "reasons": {
+        "spam": "Spam ou publicidade",
+        "offensive": "Conteúdo ofensivo",
+        "harassment": "Assédio ou intimidação",
+        "confidential": "Informação confidencial",
+        "misinformation": "Informação falsa",
+        "other": "Outro motivo"
+      },
+      "details": "Detalhes (opcional)",
+      "cancel": "Cancelar",
+      "submit": "Enviar denúncia",
+      "thanks": "Obrigado. A equipa de moderação vai analisar.",
+      "close": "Fechar"
+    },
+    "comments": {
+      "label": "Escrever um comentário",
+      "placeholder": "Escreva um comentário…",
+      "replyLabel": "Escrever uma resposta",
+      "replyPlaceholder": "Escreva uma resposta…",
+      "send": "Comentar",
+      "reply": "Responder",
+      "cancel": "Cancelar",
+      "editLabel": "Editar comentário",
+      "save": "Guardar",
+      "edit": "Editar",
+      "edited": "Editado",
+      "delete": "Eliminar",
+      "report": "Denunciar",
+      "confirmDelete": "Eliminar este comentário?"
+    },
+    "post": {
+      "pageTitle": "Publicação",
+      "back": "Voltar ao CdM Pulse",
+      "pinned": "Fixada",
+      "kinds": {
+        "ANNOUNCEMENT": "Anúncio",
+        "QUESTION": "Pergunta"
+      },
+      "edited": "editada",
+      "everyone": "Toda a empresa",
+      "menu": "Opções da publicação",
+      "edit": "Editar",
+      "editLabel": "Editar publicação",
+      "save": "Guardar",
+      "cancel": "Cancelar",
+      "pin": "Fixar no topo",
+      "unpin": "Desafixar",
+      "delete": "Eliminar",
+      "confirmDelete": "Eliminar esta publicação?",
+      "report": "Denunciar",
+      "open": "Abrir publicação",
+      "comments": "{count, plural, =0 {Comentar} one {# comentário} other {# comentários}}",
+      "allComments": "Ver os {count} comentários"
+    },
+    "errors": {
+      "invalid": "Verifique os dados e tente novamente.",
+      "generic": "Não foi possível concluir a acção. Tente novamente.",
+      "not_found": "Esta publicação já não está disponível.",
+      "forbidden": "Não tem permissão para esta acção.",
+      "rate_limited": "Está a publicar muito depressa. Aguarde um pouco e tente novamente.",
+      "invalid_media": "Uma das fotografias ou vídeos não é válida. Volte a juntá-la.",
+      "not_member": "Só os membros desta comunidade podem publicar nela.",
+      "already_reported": "Já denunciou este conteúdo.",
+      "own_content": "Não pode denunciar o seu próprio conteúdo.",
+      "last_admin": "A comunidade precisa de pelo menos um administrador. Nomeie outro primeiro."
+    },
+    "notify": {
+      "mentionPost": "{name} mencionou-o numa publicação",
+      "mentionComment": "{name} mencionou-o num comentário",
+      "comment": "{name} comentou a sua publicação",
+      "reply": "{name} respondeu ao seu comentário",
+      "reaction": "{name} reagiu à sua publicação",
+      "announcement": "Novo anúncio de {name}",
+      "groupInvite": "Foi convidado para a comunidade {group}",
+      "hiddenPost": "Uma publicação sua foi ocultada pela moderação",
+      "hiddenComment": "Um comentário seu foi ocultado pela moderação",
+      "hiddenBody": "O conteúdo não cumpria as regras de utilização do CdM Pulse. Em caso de dúvida, contacte a equipa de Comunicação.",
+      "reportedPost": "Nova denúncia de uma publicação no CdM Pulse",
+      "reportedComment": "Nova denúncia de um comentário no CdM Pulse"
+    },
+    "community": {
+      "join": "Aderir",
+      "leave": "Sair da comunidade",
+      "confirmLeave": "Sair desta comunidade?",
+      "acceptInvite": "Aceitar convite",
+      "declineInvite": "Recusar",
+      "invitedNotice": "Foi convidado para esta comunidade. Aceite o convite para ver as publicações.",
+      "tabs": {
+        "label": "Secções da comunidade",
+        "posts": "Publicações",
+        "members": "Membros",
+        "manage": "Gestão"
+      },
+      "privateTitle": "Comunidade privada",
+      "privateBody": "As publicações só são visíveis para os membros.",
+      "emptyTitle": "Ainda não há publicações nesta comunidade",
+      "emptyBody": "Adira para participar na conversa.",
+      "emptyBodyMember": "Seja o primeiro a partilhar algo com os membros.",
+      "older": "Ver publicações anteriores",
+      "inviteTitle": "Convidar colegas",
+      "archiveTitle": "Arquivar comunidade",
+      "archiveBody": "A comunidade deixa de aparecer no CdM Pulse. As publicações são guardadas.",
+      "archive": "Arquivar",
+      "confirmArchive": "Arquivar esta comunidade?",
+      "upcomingEvents": "Próximos eventos"
+    },
+    "groupForm": {
+      "newTitle": "Nova comunidade",
+      "newIntro": "Será o administrador da comunidade e poderá convidar colegas.",
+      "name": "Nome",
+      "description": "Descrição",
+      "visibility": "Visibilidade",
+      "visibilities": {
+        "PUBLIC": "Pública",
+        "PRIVATE": "Privada"
+      },
+      "visibilityHints": {
+        "PUBLIC": "Todos os colaboradores podem ver e aderir.",
+        "PRIVATE": "Só por convite. Invisível para quem não é membro."
+      },
+      "cover": "Imagem de capa",
+      "create": "Criar comunidade",
+      "save": "Guardar alterações",
+      "saved": "Alterações guardadas."
+    },
+    "invite": {
+      "search": "Procurar colegas",
+      "placeholder": "Escreva um nome",
+      "results": "Resultados",
+      "picked": "Colegas escolhidos",
+      "unpick": "Retirar {name}",
+      "submit": "Enviar convites",
+      "sent": "{count, plural, =0 {Ninguém novo para convidar.} one {# convite enviado.} other {# convites enviados.}}"
+    },
+    "members": {
+      "admin": "Administrador",
+      "invited": "Convidado",
+      "promote": "Tornar administrador",
+      "demote": "Retirar administração",
+      "remove": "Remover",
+      "withdraw": "Cancelar convite",
+      "confirmRemove": "Remover {name} da comunidade?",
+      "empty": "Ainda sem membros. Seja o primeiro a aderir."
+    },
+    "ideas": {
+      "title": "Ideias e sugestões",
+      "description": "Partilhe ideias para melhorar o nosso trabalho e acompanhe o que acontece com elas.",
+      "new": "Nova ideia",
+      "newDescription": "Descreva o problema e a sua proposta. A equipa responsável analisa todas as ideias.",
+      "views": {
+        "label": "Ver ideias",
+        "public": "Ideias aprovadas",
+        "mine": "As minhas ideias",
+        "review": "Para rever"
+      },
+      "filterStatus": "Filtrar por estado",
+      "allStatuses": "Todas",
+      "status": {
+        "SUBMITTED": "Submetida",
+        "UNDER_REVIEW": "Em análise",
+        "APPROVED": "Aprovada",
+        "IN_PROGRESS": "Em implementação",
+        "COMPLETED": "Concluída",
+        "NOT_APPROVED": "Não aprovada"
+      },
+      "categories": {
+        "OPERATIONS": "Operações",
+        "SAFETY": "Segurança",
+        "CUSTOMER": "Clientes",
+        "WELLBEING": "Bem-estar",
+        "ENVIRONMENT": "Ambiente",
+        "TECHNOLOGY": "Tecnologia",
+        "GENERAL": "Geral"
+      },
+      "anonymous": "Anónima",
+      "empty": {
+        "public": "Ainda sem ideias aprovadas",
+        "mine": "Ainda não submeteu ideias",
+        "review": "Nenhuma ideia neste estado"
+      },
+      "emptyHint": "As boas ideias começam pequenas. Partilhe a sua.",
+      "attachmentAlt": "Anexo da ideia",
+      "responseTitle": "Resposta da equipa",
+      "form": {
+        "title": "Título",
+        "titlePlaceholder": "Ex.: Sinalização nova na zona de parqueamento",
+        "category": "Área",
+        "description": "Descrição",
+        "descriptionPlaceholder": "Qual é o problema? O que propõe? Que benefício traz?",
+        "descriptionHint": "Pelo menos 20 caracteres.",
+        "anonymous": "Submeter de forma anónima",
+        "anonymousHint": "A ideia fica guardada sem qualquer ligação a si: ninguém, nem os administradores, consegue saber quem a enviou. Ideias anónimas não dão pontos, não aceitam anexos e não aparecem em «As minhas ideias».",
+        "attachments": "Anexos (opcional)",
+        "addAttachment": "Adicionar fotografia ou PDF",
+        "removeAttachment": "Remover anexo",
+        "uploading": "A carregar…",
+        "attachmentsHint": "Até {max} ficheiros (fotografias ou PDF, máx. 4 MB cada).",
+        "tooMany": "Pode anexar até {max} ficheiros.",
+        "submit": "Submeter ideia",
+        "sent": "Ideia submetida com a referência {reference}. Obrigado!",
+        "open": "Ver a ideia",
+        "back": "Voltar às ideias",
+        "anonymousSaved": "Guarde a referência: como a ideia é anónima, não aparece na sua lista."
+      },
+      "review": {
+        "title": "Revisão",
+        "status": "Estado",
+        "response": "Resposta (visível a quem pode ver a ideia)",
+        "responseHint": "O autor é notificado quando o estado muda.",
+        "save": "Guardar revisão",
+        "saved": "Revisão guardada."
+      },
+      "errors": {
+        "invalid": "Verifique os campos assinalados.",
+        "generic": "Não foi possível guardar. Tente novamente.",
+        "forbidden": "Não tem permissão para esta acção.",
+        "not_found": "Ideia não encontrada.",
+        "rate_limited": "Submeteu várias ideias seguidas. Tente novamente daqui a pouco.",
+        "invalid_media": "Um dos anexos não é válido.",
+        "anonymousAttachments": "Ideias anónimas não podem ter anexos."
+      }
+    }
+  },
   "onCall": {
     "title": "Piquete",
     "description": "Tabela de piquete semanal, publicada todas as sextas-feiras.",
@@ -2035,5 +2474,104 @@
     "openCalendar": "Ver agenda",
     "eventDay": "Dia com eventos",
     "today": "Hoje"
+  },
+  "pulseAdmin": {
+    "title": "Administração do CdM Pulse",
+    "description": "Moderação, comunidades, estatísticas e pontos de participação.",
+    "openPulse": "Abrir o CdM Pulse",
+    "tabs": {
+      "label": "Secções da administração",
+      "moderation": "Moderação",
+      "communities": "Comunidades",
+      "analytics": "Estatísticas",
+      "points": "Pontos"
+    },
+    "moderation": {
+      "queueTitle": "{count, plural, =0 {Denúncias por analisar} one {# conteúdo denunciado} other {# conteúdos denunciados}}",
+      "queueEmpty": "Nada para analisar",
+      "queueEmptyHint": "Quando alguém denunciar uma publicação ou um comentário, aparece aqui.",
+      "reports": "{count, plural, one {# denúncia} other {# denúncias}}",
+      "alreadyHidden": "Já ocultado",
+      "hiddenTitle": "Conteúdo ocultado recentemente",
+      "hiddenEmpty": "Nenhum conteúdo ocultado.",
+      "kinds": {
+        "post": "Publicação",
+        "comment": "Comentário"
+      },
+      "open": {
+        "post": "Abrir publicação",
+        "comment": "Abrir a publicação do comentário"
+      },
+      "hide": "Ocultar",
+      "dismiss": "Manter (sem infracção)",
+      "restore": "Repor",
+      "confirmHide": "Ocultar este conteúdo? O autor é avisado e, numa publicação, os pontos recebidos são retirados."
+    },
+    "communities": {
+      "intro": "Todas as comunidades, incluindo as arquivadas. Abra «Gerir» para mudar administradores, convidar ou arquivar.",
+      "create": "Criar comunidade",
+      "archived": "Arquivada",
+      "posts": "{count, plural, =0 {Sem publicações} one {# publicação} other {# publicações}}",
+      "created": "criada a {date}",
+      "admins": "Administradores: {names}",
+      "noAdmins": "Sem administradores activos",
+      "manage": "Gerir",
+      "restore": "Repor"
+    },
+    "analytics": {
+      "from": "De",
+      "to": "Até",
+      "apply": "Aplicar",
+      "export": "Exportar CSV",
+      "period": "Período: {from} a {to} ({days, plural, one {# dia} other {# dias}})",
+      "groups": {
+        "people": "Pessoas",
+        "content": "Conteúdo",
+        "engagement": "Eventos e ideias"
+      },
+      "employees": "Colaboradores registados",
+      "activeUsers": "Utilizadores activos",
+      "activeUsersHint": "Entraram na intranet no período",
+      "participants": "Participantes no CdM Pulse",
+      "participantsHint": "Publicaram, comentaram ou reagiram",
+      "participationRate": "Taxa de participação",
+      "posts": "Publicações",
+      "comments": "Comentários",
+      "reactions": "Reacções",
+      "recognitions": "Reconhecimentos publicados",
+      "events": "Eventos realizados",
+      "eventRsvps": "Inscrições nesses eventos",
+      "attendances": "Presenças confirmadas",
+      "ideasSubmitted": "Ideias submetidas",
+      "ideasCompleted": "Ideias concluídas",
+      "topCommunities": "Comunidades mais activas",
+      "community": "Comunidade",
+      "departments": "Participação por departamento",
+      "department": "Departamento",
+      "departmentsHint": "Percentagem de colaboradores de cada departamento que participaram. Só aparecem departamentos com pelo menos {min} pessoas.",
+      "noData": "Sem actividade neste período.",
+      "disclaimer": "Estes números mostram a adesão ao CdM Pulse. Não medem o desempenho de ninguém e não devem ser usados para avaliar colaboradores.",
+      "indicator": "Indicador",
+      "value": "Valor"
+    },
+    "points": {
+      "title": "Limite diário de pontos",
+      "description": "Quantas vezes por dia cada actividade pode dar pontos a um colaborador. Acima do limite a actividade continua a funcionar, só não dá mais pontos, para que publicar mais não seja uma forma de subir na classificação.",
+      "ruleMissing": "Regra desactivada no CdM Play (não dá pontos)",
+      "pointsEach": "{points} pontos de cada vez",
+      "perDay": "por dia",
+      "hint": "Use 0 para não dar pontos por essa actividade. Máximo {max}.",
+      "save": "Guardar limites",
+      "saved": "Limites guardados.",
+      "invalid": "Indique um número inteiro entre 0 e {max} em cada campo.",
+      "forbidden": "Não tem permissão para esta acção.",
+      "generic": "Não foi possível guardar. Tente novamente.",
+      "elsewhereTitle": "Noutras páginas",
+      "links": {
+        "rules": "Valor dos pontos de cada actividade (regras do CdM Play)",
+        "leaderboard": "Mostrar ou ocultar a classificação",
+        "ledger": "Histórico e correcções de pontos"
+      }
+    }
   }
 }

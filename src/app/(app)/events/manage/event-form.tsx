@@ -26,6 +26,7 @@ export interface EventFormValues {
   locationText: string;
   locationId: string | null;
   departmentId: string | null;
+  groupId?: string | null;
   rsvpEnabled: boolean;
   capacity: string;
   audience: AudienceSelection;
@@ -39,6 +40,8 @@ interface Option {
 interface EventFormProps {
   values: EventFormValues;
   departments: Option[];
+  /** CdM Pulse communities that can host the event. */
+  communities?: Option[];
   locations: Option[];
   roles: { key: string; name: string }[];
   restrictedDepartmentIds: string[] | null;
@@ -50,6 +53,7 @@ const initialState: ActionResult<{ id: string }> = { ok: false, error: "" };
 export function EventForm({
   values,
   departments,
+  communities = [],
   locations,
   roles,
   restrictedDepartmentIds,
@@ -130,6 +134,16 @@ export function EventForm({
             {allowedDepartments.map((department) => (
               <option key={department.id} value={department.id}>
                 {department.name}
+              </option>
+            ))}
+          </Select>
+        </FormField>
+        <FormField id="groupId" label={t("community")} errors={errors?.groupId}>
+          <Select id="groupId" name="groupId" defaultValue={values.groupId ?? ""}>
+            <option value="">{t("noCommunity")}</option>
+            {communities.map((community) => (
+              <option key={community.id} value={community.id}>
+                {community.name}
               </option>
             ))}
           </Select>

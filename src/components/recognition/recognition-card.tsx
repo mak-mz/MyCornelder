@@ -1,4 +1,4 @@
-import { Award, Cake, Handshake, PartyPopper, Trophy } from "lucide-react";
+import { Award, Cake, Handshake, PartyPopper, Star, Trophy } from "lucide-react";
 import Link from "next/link";
 import { useLocale, useTranslations } from "next-intl";
 import type { ReactNode } from "react";
@@ -8,6 +8,7 @@ import { Badge } from "@/components/ui/badge";
 import type { RecognitionKind } from "@/generated/prisma/enums";
 import { formatDate } from "@/lib/format";
 import { profilePhotoUrl } from "@/lib/photos";
+import { cn } from "@/lib/utils";
 import type { RecognitionRow } from "@/modules/recognition/queries";
 
 const KIND_ICONS: Record<RecognitionKind, typeof Award> = {
@@ -31,12 +32,24 @@ export function RecognitionCard({ post, footer }: RecognitionCardProps) {
   const author = post.author.profile;
 
   return (
-    <article className="border-border bg-surface flex flex-col gap-3 rounded-lg border p-5 shadow-xs">
-      <div className="flex items-center gap-2">
+    <article
+      className={cn(
+        "border-border bg-surface flex flex-col gap-3 rounded-lg border p-5 shadow-xs",
+        post.isHighlighted && "border-accent border-2",
+      )}
+    >
+      <div className="flex flex-wrap items-center gap-2">
         <span className="bg-accent/15 text-accent inline-flex size-9 items-center justify-center rounded-full">
           <Icon className="size-5" aria-hidden="true" />
         </span>
         <Badge variant="gold">{t(`kinds.${post.kind}`)}</Badge>
+        {post.category ? <Badge variant="info">{post.category.name}</Badge> : null}
+        {post.isHighlighted ? (
+          <Badge variant="accent" className="gap-1">
+            <Star className="size-3" aria-hidden="true" />
+            {t("highlighted")}
+          </Badge>
+        ) : null}
       </div>
       <h3 className="text-lg leading-snug font-semibold">{post.title}</h3>
       {recipient ? (

@@ -1,6 +1,7 @@
 import "server-only";
 import type { Prisma } from "@/generated/prisma/client";
 import { db } from "@/lib/db";
+import type { XpSource } from "./kinds";
 import { mediaUrl } from "@/lib/media";
 import { type PageRequest, type Paginated, buildPageMeta } from "@/lib/pagination";
 import { profilePhotoUrl } from "@/lib/photos";
@@ -122,7 +123,7 @@ export async function getProfileSummary(
 export interface XpEntryView {
   id: string;
   points: number;
-  source: "CHALLENGE" | "BONUS" | "ADJUSTMENT";
+  source: XpSource;
   description: string;
   createdAt: Date;
   challenge: { title: string; slug: string } | null;

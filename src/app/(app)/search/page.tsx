@@ -1,4 +1,12 @@
-import { CalendarDays, FileText, Newspaper, Search, UserRound } from "lucide-react";
+import {
+  CalendarDays,
+  FileText,
+  MessagesSquare,
+  Newspaper,
+  Search,
+  UserRound,
+  UsersRound,
+} from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { getLocale, getTranslations } from "next-intl/server";
@@ -19,8 +27,17 @@ const ICONS = {
   document: FileText,
   person: UserRound,
   event: CalendarDays,
+  post: MessagesSquare,
+  community: UsersRound,
 };
-const ORDER: SearchHit["kind"][] = ["news", "document", "person", "event"];
+const ORDER: SearchHit["kind"][] = [
+  "news",
+  "post",
+  "community",
+  "document",
+  "person",
+  "event",
+];
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations("search");
