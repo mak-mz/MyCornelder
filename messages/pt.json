@@ -2235,6 +2235,12 @@
       "pageTitle": "Publicação",
       "back": "Voltar ao CdM Pulse",
       "pinned": "Fixada",
+      "openPhoto": "Ver foto {current} de {total}",
+      "photoViewer": "Visualizador de fotos",
+      "closePhoto": "Fechar",
+      "previousPhoto": "Foto anterior",
+      "nextPhoto": "Foto seguinte",
+      "photoCount": "Foto {current} de {total}",
       "kinds": {
         "ANNOUNCEMENT": "Anúncio",
         "QUESTION": "Pergunta"

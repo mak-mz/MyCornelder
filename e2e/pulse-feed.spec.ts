@@ -198,6 +198,32 @@ test.describe("CdM Pulse feed", () => {
     expect(response.status()).toBe(200);
     expect(response.headers()["content-type"]).toBe("image/webp");
 
+    // The photo opens in a viewer on the same page (no new tab, same URL);
+    // "Fechar" returns to the feed at the same scroll position.
+    const feedUrl = anaPage.url();
+    const tabsBefore = anaPage.context().pages().length;
+    const photoButton = card.getByRole("button", { name: "Ver foto 1 de 1" });
+    await photoButton.scrollIntoViewIfNeeded();
+    const scrollBefore = await anaPage.evaluate(() => window.scrollY);
+    await photoButton.click();
+    const viewer = anaPage.getByRole("dialog", { name: "Visualizador de fotos" });
+    await expect(viewer).toBeVisible();
+    await expect(viewer.locator('img[src^="/api/media/"]')).toBeVisible();
+    expect(anaPage.url()).toBe(feedUrl);
+    expect(anaPage.context().pages().length).toBe(tabsBefore);
+    await test.info().attach("photo-viewer", {
+      body: await anaPage.screenshot({ path: "test-results/pulse-photo-viewer.png" }),
+      contentType: "image/png",
+    });
+    await viewer.getByRole("button", { name: "Fechar" }).click();
+    await expect(viewer).toBeHidden();
+    expect(await anaPage.evaluate(() => window.scrollY)).toBe(scrollBefore);
+    // Escape closes it too.
+    await card.getByRole("button", { name: "Ver foto 1 de 1" }).click();
+    await expect(viewer).toBeVisible();
+    await anaPage.keyboard.press("Escape");
+    await expect(viewer).toBeHidden();
+
     // Visual record of a real post card, on desktop and on a real phone
     // profile (a resized desktop page keeps the desktop sidebar).
     await test.info().attach("post-card-desktop", {

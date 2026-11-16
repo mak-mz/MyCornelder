@@ -28,6 +28,7 @@ import type { PostView } from "@/modules/pulse/feed";
 import { toEditorText } from "@/modules/pulse/mentions";
 import { CommentForm, CommentThread } from "./comment-thread";
 import { MentionTextarea } from "./mention-textarea";
+import { PhotoViewer } from "./photo-viewer";
 import { PostBody } from "./post-body";
 import { RecognitionBlock } from "./recognition-block";
 import { ReactionBar } from "./reaction-bar";
@@ -48,8 +49,11 @@ export interface Viewer {
 }
 
 function MediaGallery({ media }: { media: PostView["media"] }) {
+  const t = useTranslations("pulse.post");
+  const [openIndex, setOpenIndex] = useState<number | null>(null);
   if (media.length === 0) return null;
   const single = media.length === 1;
+  const photos = media.filter((item) => item.kind !== "video");
   return (
     <div
       className={cn("grid gap-1 overflow-hidden rounded-md", single ? "" : "grid-cols-2")}
@@ -68,13 +72,16 @@ function MediaGallery({ media }: { media: PostView["media"] }) {
             )}
           />
         ) : (
-          <a
+          <button
             key={item.id}
-            href={mediaUrl(item.id)}
-            target="_blank"
-            rel="noopener noreferrer"
+            type="button"
+            onClick={() => setOpenIndex(photos.indexOf(item))}
+            aria-label={t("openPhoto", {
+              current: photos.indexOf(item) + 1,
+              total: photos.length,
+            })}
             className={cn(
-              "bg-surface-muted block",
+              "bg-surface-muted block cursor-zoom-in focus-visible:outline-2 focus-visible:outline-offset-2",
               !single && media.length === 3 && index === 0 ? "row-span-2" : "",
             )}
           >
@@ -91,9 +98,17 @@ function MediaGallery({ media }: { media: PostView["media"] }) {
                 single ? "max-h-[28rem]" : "aspect-square h-full",
               )}
             />
-          </a>
+          </button>
         ),
       )}
+      {photos.length > 0 ? (
+        <PhotoViewer
+          photos={photos}
+          index={openIndex}
+          onIndexChange={setOpenIndex}
+          onClose={() => setOpenIndex(null)}
+        />
+      ) : null}
     </div>
   );
 }

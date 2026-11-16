@@ -2235,6 +2235,12 @@
       "pageTitle": "Post",
       "back": "Back to CdM Pulse",
       "pinned": "Pinned",
+      "openPhoto": "View photo {current} of {total}",
+      "photoViewer": "Photo viewer",
+      "closePhoto": "Close",
+      "previousPhoto": "Previous photo",
+      "nextPhoto": "Next photo",
+      "photoCount": "Photo {current} of {total}",
       "kinds": {
         "ANNOUNCEMENT": "Announcement",
         "QUESTION": "Question"
