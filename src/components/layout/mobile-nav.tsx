@@ -7,15 +7,18 @@ import { createPortal } from "react-dom";
 import { Button } from "@/components/ui/button";
 import { AppVersion } from "./app-version";
 import { Brand } from "./brand";
+import type { SpotlightData } from "@/modules/dashboard/spotlight";
 import type { NavItem } from "./nav-items";
 import { SidebarNav } from "./sidebar";
 
 interface MobileNavProps {
   items: readonly NavItem[];
+  /** Same rotating highlights as the desktop sidebar, below the links. */
+  spotlight?: SpotlightData | null;
 }
 
 /** Off-canvas drawer for small screens. Closes on Escape and on navigation. */
-export function MobileNav({ items }: MobileNavProps) {
+export function MobileNav({ items, spotlight = null }: MobileNavProps) {
   const [open, setOpen] = useState(false);
   const t = useTranslations("nav");
   const drawerId = useId();
@@ -76,7 +79,11 @@ export function MobileNav({ items }: MobileNavProps) {
                     <X className="size-5" />
                   </Button>
                 </div>
-                <SidebarNav items={items} onNavigate={() => setOpen(false)} />
+                <SidebarNav
+                  items={items}
+                  spotlight={spotlight}
+                  onNavigate={() => setOpen(false)}
+                />
                 <div className="border-sidebar-border text-sidebar-foreground/60 border-t px-5 py-3 text-[11px]">
                   <AppVersion />
                 </div>

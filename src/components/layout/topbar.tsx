@@ -4,6 +4,7 @@ import { useTranslations } from "next-intl";
 import { Suspense } from "react";
 import { buttonVariants } from "@/components/ui/button";
 import type { CurrentUser } from "@/lib/auth/principal";
+import type { SpotlightData } from "@/modules/dashboard/spotlight";
 import { profilePhotoUrl } from "@/lib/photos";
 import { BeiraWeather } from "./beira-weather";
 import { Brand } from "./brand";
@@ -17,6 +18,8 @@ import { UserMenu } from "./user-menu";
 interface TopbarProps {
   user: CurrentUser;
   navItems: readonly NavItem[];
+  /** Highlights for the mobile menu; null when they failed to load. */
+  spotlight?: SpotlightData | null;
 }
 
 /** Date, time and Beira weather, shared by both layouts below. */
@@ -38,13 +41,13 @@ function TodayInfo() {
  * search, notifications, account) and a second strip with date, time,
  * weather and the PT/EN switch, so nothing is hidden or squeezed on phones.
  */
-export function Topbar({ user, navItems }: TopbarProps) {
+export function Topbar({ user, navItems, spotlight = null }: TopbarProps) {
   const t = useTranslations("common");
 
   return (
     <header className="border-border bg-surface/95 sticky top-0 z-30 border-b backdrop-blur">
       <div className="flex h-16 items-center gap-2 px-3 sm:gap-3 sm:px-6">
-        <MobileNav items={navItems} />
+        <MobileNav items={navItems} spotlight={spotlight} />
         <div className="min-w-0 lg:hidden">
           <Brand tone="light" width={118} />
         </div>

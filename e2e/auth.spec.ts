@@ -1,4 +1,4 @@
-import { waitForInteractive, expect, test } from "./helpers";
+import { expect, passWelcome, test, waitForInteractive } from "./helpers";
 
 /**
  * Critical journey: sign-in.
@@ -46,6 +46,8 @@ test.describe("authentication", () => {
     await page.getByLabel("E-mail").fill(adminEmail!);
     await page.getByLabel("Palavra-passe").fill(adminPassword!);
     await page.getByRole("button", { name: "Entrar" }).click();
+    // The welcome screen holds /login for a moment before moving on.
+    await passWelcome(page);
 
     await expect(page).toHaveURL("/");
     await expect(page.getByRole("heading", { level: 1 })).toContainText("Bem-vindo");

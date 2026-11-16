@@ -16,18 +16,36 @@ import { SidebarSpotlight } from "./sidebar-spotlight";
 interface SidebarNavProps {
   items: readonly NavItem[];
   onNavigate?: () => void;
+  /** Rotating highlights below the links; null when they failed to load. */
+  spotlight?: SpotlightData | null;
 }
 
-/** Navigation list shared by the desktop sidebar and the mobile drawer. */
-export function SidebarNav({ items, onNavigate }: SidebarNavProps) {
+/**
+ * Navigation list shared by the desktop sidebar and the mobile drawer. The
+ * highlights scroll with the links: at the bottom when there is room, one
+ * scroll away on short screens, so they never disappear.
+ */
+export function SidebarNav({ items, onNavigate, spotlight = null }: SidebarNavProps) {
+  return (
+    <div className="flex-1 overflow-x-hidden overflow-y-auto px-3 py-2 lg:group-data-[sidebar=collapsed]/shell:px-2">
+      <div className="flex min-h-full flex-col">
+        <NavLinks items={items} onNavigate={onNavigate} />
+        {spotlight ? (
+          <div className="mt-auto pt-4 lg:group-data-[sidebar=collapsed]/shell:hidden">
+            <SidebarSpotlight data={spotlight} />
+          </div>
+        ) : null}
+      </div>
+    </div>
+  );
+}
+
+function NavLinks({ items, onNavigate }: Pick<SidebarNavProps, "items" | "onNavigate">) {
   const pathname = usePathname();
   const t = useTranslations("nav");
 
   return (
-    <nav
-      aria-label={t("mainNavigation")}
-      className="flex-1 overflow-x-hidden overflow-y-auto px-3 py-2 lg:group-data-[sidebar=collapsed]/shell:px-2"
-    >
+    <nav aria-label={t("mainNavigation")}>
       <ul className="flex flex-col gap-0.5">
         {items.map((item) => {
           const active = isActivePath(pathname, item.href);
@@ -85,8 +103,7 @@ export function Sidebar({ items, spotlight = null }: SidebarProps) {
       <div className="border-sidebar-border flex h-16 shrink-0 items-center justify-center border-b px-5 lg:group-data-[sidebar=collapsed]/shell:px-2 lg:group-data-[sidebar=expanded]/shell:justify-start">
         {collapsed ? <Brand compact /> : <Brand width={140} />}
       </div>
-      <SidebarNav items={items} />
-      {spotlight ? <SidebarSpotlight data={spotlight} /> : null}
+      <SidebarNav items={items} spotlight={spotlight} />
       <div className="border-sidebar-border text-sidebar-foreground/70 shrink-0 border-t px-5 py-4 text-[11px] leading-relaxed lg:group-data-[sidebar=collapsed]/shell:hidden">
         <p>{t("company")}</p>
         <p>{t("tagline")}</p>

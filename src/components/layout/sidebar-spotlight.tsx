@@ -199,10 +199,10 @@ function useSlides(data: SpotlightData): Slide[] {
 }
 
 /**
- * Rotating highlights in the free space of the desktop sidebar: the weekly
- * on-call table, campaign posters, this month's calendar and the emergency
- * numbers. Pauses on hover, on focus, with its pause button and for reduced
- * motion. Hidden when the sidebar is collapsed or the screen is too short.
+ * Rotating highlights below the menu links (desktop sidebar and mobile
+ * drawer): the weekly on-call table, campaign posters, this month's calendar
+ * and the emergency numbers. Pauses on hover, on focus, with its pause button
+ * and for reduced motion. Hidden only when the desktop sidebar is collapsed.
  */
 export function SidebarSpotlight({ data }: { data: SpotlightData }) {
   const t = useTranslations("spotlight");
@@ -236,7 +236,7 @@ export function SidebarSpotlight({ data }: { data: SpotlightData }) {
     <section
       aria-label={t("label")}
       aria-roledescription="carousel"
-      className="mx-3 mb-3 hidden shrink-0 rounded-lg border border-white/10 bg-white/5 p-3 lg:group-data-[sidebar=expanded]/shell:[@media(min-height:880px)]:block"
+      className="rounded-lg border border-white/10 bg-white/5 p-3"
       onMouseEnter={() => setHovered(true)}
       onMouseLeave={() => setHovered(false)}
       onFocus={() => setFocused(true)}

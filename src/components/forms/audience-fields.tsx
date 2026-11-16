@@ -36,10 +36,13 @@ export function AudienceFields({
 
   return (
     <section className="space-y-3">
-      <h2 className="text-base font-semibold">{t("title")}</h2>
+      <h2 id={`${idPrefix}-title`} className="text-base font-semibold">
+        {t("title")}
+      </h2>
       <Select
         id="audienceMode"
         name="audienceMode"
+        aria-labelledby={`${idPrefix}-title`}
         value={mode}
         onChange={(event) => setMode(event.target.value as AudienceMode)}
         className="sm:w-72"

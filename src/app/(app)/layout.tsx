@@ -34,7 +34,7 @@ export default async function AppLayout({ children }: AppLayoutProps) {
       </a>
       <Sidebar items={navItems} spotlight={spotlight} />
       <div className="flex min-h-screen flex-col transition-[padding] duration-200 lg:pl-64 lg:group-data-[sidebar=collapsed]/shell:pl-16">
-        <Topbar user={user} navItems={navItems} />
+        <Topbar user={user} navItems={navItems} spotlight={spotlight} />
         <main
           id="main-content"
           className="flex-1 px-4 py-6 sm:px-6 lg:px-8"
