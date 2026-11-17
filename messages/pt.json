@@ -2724,6 +2724,20 @@
       "diet": "Dieta",
       "sidesShort": "Acomp."
     },
-    "viewShort": "Ver o menu"
+    "viewShort": "Ver o menu",
+    "choice": {
+      "label": "A sua escolha",
+      "hint": "Escolha o seu prato de hoje: no menu lateral passa a ver só a sua escolha.",
+      "options": {
+        "main1": "Opção 1",
+        "main2": "Opção 2",
+        "diet": "Dieta"
+      },
+      "choose": "Escolher {option} para {day}",
+      "clear": "Limpar",
+      "past": "Escolheu: {option}",
+      "yours": "A sua escolha · {option}",
+      "change": "Mudar a escolha"
+    }
   }
 }

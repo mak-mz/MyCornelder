@@ -1,21 +1,26 @@
 import { UtensilsCrossed } from "lucide-react";
 import { getLocale, getTranslations } from "next-intl/server";
 import { cn } from "@/lib/utils";
+import { type MealChoiceCourse, availableChoices } from "@/modules/meals/choice";
 import type { MenuDay } from "@/modules/meals/menu";
 import { dayParts } from "./day-parts";
+import { MealChoiceButtons } from "./meal-choice-buttons";
 
 function Course({
   label,
   dishes,
   prominent = false,
+  chosen = false,
 }: {
   label: string;
   dishes: readonly string[];
   prominent?: boolean;
+  /** The viewer picked this dish: it stands out from the others. */
+  chosen?: boolean;
 }) {
   if (dishes.length === 0) return null;
   return (
-    <div className="min-w-0">
+    <div className={cn("min-w-0", chosen && "bg-accent/15 -m-1.5 rounded-md p-1.5")}>
       <dt className="text-muted-foreground text-xs font-medium">{label}</dt>
       <dd className={cn("mt-0.5", prominent ? "text-base font-semibold" : "text-sm")}>
         {dishes.join(" · ")}
@@ -24,9 +29,16 @@ function Course({
   );
 }
 
-/** Today's dishes from the canteen menu, given pride of place. */
-export async function TodayMeal({ day }: { day: MenuDay }) {
+interface TodayMealProps {
+  day: MenuDay;
+  /** The viewer's pick for today, if any. */
+  chosen: MealChoiceCourse | null;
+}
+
+/** Today's dishes from the canteen menu, given pride of place, with the pick buttons. */
+export async function TodayMeal({ day, chosen }: TodayMealProps) {
   const [t, locale] = await Promise.all([getTranslations("menu"), getLocale()]);
+  const dayLabel = dayParts(day.date, locale).long;
   const sides = [...day.side1, ...day.side2];
 
   return (
@@ -41,15 +53,38 @@ export async function TodayMeal({ day }: { day: MenuDay }) {
         <h2 id="today-meal-heading" className="text-lg font-semibold">
           {t("todayTitle")}
           <span className="text-muted-foreground ml-2 text-sm font-normal first-letter:uppercase">
-            {dayParts(day.date, locale).long}
+            {dayLabel}
           </span>
         </h2>
         <dl className="mt-3 grid gap-x-6 gap-y-3 sm:grid-cols-2 xl:grid-cols-4">
-          <Course label={t("short.main1")} dishes={day.main1} prominent />
-          <Course label={t("short.main2")} dishes={day.main2} prominent />
+          <Course
+            label={t("short.main1")}
+            dishes={day.main1}
+            prominent
+            chosen={chosen === "main1"}
+          />
+          <Course
+            label={t("short.main2")}
+            dishes={day.main2}
+            prominent
+            chosen={chosen === "main2"}
+          />
           <Course label={t("short.sides")} dishes={sides} />
-          <Course label={t("short.diet")} dishes={day.diet} />
+          <Course label={t("short.diet")} dishes={day.diet} chosen={chosen === "diet"} />
         </dl>
+        <div className="border-accent/20 mt-4 flex flex-wrap items-center gap-x-3 gap-y-2 border-t pt-3">
+          <span className="text-sm font-medium">{t("choice.label")}</span>
+          <MealChoiceButtons
+            date={day.date}
+            dayLabel={dayLabel}
+            available={availableChoices(day)}
+            chosen={chosen}
+            open
+          />
+          {chosen ? null : (
+            <span className="text-muted-foreground text-xs">{t("choice.hint")}</span>
+          )}
+        </div>
       </div>
     </section>
   );

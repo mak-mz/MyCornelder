@@ -64,9 +64,42 @@ function MealCourse({ label, dishes }: { label: string; dishes: readonly string[
   );
 }
 
-/** Today's whole offer: both main dishes, the sides and the diet dish. */
+/** The viewer's pick for today, alone: the dish and, for a main dish, its sides. */
+function ChosenMealSlide({ choice }: { choice: NonNullable<ChosenMealData> }) {
+  const t = useTranslations("menu");
+  return (
+    <div className="flex h-full flex-col">
+      <p className="text-gold text-[11px]">
+        {t("choice.yours", { option: t(`choice.options.${choice.course}`) })}
+      </p>
+      <p className="mt-0.5 line-clamp-3 text-base leading-snug text-white">
+        {choice.dishes.join(" · ")}
+      </p>
+      {choice.sides.length > 0 ? (
+        <dl className="mt-2 grid grid-cols-[auto_minmax(0,1fr)] gap-x-2.5">
+          <MealCourse label={t("short.sidesShort")} dishes={choice.sides} />
+        </dl>
+      ) : null}
+      <Link
+        href="/menu"
+        className="mt-auto inline-flex items-center gap-1 pt-1 text-xs text-white/80 hover:text-white"
+      >
+        {t("choice.change")}
+        <ArrowRight className="size-3" aria-hidden="true" />
+      </Link>
+    </div>
+  );
+}
+
+type ChosenMealData = NonNullable<SpotlightData["meal"]>["choice"];
+
+/**
+ * Today's whole offer: both main dishes, the sides and the diet dish. Someone
+ * who picked a dish sees only their pick.
+ */
 function MealSlide({ meal }: { meal: NonNullable<SpotlightData["meal"]> }) {
   const t = useTranslations("menu");
+  if (meal.choice) return <ChosenMealSlide choice={meal.choice} />;
   return (
     <div className="flex h-full flex-col">
       <dl className="shorter:gap-y-1 grid grid-cols-[auto_minmax(0,1fr)] gap-x-2.5 gap-y-1.5 overflow-hidden">

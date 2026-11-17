@@ -3,7 +3,8 @@ import { db } from "@/lib/db";
 import { mediaUrl } from "@/lib/media";
 import { maputoToday } from "@/modules/dashboard/queries";
 import { type RosterHighlights, isFresh, rosterHighlights } from "@/modules/oncall/week";
-import { type WeeklyMenu, parseStoredMenu } from "./menu";
+import { type MealChoiceCourse, isChoiceCourse } from "./choice";
+import { type MenuDay, type WeeklyMenu, dayFor, parseStoredMenu } from "./menu";
 
 /** Menus kept in view: this week, next week and a short history. */
 const RECENT_MENUS = 12;
@@ -80,4 +81,35 @@ export async function getMenuHighlights(
 export async function getMenu(id: string, now = new Date()): Promise<MenuView | null> {
   const row = await db.mealMenu.findUnique({ where: { id }, select });
   return row ? toView(row, now) : null;
+}
+
+/** The viewer's picks for the given dates, as `YYYY-MM-DD` → course. */
+export async function getMyChoices(
+  userId: string,
+  dates: readonly string[],
+): Promise<Map<string, MealChoiceCourse>> {
+  if (dates.length === 0) return new Map();
+  const rows = await db.mealChoice.findMany({
+    where: { userId, date: { in: dates.map((date) => new Date(`${date}T00:00:00Z`)) } },
+    select: { date: true, course: true },
+  });
+  return new Map(
+    rows.flatMap((row) =>
+      isChoiceCourse(row.course)
+        ? [[row.date.toISOString().slice(0, 10), row.course] as const]
+        : [],
+    ),
+  );
+}
+
+/** The published menu's row for one date (the newest menu covering it wins). */
+export async function getMenuDay(date: string): Promise<MenuDay | null> {
+  const day = new Date(`${date}T00:00:00Z`);
+  if (Number.isNaN(day.getTime())) return null;
+  const row = await db.mealMenu.findFirst({
+    where: { weekStart: { lte: day }, weekEnd: { gte: day } },
+    orderBy: [{ weekStart: "desc" }, { createdAt: "desc" }],
+    select: { menu: true },
+  });
+  return dayFor(parseStoredMenu(row?.menu), date);
 }

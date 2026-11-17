@@ -2724,6 +2724,20 @@
       "diet": "Diet",
       "sidesShort": "Sides"
     },
-    "viewShort": "See the menu"
+    "viewShort": "See the menu",
+    "choice": {
+      "label": "Your choice",
+      "hint": "Pick today's dish: the side menu will then show only your choice.",
+      "options": {
+        "main1": "Option 1",
+        "main2": "Option 2",
+        "diet": "Diet"
+      },
+      "choose": "Choose {option} for {day}",
+      "clear": "Clear",
+      "past": "You chose: {option}",
+      "yours": "Your choice · {option}",
+      "change": "Change your choice"
+    }
   }
 }

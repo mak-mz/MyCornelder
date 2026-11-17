@@ -1,8 +1,19 @@
 import { getLocale, getTranslations } from "next-intl/server";
 import { Badge } from "@/components/ui/badge";
 import { cn } from "@/lib/utils";
-import { MEAL_COURSES, type MenuDay, type WeeklyMenu } from "@/modules/meals/menu";
+import {
+  type MealChoiceCourse,
+  availableChoices,
+  isChoiceOpen,
+} from "@/modules/meals/choice";
+import {
+  type MealCourse,
+  MEAL_COURSES,
+  type MenuDay,
+  type WeeklyMenu,
+} from "@/modules/meals/menu";
 import { dayParts } from "./day-parts";
+import { MealChoiceButtons } from "./meal-choice-buttons";
 
 function Dishes({ dishes }: { dishes: readonly string[] }) {
   if (dishes.length === 0) return <span className="text-muted-foreground">—</span>;
@@ -17,6 +28,13 @@ function Dishes({ dishes }: { dishes: readonly string[] }) {
 
 type RowState = "today" | "past" | "future";
 
+/** The cell of the dish the viewer picked stands out in its row. */
+const CHOSEN_CELL = "bg-accent/15 text-foreground font-semibold";
+
+function isChosenCourse(course: MealCourse, chosen: MealChoiceCourse | null): boolean {
+  return chosen !== null && course === chosen;
+}
+
 function rowState(day: MenuDay, today: string): RowState {
   if (day.date === today) return "today";
   return day.date < today ? "past" : "future";
@@ -26,14 +44,25 @@ interface MenuWeekTableProps {
   menu: WeeklyMenu;
   /** `YYYY-MM-DD`: this row is highlighted and earlier ones are dimmed. */
   today: string;
+  /** The viewer's picks, `YYYY-MM-DD` → course. */
+  choices: ReadonlyMap<string, MealChoiceCourse>;
 }
 
 /**
  * The week's menu as published, one row per day. Today's row stands out;
  * on small screens each day becomes a card.
  */
-export async function MenuWeekTable({ menu, today }: MenuWeekTableProps) {
+export async function MenuWeekTable({ menu, today, choices }: MenuWeekTableProps) {
   const [t, locale] = await Promise.all([getTranslations("menu"), getLocale()]);
+  const choiceButtons = (day: MenuDay) => (
+    <MealChoiceButtons
+      date={day.date}
+      dayLabel={dayParts(day.date, locale).long}
+      available={availableChoices(day)}
+      chosen={choices.get(day.date) ?? null}
+      open={isChoiceOpen(day.date, today)}
+    />
+  );
 
   return (
     <div className="space-y-3">
@@ -49,12 +78,16 @@ export async function MenuWeekTable({ menu, today }: MenuWeekTableProps) {
                   {t(`courses.${course}`)}
                 </th>
               ))}
+              <th scope="col" className="px-3 py-2.5 font-medium">
+                {t("choice.label")}
+              </th>
             </tr>
           </thead>
           <tbody>
             {menu.days.map((day) => {
               const state = rowState(day, today);
               const { weekday, date } = dayParts(day.date, locale);
+              const chosen = choices.get(day.date) ?? null;
               return (
                 <tr
                   key={day.date}
@@ -83,11 +116,13 @@ export async function MenuWeekTable({ menu, today }: MenuWeekTableProps) {
                       className={cn(
                         "px-3 py-2.5",
                         state === "today" && course.startsWith("main") && "font-semibold",
+                        isChosenCourse(course, chosen) && CHOSEN_CELL,
                       )}
                     >
                       <Dishes dishes={day[course]} />
                     </td>
                   ))}
+                  <td className="w-60 px-3 py-2.5">{choiceButtons(day)}</td>
                 </tr>
               );
             })}
@@ -99,6 +134,7 @@ export async function MenuWeekTable({ menu, today }: MenuWeekTableProps) {
         {menu.days.map((day) => {
           const state = rowState(day, today);
           const { weekday, date } = dayParts(day.date, locale);
+          const chosen = choices.get(day.date) ?? null;
           return (
             <li
               key={day.date}
@@ -120,12 +156,18 @@ export async function MenuWeekTable({ menu, today }: MenuWeekTableProps) {
                     <dt className="text-muted-foreground text-xs">
                       {t(`courses.${course}`)}
                     </dt>
-                    <dd>
+                    <dd
+                      className={cn(
+                        isChosenCourse(course, chosen) &&
+                          `${CHOSEN_CELL} -mx-1 rounded px-1`,
+                      )}
+                    >
                       <Dishes dishes={day[course]} />
                     </dd>
                   </div>
                 ))}
               </dl>
+              <div className="mt-3">{choiceButtons(day)}</div>
             </li>
           );
         })}

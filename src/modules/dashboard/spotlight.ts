@@ -6,8 +6,13 @@ import { toDateInput } from "@/lib/format";
 import { maputoDate } from "@/lib/maputo-time";
 import { listRunningCampaigns } from "@/modules/campaigns/queries";
 import { listEventsInRange } from "@/modules/events/queries";
+import {
+  type ChosenMeal,
+  type MealChoiceCourse,
+  chosenMeal,
+} from "@/modules/meals/choice";
 import { dayFor } from "@/modules/meals/menu";
-import { getMenuHighlights } from "@/modules/meals/queries";
+import { getMenuHighlights, getMyChoices } from "@/modules/meals/queries";
 import type { EmergencyContact } from "@/modules/oncall/contacts";
 import { getEmergencyContacts, getRosterHighlights } from "@/modules/oncall/queries";
 import { formatWeekRange } from "@/modules/oncall/week";
@@ -25,7 +30,14 @@ const A_MONDAY = Date.UTC(2024, 0, 1);
 export interface SpotlightData {
   onCall: { when: "thisWeek" | "nextWeek"; range: string; isFresh: boolean } | null;
   /** Today's dishes from the canteen menu, when there is one. */
-  meal: { main1: string[]; main2: string[]; sides: string[]; diet: string[] } | null;
+  meal: {
+    main1: string[];
+    main2: string[];
+    sides: string[];
+    diet: string[];
+    /** The viewer's pick for today: when set, the widget shows only that. */
+    choice: ChosenMeal | null;
+  } | null;
   campaigns: { id: string; title: string; imageUrl: string; href: string | null }[];
   calendar: {
     year: number;
@@ -63,6 +75,7 @@ function pickOnCall(
 function pickMeal(
   menu: Parameters<typeof dayFor>[0],
   date: string,
+  choice: MealChoiceCourse | undefined,
 ): SpotlightData["meal"] {
   const day = dayFor(menu, date);
   if (!day) return null;
@@ -71,6 +84,7 @@ function pickMeal(
     main2: day.main2,
     sides: [...day.side1, ...day.side2],
     diet: day.diet,
+    choice: choice ? chosenMeal(day, choice) : null,
   };
 }
 
@@ -96,17 +110,20 @@ async function loadSpotlight(user: CurrentUser, now: Date): Promise<SpotlightDat
   // A day of margin either side: event times are UTC, the month is Maputo's.
   const from = new Date(Date.UTC(year, month, 1) - DAY_MS);
   const to = new Date(Date.UTC(year, month + 1, 1) + DAY_MS);
-  const [locale, highlights, menus, campaigns, events, contacts] = await Promise.all([
-    getLocale(),
-    getRosterHighlights(now),
-    getMenuHighlights(now),
-    listRunningCampaigns(now),
-    listEventsInRange(user.principal, from, to),
-    getEmergencyContacts(),
-  ]);
+  const todayDate = toDateInput(today);
+  const [locale, highlights, menus, choices, campaigns, events, contacts] =
+    await Promise.all([
+      getLocale(),
+      getRosterHighlights(now),
+      getMenuHighlights(now),
+      getMyChoices(user.id, [todayDate]),
+      listRunningCampaigns(now),
+      listEventsInRange(user.principal, from, to),
+      getEmergencyContacts(),
+    ]);
   return {
     onCall: pickOnCall(highlights, locale),
-    meal: pickMeal(menus.current?.menu ?? null, toDateInput(today)),
+    meal: pickMeal(menus.current?.menu ?? null, todayDate, choices.get(todayDate)),
     campaigns: campaigns
       .filter((campaign) => campaign.media?.kind === "image")
       .map((campaign) => ({
