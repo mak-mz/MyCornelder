@@ -376,3 +376,25 @@ menu dishes editor) keep the Portuguese.
 **Consequences.** Published text is sent to Google for translation. Google
 bills per character (the Basic edition has a monthly free allowance). Feedback
 stays untranslated, as before.
+
+## ADR-025 — Free Google Translate as the default engine
+
+**Context.** The company has no Google Cloud or Anthropic key and wants
+translation at no cost.
+
+**Decision.** When neither `GOOGLE_TRANSLATE_API_KEY` nor `ANTHROPIC_API_KEY`
+is set, `google-free-translator.ts` uses the free endpoint behind the Google
+Translate web page (`translate.googleapis.com/translate_a/single?client=gtx`).
+It takes plain text only, so `splitProtected` (in `markup.ts`) cuts each field
+at links, e-mails, code, mention tokens, hashtags, Markdown markers, bold
+markers and line breaks. Only the text in between is sent (several lines per
+request, by POST, with a short pause between requests), and the protected
+parts are put back as they were. `TRANSLATION_ENGINE=off` turns it off; unit
+tests and the e2e server always run with it off.
+
+**Consequences.** No account, key or cost. The endpoint is unofficial: Google
+gives no guarantee and may limit or block it at any time; when it fails, the
+content stays in Portuguese and can still be translated by hand in the
+"Versão em inglês" panel. Each text is translated once and stored, so requests
+happen only when content is published or edited (and in the backlog batch).
+Setting either key later switches to that engine with no other change.

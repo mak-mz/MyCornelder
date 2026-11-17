@@ -1628,7 +1628,7 @@
     },
     "admin": {
       "title": "English translation",
-      "disabled": "Automatic translation is off. Set GOOGLE_TRANSLATE_API_KEY on the server (Vercel → Environments → Production) to turn it on.",
+      "disabled": "Automatic translation is off. It was turned off with TRANSLATION_ENGINE=off on the server (Vercel → Environments → Production); remove that variable to turn it on.",
       "progress": "{done} of {total} items translated ({edited} edited by people).",
       "progressLabel": "Translation progress",
       "batchDone": "{count} translated now. {remaining} left: click again to continue.",

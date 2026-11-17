@@ -1628,7 +1628,7 @@
     },
     "admin": {
       "title": "Tradução para inglês",
-      "disabled": "A tradução automática está desligada. Defina GOOGLE_TRANSLATE_API_KEY no servidor (Vercel → Environments → Production) para a activar.",
+      "disabled": "A tradução automática está desligada. Foi desligada com TRANSLATION_ENGINE=off no servidor (Vercel → Environments → Production); retire essa variável para a activar.",
       "progress": "{done} de {total} conteúdos traduzidos ({edited} editados por pessoas).",
       "progressLabel": "Progresso da tradução",
       "batchDone": "{count} traduzidos agora. Faltam {remaining}: clique novamente para continuar.",

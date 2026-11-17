@@ -43,6 +43,8 @@ export default defineConfig({
   webServer: {
     command: "npm run dev",
     url: baseURL,
+    // No calls to the free translation service from test runs.
+    env: { TRANSLATION_ENGINE: "off" },
     reuseExistingServer: !process.env.CI,
     timeout: 120_000,
   },

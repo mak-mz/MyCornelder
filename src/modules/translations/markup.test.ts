@@ -1,5 +1,10 @@
 import { describe, expect, it } from "vitest";
-import { fromTranslatedHtml, splitForTranslation, toTranslatableHtml } from "./markup";
+import {
+  fromTranslatedHtml,
+  splitForTranslation,
+  splitProtected,
+  toTranslatableHtml,
+} from "./markup";
 
 describe("toTranslatableHtml", () => {
   it("keeps proper nouns, links and e-mails out of the translation", () => {
@@ -61,5 +66,19 @@ describe("splitForTranslation", () => {
 
   it("hard-splits a single line longer than the limit", () => {
     expect(splitForTranslation("abcdefghij", 4)).toEqual(["abcd", "efgh", "ij"]);
+  });
+});
+
+describe("splitProtected", () => {
+  it("keeps links, Markdown markers and line breaks apart from the text", () => {
+    const parts = splitProtected("## Aviso\nVeja [o portal](https://x.co) e a Cornelder");
+    expect(parts.map((part) => part.text).join("")).toBe(
+      "## Aviso\nVeja [o portal](https://x.co) e a Cornelder",
+    );
+    expect(parts.filter((part) => part.translate).map((part) => part.text)).toEqual([
+      "Aviso",
+      "Veja [o portal",
+      " e a Cornelder",
+    ]);
   });
 });

@@ -35,6 +35,33 @@ const PROTECTED_PATTERNS = [
   `(?<![\\p{L}\\p{N}])(?:${PROPER_NOUNS.join("|")})(?![\\p{L}\\p{N}])`,
 ];
 
+/**
+ * For translators that take plain text only: the same protected parts, minus
+ * proper nouns and bold markers. Cutting sentences there would lose their
+ * context, and the free Google service keeps names and `**bold**` as written.
+ */
+const STRUCTURE = new RegExp(`(${PROTECTED_PATTERNS.slice(0, -1).join("|")}|\\n)`, "gu");
+
+export interface TextPart {
+  text: string;
+  translate: boolean;
+}
+
+/**
+ * Splits text into parts to translate and parts to keep exactly as written
+ * (links, code, mentions, Markdown markers, line breaks), so
+ * that joining every part's text gives the original back.
+ */
+export function splitProtected(text: string): TextPart[] {
+  return text
+    .split(STRUCTURE)
+    .map((part, index) => ({
+      text: part,
+      translate: index % 2 === 0 && part.trim() !== "",
+    }))
+    .filter((part) => part.text !== "");
+}
+
 const BOLD = "**";
 const NEWLINE = "\n";
 const TOKENS = new RegExp(`(${PROTECTED_PATTERNS.join("|")}|\\*\\*|\\n)`, "gu");
