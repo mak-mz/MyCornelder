@@ -13,6 +13,8 @@ import {
   pickSourceFields,
   sourceHash,
 } from "./fields";
+import { menuSourceFields } from "@/modules/meals/translation";
+import { parseStoredMenu } from "@/modules/meals/menu";
 import { isTranslationEnabled, translateToEnglish } from "./translator";
 
 /** The only target language today; the table is ready for more. */
@@ -172,6 +174,72 @@ const LOADERS: Record<TranslatableType, Loader> = {
         select: { id: true, name: true, description: true },
       }),
     ),
+  recognitionCategory: async (ids) =>
+    toSources(
+      "recognitionCategory",
+      await db.recognitionCategory.findMany({
+        where: byIds(ids),
+        select: { id: true, name: true },
+      }),
+    ),
+  congratulation: async (ids) =>
+    toSources(
+      "congratulation",
+      await db.congratulation.findMany({
+        where: byIds(ids),
+        select: { id: true, message: true },
+      }),
+    ),
+  onCallRoster: async (ids) =>
+    toSources(
+      "onCallRoster",
+      await db.onCallRoster.findMany({
+        where: byIds(ids),
+        select: { id: true, notes: true },
+      }),
+    ),
+  mealMenu: async (ids) =>
+    (
+      await db.mealMenu.findMany({
+        where: byIds(ids),
+        select: { id: true, notes: true, menu: true },
+      })
+    ).map((row) => ({
+      id: row.id,
+      fields: menuSourceFields(row.notes, parseStoredMenu(row.menu)),
+    })),
+  pulsePost: async (ids) =>
+    toSources(
+      "pulsePost",
+      await db.pulsePost.findMany({
+        where: { ...byIds(ids), deletedAt: null, hiddenAt: null },
+        select: { id: true, body: true },
+      }),
+    ),
+  pulseComment: async (ids) =>
+    toSources(
+      "pulseComment",
+      await db.pulseComment.findMany({
+        where: { ...byIds(ids), deletedAt: null, hiddenAt: null },
+        select: { id: true, body: true },
+      }),
+    ),
+  pulseGroup: async (ids) =>
+    toSources(
+      "pulseGroup",
+      await db.pulseGroup.findMany({
+        where: { ...byIds(ids), archivedAt: null },
+        select: { id: true, name: true, description: true },
+      }),
+    ),
+  pulseIdea: async (ids) =>
+    toSources(
+      "pulseIdea",
+      await db.pulseIdea.findMany({
+        where: byIds(ids),
+        select: { id: true, title: true, description: true, response: true },
+      }),
+    ),
 };
 
 async function existingFor(type: TranslatableType, ids: readonly string[]) {
@@ -315,6 +383,23 @@ export async function localize<T extends { id: string }>(
       result = spec.set(result, translated);
     });
     return result;
+  });
+}
+
+/**
+ * Like `localize`, but rows for which `keepOriginal` is true stay as written
+ * (e.g. a person's own posts, which they read and edit in their own words).
+ */
+export async function localizeExcept<T extends { id: string }>(
+  type: TranslatableType,
+  rows: readonly T[],
+  keepOriginal: (row: T) => boolean,
+  nested: readonly NestedSpec<T>[] = [],
+): Promise<T[]> {
+  const localized = await localize(type, rows, nested);
+  return localized.map((row, index) => {
+    const original = rows[index];
+    return original && keepOriginal(original) ? original : row;
   });
 }
 

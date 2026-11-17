@@ -347,3 +347,32 @@ each goes out once. Audit entries go to the shared `AuditLog`.
 database client. RLS could be added later as defence in depth without changing
 the code. There is no cron job; if nobody opens CdM Play, a reminder is sent on
 the next visit.
+
+## ADR-024 — Google Translate as the translation engine
+
+**Context.** ADR-022's translation pipeline never ran in production: it needs
+an Anthropic key, and none is configured. The company asked for Google
+Translate, and for every piece of content published in Portuguese to be
+covered, including CdM Pulse.
+
+**Decision.** `translator.ts` picks the engine: Google Cloud Translation
+(Basic, v2) when `GOOGLE_TRANSLATE_API_KEY` is set, otherwise Claude when
+`ANTHROPIC_API_KEY` is set. Everything else in ADR-022 (stored versions,
+fingerprints, the editing panel, the backlog batch) is unchanged. Google gets
+HTML (`markup.ts`): links, e-mails, code, Pulse mention tokens, hashtags,
+Markdown line markers and the company's proper nouns are wrapped in
+`<span translate="no">`, bold becomes `<b>`, line breaks `<br>`, and the
+answer is turned back into Markdown. Long text is sent in pieces under
+5,000 characters. The key travels in the `X-Goog-Api-Key` header, never in
+the URL.
+
+Newly covered: Pulse posts, comments and communities, ideas (title,
+description and the reviewers' answer), congratulations, recognition
+categories, on-call notes and the canteen menu (one field per dish). People
+see their own posts, comments and ideas in their own words, and the screens
+where content is edited (community settings, idea review, HR category list,
+menu dishes editor) keep the Portuguese.
+
+**Consequences.** Published text is sent to Google for translation. Google
+bills per character (the Basic edition has a monthly free allowance). Feedback
+stays untranslated, as before.

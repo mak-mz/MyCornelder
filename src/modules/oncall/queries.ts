@@ -6,6 +6,7 @@ import type { EmergencyContact } from "./contacts";
 import type { RosterTable } from "./pdf-table";
 import { storedContactsSchema, storedTableSchema } from "./schemas";
 import { type RosterHighlights, isFresh, rosterHighlights } from "./week";
+import { localize } from "@/modules/translations/service";
 
 export const EMERGENCY_CONTACTS_KEY = "emergency.contacts";
 /** Tables kept in view: enough for this week, next week and a short history. */
@@ -86,7 +87,10 @@ export async function listRosters(
 export async function getRosterHighlights(
   now = new Date(),
 ): Promise<RosterHighlights<RosterView>> {
-  return rosterHighlights(await listRosters(now), maputoToday(now));
+  return rosterHighlights(
+    await localize("onCallRoster", await listRosters(now)),
+    maputoToday(now),
+  );
 }
 
 export async function getRoster(

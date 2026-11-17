@@ -2,6 +2,7 @@ import "server-only";
 import { db } from "@/lib/db";
 import { profilePhotoUrl } from "@/lib/photos";
 import type { Occasion } from "./rules";
+import { localize } from "@/modules/translations/service";
 
 export interface CongratulationView {
   id: string;
@@ -18,7 +19,7 @@ const PROFILE_LIMIT = 50;
 export async function listCongratulationsFor(
   recipientId: string,
 ): Promise<CongratulationView[]> {
-  const rows = await db.congratulation.findMany({
+  const sourceRows = await db.congratulation.findMany({
     where: { recipientId, author: { deletedAt: null } },
     orderBy: { createdAt: "desc" },
     take: PROFILE_LIMIT,
@@ -37,6 +38,7 @@ export async function listCongratulationsFor(
       },
     },
   });
+  const rows = await localize("congratulation", sourceRows);
   return rows.map((row) => ({
     id: row.id,
     occasion: row.occasion,

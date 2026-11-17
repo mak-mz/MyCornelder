@@ -15,6 +15,7 @@ import { can } from "@/modules/authorization/policy";
 import { listCommunityEvents } from "@/modules/events/queries";
 import { listFeed } from "@/modules/pulse/feed";
 import { getGroupPage } from "@/modules/pulse/groups-queries";
+import { localizeOne } from "@/modules/translations/service";
 import { feedFilterSchema } from "@/modules/pulse/schemas";
 
 interface CommunityPageProps {
@@ -27,7 +28,7 @@ export async function generateMetadata({
 }: CommunityPageProps): Promise<Metadata> {
   const { slug } = await params;
   const user = await requirePermission("pulse:view");
-  const group = await getGroupPage(user.principal, slug);
+  const group = await localizeOne("pulseGroup", await getGroupPage(user.principal, slug));
   return { title: group?.name ?? "" };
 }
 
@@ -38,7 +39,7 @@ export default async function CommunityPage({
 }: CommunityPageProps) {
   const user = await requirePermission("pulse:view");
   const { slug } = await params;
-  const group = await getGroupPage(user.principal, slug);
+  const group = await localizeOne("pulseGroup", await getGroupPage(user.principal, slug));
   if (!group) notFound();
   const query = await searchParams;
   const before = Array.isArray(query.before) ? query.before[0] : query.before;

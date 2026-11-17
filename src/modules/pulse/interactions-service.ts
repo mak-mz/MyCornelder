@@ -17,6 +17,7 @@ import { extractMentionIds } from "./mentions";
 import { notifyComment, notifyMentions, notifyReaction } from "./notify";
 import type { CommentInput, ReactionInput, ReportInput } from "./schemas";
 import { isUniqueViolation } from "@/lib/db-errors";
+import { translateAfterSave } from "@/modules/translations/service";
 
 /**
  * Comments, reactions and reports. Likes and comments never earn points
@@ -82,6 +83,7 @@ export async function addComment(
     entityId: comment.id,
     metadata: { postId: post.id, reply: Boolean(parentId) },
   });
+  translateAfterSave("pulseComment", comment.id);
 
   await notifyMentions(
     mentioned,
@@ -130,6 +132,7 @@ export async function editComment(
     entityType: "PulseComment",
     entityId: commentId,
   });
+  translateAfterSave("pulseComment", commentId);
   await notifyMentions(
     mentioned.filter((id) => !previous.has(id)),
     { postId: post.id, body, inComment: true },

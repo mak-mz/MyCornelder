@@ -10,6 +10,7 @@ import { logger } from "@/lib/logger";
 import { maputoToday } from "@/modules/dashboard/queries";
 import { notifyUsers } from "@/modules/notifications/service";
 import { celebrationYear, congratulationSchema, isValidOccasionYear } from "./rules";
+import { translateAfterSave } from "@/modules/translations/service";
 
 export interface SentCongratulation {
   count: number;
@@ -61,6 +62,7 @@ export async function sendCongratulationAction(
       update: { message },
       select: { id: true },
     });
+    translateAfterSave("congratulation", saved.id);
     if (!existing) {
       await notifyUsers(
         [recipientId],

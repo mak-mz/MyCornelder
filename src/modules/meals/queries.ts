@@ -5,6 +5,9 @@ import { maputoToday } from "@/modules/dashboard/queries";
 import { type RosterHighlights, isFresh, rosterHighlights } from "@/modules/oncall/week";
 import { type MealChoiceCourse, isChoiceCourse } from "./choice";
 import { type MenuDay, type WeeklyMenu, dayFor, parseStoredMenu } from "./menu";
+import { getLocale } from "next-intl/server";
+import { TARGET_LOCALE, englishFieldsFor } from "@/modules/translations/service";
+import { translateMenu } from "./translation";
 
 /** Menus kept in view: this week, next week and a short history. */
 const RECENT_MENUS = 12;
@@ -71,11 +74,31 @@ export async function listMenus(now = new Date()): Promise<MenuView[]> {
   return rows.map((row) => toView(row, now));
 }
 
-/** This week's menu and, once published, next week's. */
+/**
+ * This week's menu and, once published, next week's, in the reader's language
+ * (the dishes in English where a translation exists).
+ */
 export async function getMenuHighlights(
   now = new Date(),
 ): Promise<RosterHighlights<MenuView>> {
-  return rosterHighlights(await listMenus(now), maputoToday(now));
+  return rosterHighlights(await inReaderLanguage(await listMenus(now)), maputoToday(now));
+}
+
+async function inReaderLanguage(menus: MenuView[]): Promise<MenuView[]> {
+  if (menus.length === 0 || (await getLocale()) !== TARGET_LOCALE) return menus;
+  const english = await englishFieldsFor(
+    "mealMenu",
+    menus.map((menu) => menu.id),
+  );
+  return menus.map((menu) => {
+    const fields = english.get(menu.id);
+    if (!fields) return menu;
+    return {
+      ...menu,
+      notes: fields.notes?.trim() ? fields.notes : menu.notes,
+      menu: menu.menu ? translateMenu(menu.menu, fields) : null,
+    };
+  });
 }
 
 export async function getMenu(id: string, now = new Date()): Promise<MenuView | null> {

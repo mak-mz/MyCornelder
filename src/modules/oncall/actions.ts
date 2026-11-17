@@ -21,6 +21,7 @@ import { readRosterPdf } from "./pdf-extract";
 import type { RosterTable } from "./pdf-table";
 import { type RosterInput, parseDateInput, rosterSchema, weekError } from "./schemas";
 import { formatWeekRange } from "./week";
+import { translateAfterSave } from "@/modules/translations/service";
 
 const ADMIN_PATH = "/admin/on-call";
 
@@ -120,6 +121,7 @@ async function saveRoster(input: ResolvedRoster, actorId: string): Promise<void>
       entityType: "OnCallRoster",
       entityId: created.id,
     });
+    translateAfterSave("onCallRoster", created.id);
     await announce(input, actorId);
     return;
   }
@@ -135,6 +137,7 @@ async function saveRoster(input: ResolvedRoster, actorId: string): Promise<void>
     entityType: "OnCallRoster",
     entityId: rosterId,
   });
+  translateAfterSave("onCallRoster", rosterId);
 }
 
 export async function saveRosterAction(

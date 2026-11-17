@@ -1,7 +1,7 @@
 import "server-only";
 import type { Prisma } from "@/generated/prisma/client";
 import { db } from "@/lib/db";
-import { localize } from "@/modules/translations/service";
+import { localize, nestedRelation } from "@/modules/translations/service";
 import { type PageRequest, type Paginated, buildPageMeta } from "@/lib/pagination";
 
 const postSelect = {
@@ -47,7 +47,9 @@ export async function listApprovedRecognition(
     db.recognitionPost.count({ where }),
   ]);
   return {
-    items: await localize("recognition", items),
+    items: await localize("recognition", items, [
+      nestedRelation("recognitionCategory", "category"),
+    ]),
     meta: buildPageMeta(page, total),
   };
 }
@@ -88,7 +90,9 @@ export async function listRecognitionReceived(
     orderBy: { publishedAt: "desc" },
     take,
   });
-  return localize("recognition", rows);
+  return localize("recognition", rows, [
+    nestedRelation("recognitionCategory", "category"),
+  ]);
 }
 
 export interface RecognitionCategoryRow {
@@ -100,10 +104,10 @@ export interface RecognitionCategoryRow {
 }
 
 /** Categories for the form (active only) or the HR management page (all). */
-export function listRecognitionCategories(
+export async function listRecognitionCategories(
   options: { includeInactive?: boolean } = {},
 ): Promise<RecognitionCategoryRow[]> {
-  return db.recognitionCategory.findMany({
+  const rows = await db.recognitionCategory.findMany({
     where: options.includeInactive ? {} : { isActive: true },
     select: {
       id: true,
@@ -114,4 +118,6 @@ export function listRecognitionCategories(
     },
     orderBy: [{ sortOrder: "asc" }, { name: "asc" }],
   });
+  // HR manages the names as written; the form shows them in the reader's language.
+  return options.includeInactive ? rows : localize("recognitionCategory", rows);
 }

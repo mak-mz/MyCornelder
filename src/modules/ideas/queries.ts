@@ -4,6 +4,7 @@ import { db } from "@/lib/db";
 import { type Principal, can } from "@/modules/authorization/policy";
 import { PUBLIC_IDEA_STATUSES, canViewIdea, visibleIdeaWhere } from "./access";
 import type { IdeaFilter } from "./schemas";
+import { localizeExcept } from "@/modules/translations/service";
 
 const IDEA_PAGE_SIZE = 30;
 
@@ -26,7 +27,7 @@ export type IdeaListRow = Prisma.PulseIdeaGetPayload<{ select: typeof listSelect
  * (anonymous ones are not linked to anybody, so they never appear here);
  * "review": every idea, for reviewers only.
  */
-export function listIdeas(
+export async function listIdeas(
   principal: Principal,
   filter: IdeaFilter,
 ): Promise<IdeaListRow[]> {
@@ -36,7 +37,7 @@ export function listIdeas(
       : filter.view === "review" && can(principal, "ideas:review")
         ? {}
         : { status: { in: [...PUBLIC_IDEA_STATUSES] } };
-  return db.pulseIdea.findMany({
+  const rows = await db.pulseIdea.findMany({
     where: {
       AND: [
         visibleIdeaWhere(principal),
@@ -50,6 +51,11 @@ export function listIdeas(
       filter.view === "review" ? [{ createdAt: "asc" }] : [{ statusChangedAt: "desc" }],
     take: IDEA_PAGE_SIZE,
   });
+  return localizeExcept("pulseIdea", rows, (row) => isOwnIdea(principal, row));
+}
+
+function isOwnIdea(principal: Principal, row: IdeaListRow): boolean {
+  return row.author?.profile?.userId === principal.userId;
 }
 
 /** Ideas waiting for a first look, for the reviewer badge. */
@@ -70,7 +76,10 @@ export async function getIdea(principal: Principal, ideaId: string) {
     },
   });
   if (!idea || !canViewIdea(principal, idea)) return null;
-  return idea;
+  // Authors and reviewers work on the idea in the words it was written in.
+  const keepOriginal = isOwnIdea(principal, idea) || can(principal, "ideas:review");
+  const [shown] = await localizeExcept("pulseIdea", [idea], () => keepOriginal);
+  return shown ?? idea;
 }
 
 export type IdeaDetail = NonNullable<Awaited<ReturnType<typeof getIdea>>>;

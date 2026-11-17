@@ -22,6 +22,15 @@ export const TRANSLATABLE = {
   playCategory: ["name", "description"],
   playBadge: ["name", "description"],
   playLevel: ["name", "description"],
+  recognitionCategory: ["name"],
+  congratulation: ["message"],
+  onCallRoster: ["notes"],
+  /** Plus one field per dish, keyed by `menuDishKey` (see meals/translation.ts). */
+  mealMenu: ["notes", "menuNote"],
+  pulsePost: ["body"],
+  pulseComment: ["body"],
+  pulseGroup: ["name", "description"],
+  pulseIdea: ["title", "description", "response"],
 } as const satisfies Record<string, readonly string[]>;
 
 export type TranslatableType = keyof typeof TRANSLATABLE;

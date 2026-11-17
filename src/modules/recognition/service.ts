@@ -169,4 +169,5 @@ export async function saveRecognitionCategory(
     entityId: category.id,
     metadata: { name: input.name, isActive: input.isActive },
   });
+  translateAfterSave("recognitionCategory", category.id);
 }

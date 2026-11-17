@@ -8,6 +8,7 @@ import { tryAwardActivityXp } from "@/modules/play/activity";
 import { IDEA_RATE_LIMIT, IdeaError, ideaReference } from "./access";
 import type { IdeaInput, IdeaReviewInput } from "./schemas";
 import { isUniqueViolation } from "@/lib/db-errors";
+import { translateAfterSave } from "@/modules/translations/service";
 
 const MAX_REFERENCE_ATTEMPTS = 5;
 /** In-memory, like reactions: anonymous ideas have no author to count in the DB. */
@@ -83,6 +84,7 @@ export async function submitIdea(
     entityId: idea.id,
     metadata: { anonymous, category: input.category },
   });
+  translateAfterSave("pulseIdea", idea.id);
   const reviewers = await userIdsWithPermission("ideas:review");
   await notifyUsers(
     reviewers,
@@ -149,6 +151,7 @@ export async function reviewIdea(
     entityId: input.ideaId,
     metadata: { from: existing.status, to: input.status },
   });
+  translateAfterSave("pulseIdea", input.ideaId);
   if (existing.authorId) {
     await notifyUsers(
       [existing.authorId],

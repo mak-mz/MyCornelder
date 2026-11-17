@@ -9,6 +9,7 @@ import { PulseError } from "./constants";
 import { requirePulsePermission } from "./guards";
 import { type GroupAbilities, groupAbilities, removesLastAdmin } from "./groups-rules";
 import type { GroupInput, InviteInput, MemberRoleInput } from "./schemas";
+import { translateAfterSave } from "@/modules/translations/service";
 
 /**
  * Community management. Every function re-reads the group and the actor's
@@ -126,6 +127,7 @@ export async function createGroup(
     entityId: group.id,
     metadata: { visibility: input.visibility },
   });
+  translateAfterSave("pulseGroup", group.id);
   return { slug: group.slug };
 }
 
@@ -153,6 +155,7 @@ export async function updateGroup(
     entityId: group.id,
     metadata: { visibility: input.visibility },
   });
+  translateAfterSave("pulseGroup", group.id);
 }
 
 export async function archiveGroup(principal: Principal, groupId: string): Promise<void> {

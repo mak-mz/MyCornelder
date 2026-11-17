@@ -12,6 +12,7 @@ import { getBooleanSetting } from "@/modules/settings/service";
 import { visibleGroupWhere, visiblePostWhere } from "./access";
 import { displayNames } from "./guards";
 import { excerpt, plainText } from "./mentions";
+import { localize, localizeExcept, nestedRelation } from "@/modules/translations/service";
 
 const SIDEBAR_ITEMS = 4;
 const UPCOMING_EVENT_DAYS = 30;
@@ -79,7 +80,7 @@ export async function listVisibleGroups(
     select: groupSelect(principal.userId),
     orderBy: { name: "asc" },
   });
-  return rows.map(toGroupCard);
+  return (await localize("pulseGroup", rows)).map(toGroupCard);
 }
 
 /** Public communities with the most members, for the right sidebar. */
@@ -90,7 +91,7 @@ async function listPopularGroups(principal: Principal): Promise<GroupCard[]> {
     orderBy: [{ members: { _count: "desc" } }, { name: "asc" }],
     take: SIDEBAR_ITEMS,
   });
-  return rows.map(toGroupCard);
+  return (await localize("pulseGroup", rows)).map(toGroupCard);
 }
 
 export interface SidebarEvent {
@@ -190,18 +191,24 @@ export async function listRecentPostsByAuthor(
   authorId: string,
 ): Promise<ProfilePostSummary[]> {
   if (!can(principal, "pulse:view")) return [];
-  const rows = await db.pulsePost.findMany({
+  const sourceRows = await db.pulsePost.findMany({
     where: { AND: [visiblePostWhere(principal), { authorId }] },
     select: {
       id: true,
       body: true,
       createdAt: true,
-      group: { select: { name: true } },
+      group: { select: { id: true, name: true } },
       mentions: { select: { userId: true } },
     },
     orderBy: { createdAt: "desc" },
     take: PROFILE_POSTS,
   });
+  const rows = await localizeExcept(
+    "pulsePost",
+    sourceRows,
+    () => authorId === principal.userId,
+    [nestedRelation("pulseGroup", "group")],
+  );
   const names = await displayNames(
     rows.flatMap((row) => row.mentions.map((m) => m.userId)),
   );

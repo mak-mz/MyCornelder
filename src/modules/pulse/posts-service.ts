@@ -17,6 +17,7 @@ import {
 import { extractMentionIds } from "./mentions";
 import { notifyAnnouncement, notifyMentions } from "./notify";
 import type { EditPostInput, PostInput } from "./schemas";
+import { translateAfterSave } from "@/modules/translations/service";
 
 /** Media must be the author's own fresh uploads: images or (one) video. */
 async function verifyMedia(userId: string, ids: readonly string[]): Promise<void> {
@@ -80,6 +81,7 @@ export async function createPost(
     entityId: post.id,
     metadata: { kind: input.kind, groupId: input.groupId, media: input.mediaIds.length },
   });
+  translateAfterSave("pulsePost", post.id);
 
   // Notifications and points are side effects: they run after the response,
   // so publishing does not wait for them (an announcement notifies everyone).
@@ -146,6 +148,7 @@ export async function editPost(
     entityType: "PulsePost",
     entityId: post.id,
   });
+  translateAfterSave("pulsePost", post.id);
   await notifyMentions(
     mentioned.filter((id) => !previous.has(id)),
     { postId: post.id, body: input.body, inComment: false },

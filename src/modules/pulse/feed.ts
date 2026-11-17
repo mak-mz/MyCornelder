@@ -11,6 +11,12 @@ import {
 } from "./constants";
 import { displayNames } from "./guards";
 import type { FeedFilter } from "./schemas";
+import { getLocale } from "next-intl/server";
+import {
+  TARGET_LOCALE,
+  englishFieldsFor,
+  localizeExcept,
+} from "@/modules/translations/service";
 
 /** Read side of the feed. Every query starts from `visiblePostWhere`. */
 
@@ -55,11 +61,12 @@ const postSelect = {
   mentions: { select: { userId: true } },
   recognition: {
     select: {
+      id: true,
       kind: true,
       title: true,
       body: true,
       isHighlighted: true,
-      category: { select: { name: true } },
+      category: { select: { id: true, name: true } },
       recipient: { select: authorSelect },
     },
   },
@@ -179,12 +186,93 @@ function toCommentTree(
   return roots;
 }
 
-async function decorate(
+function translated(
+  english: Map<string, Record<string, string>>,
+  id: string | undefined,
+  field: string,
+) {
+  const value = id ? english.get(id)?.[field] : undefined;
+  return value?.trim() ? value : undefined;
+}
+
+/**
+ * In English, posts, comments, community names and recognition cards are
+ * shown translated where a translation exists. A person's own posts and
+ * comments stay in their own words (they also edit them from here).
+ */
+async function inReaderLanguage(
   rows: PostRow[],
-  viewer: ViewerContext,
   commentsByPost: Map<string, CommentRow[]>,
+  viewerId: string,
+): Promise<{ rows: PostRow[]; commentsByPost: Map<string, CommentRow[]> }> {
+  if (rows.length === 0 || (await getLocale()) !== TARGET_LOCALE) {
+    return { rows, commentsByPost };
+  }
+  const isOwn = (row: { author: { id: string } }) => row.author.id === viewerId;
+  const [posts, comments, groups, recognitions, categories] = await Promise.all([
+    localizeExcept("pulsePost", rows, isOwn),
+    localizeExcept("pulseComment", [...commentsByPost.values()].flat(), isOwn),
+    englishFieldsFor(
+      "pulseGroup",
+      rows.map((row) => row.groupId ?? ""),
+    ),
+    englishFieldsFor(
+      "recognition",
+      rows.map((row) => row.recognition?.id ?? ""),
+    ),
+    englishFieldsFor(
+      "recognitionCategory",
+      rows.map((row) => row.recognition?.category?.id ?? ""),
+    ),
+  ]);
+  const commentById = new Map(comments.map((comment) => [comment.id, comment]));
+  const localizedRows = posts.map((row) => {
+    const recognition = row.recognition;
+    return {
+      ...row,
+      group: row.group
+        ? {
+            ...row.group,
+            name: translated(groups, row.groupId ?? undefined, "name") ?? row.group.name,
+          }
+        : null,
+      recognition: recognition
+        ? {
+            ...recognition,
+            title: translated(recognitions, recognition.id, "title") ?? recognition.title,
+            body: translated(recognitions, recognition.id, "body") ?? recognition.body,
+            category: recognition.category
+              ? {
+                  ...recognition.category,
+                  name:
+                    translated(categories, recognition.category.id, "name") ??
+                    recognition.category.name,
+                }
+              : null,
+          }
+        : null,
+    };
+  });
+  const localizedComments = new Map(
+    [...commentsByPost].map(([postId, list]) => [
+      postId,
+      list.map((comment) => commentById.get(comment.id) ?? comment),
+    ]),
+  );
+  return { rows: localizedRows, commentsByPost: localizedComments };
+}
+
+async function decorate(
+  sourceRows: PostRow[],
+  viewer: ViewerContext,
+  sourceComments: Map<string, CommentRow[]>,
 ): Promise<PostView[]> {
-  if (rows.length === 0) return [];
+  if (sourceRows.length === 0) return [];
+  const { rows, commentsByPost } = await inReaderLanguage(
+    sourceRows,
+    sourceComments,
+    viewer.principal.userId,
+  );
   const ids = rows.map((row) => row.id);
   const [counts, mine] = await Promise.all([
     db.pulseReaction.groupBy({

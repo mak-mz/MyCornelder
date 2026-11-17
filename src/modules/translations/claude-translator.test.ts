@@ -19,9 +19,9 @@ vi.mock("@anthropic-ai/sdk", () => {
   return { default: Anthropic };
 });
 
-const { isTranslationEnabled, translateToEnglish } = await import("./translator");
+const { isClaudeConfigured, translateWithClaude } = await import("./claude-translator");
 
-describe("translateToEnglish", () => {
+describe("translateWithClaude", () => {
   beforeEach(() => {
     parse.mockReset();
     vi.stubEnv("ANTHROPIC_API_KEY", "test-key");
@@ -30,8 +30,8 @@ describe("translateToEnglish", () => {
 
   it("is off, and returns nothing, without an API key", async () => {
     vi.stubEnv("ANTHROPIC_API_KEY", "");
-    expect(isTranslationEnabled()).toBe(false);
-    expect(await translateToEnglish({ title: "Olá" })).toBeNull();
+    expect(isClaudeConfigured()).toBe(false);
+    expect(await translateWithClaude({ title: "Olá" })).toBeNull();
     expect(parse).not.toHaveBeenCalled();
   });
 
@@ -41,7 +41,7 @@ describe("translateToEnglish", () => {
       parsed_output: { title: "Welcome", body: "## Hello" },
     });
 
-    const result = await translateToEnglish({ title: "Bem-vindos", body: "## Olá" });
+    const result = await translateWithClaude({ title: "Bem-vindos", body: "## Olá" });
 
     expect(result).toEqual({ title: "Welcome", body: "## Hello" });
     const request = parse.mock.calls[0]?.[0];
@@ -59,9 +59,9 @@ describe("translateToEnglish", () => {
 
   it("returns nothing on a refusal or an API error, so the Portuguese stays", async () => {
     parse.mockResolvedValueOnce({ stop_reason: "refusal", parsed_output: null });
-    expect(await translateToEnglish({ title: "Olá" })).toBeNull();
+    expect(await translateWithClaude({ title: "Olá" })).toBeNull();
 
     parse.mockRejectedValueOnce(new Error("network down"));
-    expect(await translateToEnglish({ title: "Olá" })).toBeNull();
+    expect(await translateWithClaude({ title: "Olá" })).toBeNull();
   });
 });

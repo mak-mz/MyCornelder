@@ -18,6 +18,7 @@ import { parseDateInput } from "@/modules/oncall/schemas";
 import { type WeeklyMenu, datesBetween, menuFromForm, menuSpan } from "./menu";
 import { readMenuFile } from "./menu-reader";
 import { type MenuUploadInput, menuUploadSchema, menuWeekError } from "./schemas";
+import { translateAfterSave } from "@/modules/translations/service";
 
 const ADMIN_PATH = "/admin/menu";
 
@@ -108,6 +109,7 @@ async function saveUpload(
       entityId: created.id,
       metadata: { read: Boolean(upload.menu) },
     });
+    translateAfterSave("mealMenu", created.id);
     return created.id;
   }
   await db.mealMenu.update({ where: { id: input.menuId }, data });
@@ -119,6 +121,7 @@ async function saveUpload(
     entityType: "MealMenu",
     entityId: input.menuId,
   });
+  translateAfterSave("mealMenu", input.menuId);
   return input.menuId;
 }
 
@@ -180,6 +183,7 @@ export async function saveMenuDishesAction(
       entityId: menuId,
       metadata: { days: menu.days.length },
     });
+    translateAfterSave("mealMenu", menuId);
   } catch (error: unknown) {
     logger.error("menu.dishes_save_failed", error);
     return failure(t("errors.generic"));
