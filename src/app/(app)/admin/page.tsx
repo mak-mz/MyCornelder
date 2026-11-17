@@ -17,6 +17,7 @@ import {
   Trophy,
   Users,
   Activity,
+  UtensilsCrossed,
 } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
@@ -73,6 +74,12 @@ const LINKS: AdminLink[] = [
     href: "/admin/on-call",
     icon: PhoneCall,
     permissions: ["oncall:manage"],
+  },
+  {
+    key: "menu",
+    href: "/admin/menu",
+    icon: UtensilsCrossed,
+    permissions: ["menu:manage"],
   },
   {
     key: "audit",

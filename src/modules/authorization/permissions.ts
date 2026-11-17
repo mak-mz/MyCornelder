@@ -66,6 +66,9 @@ export const PERMISSIONS = {
   // On-call (piquete) and emergency contacts
   "oncall:manage": "Publish the weekly on-call table and emergency contacts",
 
+  // Canteen
+  "menu:manage": "Publish the canteen's weekly menu",
+
   // HR
   "hr:manage_onboarding": "Manage onboarding content",
 
@@ -142,6 +145,7 @@ export const ROLES = {
       "pulse:groups_create",
       "pulse:analytics",
       "ideas:review",
+      "menu:manage",
       "admin:access",
     ],
   },
@@ -162,6 +166,7 @@ export const ROLES = {
       "pulse:groups_manage",
       "pulse:analytics",
       "oncall:manage",
+      "menu:manage",
       "admin:access",
     ],
   },

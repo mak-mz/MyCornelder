@@ -14,7 +14,7 @@ const ROTATE_MS = 9000;
 /** Contacts that fit in the card; the rest are on /on-call. */
 const VISIBLE_CONTACTS = 5;
 
-type SlideKind = "onCall" | "campaign" | "calendar" | "emergency";
+type SlideKind = "onCall" | "meal" | "campaign" | "calendar" | "emergency";
 
 interface Slide {
   key: string;
@@ -47,6 +47,40 @@ function OnCallSlide({ onCall }: { onCall: NonNullable<SpotlightData["onCall"]> 
       >
         {t("view")}
         <ArrowRight className="size-4" aria-hidden="true" />
+      </Link>
+    </div>
+  );
+}
+
+function MealCourse({ label, dishes }: { label: string; dishes: readonly string[] }) {
+  if (dishes.length === 0) return null;
+  return (
+    <>
+      <dt className="text-gold pt-px text-[11px] leading-snug">{label}</dt>
+      <dd className="line-clamp-2 text-[13px] leading-snug text-white">
+        {dishes.join(" · ")}
+      </dd>
+    </>
+  );
+}
+
+/** Today's whole offer: both main dishes, the sides and the diet dish. */
+function MealSlide({ meal }: { meal: NonNullable<SpotlightData["meal"]> }) {
+  const t = useTranslations("menu");
+  return (
+    <div className="flex h-full flex-col">
+      <dl className="shorter:gap-y-1 grid grid-cols-[auto_minmax(0,1fr)] gap-x-2.5 gap-y-1.5 overflow-hidden">
+        <MealCourse label={t("short.main1")} dishes={meal.main1} />
+        <MealCourse label={t("short.main2")} dishes={meal.main2} />
+        <MealCourse label={t("short.sidesShort")} dishes={meal.sides} />
+        <MealCourse label={t("short.diet")} dishes={meal.diet} />
+      </dl>
+      <Link
+        href="/menu"
+        className="mt-auto inline-flex items-center gap-1 pt-1 text-xs text-white/80 hover:text-white"
+      >
+        {t("viewShort")}
+        <ArrowRight className="size-3" aria-hidden="true" />
       </Link>
     </div>
   );
@@ -175,6 +209,14 @@ function useSlides(data: SpotlightData): Slide[] {
           content: <OnCallSlide onCall={data.onCall} />,
         }
       : null,
+    data.meal
+      ? {
+          key: "meal",
+          kind: "meal" as const,
+          title: t("meal"),
+          content: <MealSlide meal={data.meal} />,
+        }
+      : null,
     ...data.campaigns.map((campaign) => ({
       key: `campaign-${campaign.id}`,
       kind: "campaign" as const,
@@ -200,7 +242,7 @@ function useSlides(data: SpotlightData): Slide[] {
 
 /**
  * Rotating highlights below the menu links (desktop sidebar and mobile
- * drawer): the weekly on-call table, campaign posters, this month's calendar
+ * drawer): the weekly on-call table, today's canteen dishes, campaign posters, this month's calendar
  * and the emergency numbers. Pauses on hover, on focus, with its pause button
  * and for reduced motion. Hidden only when the desktop sidebar is collapsed.
  */

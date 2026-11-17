@@ -26,7 +26,8 @@
     "collapseMenu": "Recolher menu",
     "play": "CdM Play",
     "pulse": "CdM Pulse",
-    "onCall": "Piquete"
+    "onCall": "Piquete",
+    "menu": "Prato do Dia"
   },
   "auth": {
     "signInTitle": "Entrar no MyCornelder",
@@ -1012,6 +1013,10 @@
         "pulse": {
           "title": "CdM Pulse",
           "description": "Moderação, comunidades, estatísticas e pontos."
+        },
+        "menu": {
+          "title": "Prato do Dia",
+          "description": "Menu semanal do refeitório."
         }
       }
     },
@@ -1455,6 +1460,46 @@
         "contactLine": "A linha {line} não está no formato «Nome | número»."
       },
       "datesHint": "Num PDF, as datas são lidas do próprio documento."
+    },
+    "menu": {
+      "title": "Prato do Dia",
+      "description": "Publique o menu semanal do refeitório e confirme os pratos de cada dia.",
+      "menus": "Menus publicados",
+      "empty": "Ainda não há menus publicados.",
+      "emptyHint": "Carregue o PDF do menu da semana.",
+      "new": "Publicar menu",
+      "editTitle": "Substituir o ficheiro",
+      "create": "Publicar menu",
+      "update": "Guardar alterações",
+      "edit": "Editar",
+      "delete": "Eliminar",
+      "savedMenu": "Menu guardado. Confirme os pratos de cada dia abaixo.",
+      "savedDishes": "Pratos guardados.",
+      "current": "Em vigor",
+      "upcoming": "Próximo",
+      "read": "{days, plural, =1 {1 dia preenchido} other {# dias preenchidos}}",
+      "unread": "Pratos por preencher",
+      "readHint": "Ao publicar, os pratos e as datas são lidos do próprio PDF; o logotipo é ignorado. Confirme-os depois.",
+      "readOff": "A leitura automática do PDF não está activa neste servidor. Depois de publicar, escreva os pratos de cada dia.",
+      "fields": {
+        "weekStart": "Início",
+        "weekEnd": "Fim",
+        "notes": "Nota interna (opcional)",
+        "file": "Menu (PDF ou imagem)",
+        "note": "Observação mostrada a todos (ex.: peso das porções)"
+      },
+      "dishes": "Pratos da semana",
+      "dishesHint": "Um prato por linha. Os dias sem pratos não aparecem.",
+      "saveDishes": "Guardar pratos",
+      "errors": {
+        "invalid": "Verifique os campos assinalados.",
+        "generic": "Não foi possível guardar. Tente novamente.",
+        "notFound": "Este menu já não existe.",
+        "invalid_date": "Data inválida.",
+        "ends_before_start": "O fim tem de ser depois do início.",
+        "too_long": "Um menu cobre no máximo 14 dias.",
+        "file_required": "Carregue o menu."
+      }
     }
   },
   "photo": {
@@ -2546,7 +2591,8 @@
     "emergency": "Emergência",
     "openCalendar": "Ver agenda",
     "eventDay": "Dia com eventos",
-    "today": "Hoje"
+    "today": "Hoje",
+    "meal": "Prato do Dia"
   },
   "pulseAdmin": {
     "title": "Administração do CdM Pulse",
@@ -2646,5 +2692,38 @@
         "ledger": "Histórico e correcções de pontos"
       }
     }
+  },
+  "menu": {
+    "title": "Prato do Dia",
+    "description": "O menu do refeitório desta semana, com a oferta de hoje em destaque.",
+    "today": "Hoje",
+    "todayTitle": "Prato do Dia",
+    "noToday": "Não há menu do refeitório para hoje.",
+    "thisWeek": "Menu desta semana",
+    "nextWeek": "Menu da próxima semana",
+    "week": "Semana de {week}",
+    "new": "Novo",
+    "openFile": "Abrir o menu original",
+    "none": "Ainda não há menu para esta semana.",
+    "noneHint": "O menu do refeitório é publicado todas as semanas.",
+    "unread": "Os pratos deste menu ainda não foram transcritos. Abra o menu original para o consultar.",
+    "previous": "Semanas anteriores",
+    "fileAlt": "Menu do refeitório, semana de {week}",
+    "day": "Dia",
+    "courses": {
+      "main1": "Prato principal (Opção 1)",
+      "main2": "Prato principal (Opção 2)",
+      "side1": "Acompanhamento (Opção 1)",
+      "side2": "Acompanhamento (Opção 2)",
+      "diet": "Dieta"
+    },
+    "short": {
+      "main1": "Opção 1",
+      "main2": "Opção 2",
+      "sides": "Acompanhamentos",
+      "diet": "Dieta",
+      "sidesShort": "Acomp."
+    },
+    "viewShort": "Ver o menu"
   }
 }

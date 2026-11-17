@@ -12,6 +12,7 @@ import {
   PhoneCall,
   Settings,
   Trophy,
+  UtensilsCrossed,
   Users,
 } from "lucide-react";
 import type { NavLabelKey } from "./nav-items";
@@ -25,6 +26,7 @@ export const NAV_ICONS: Record<NavLabelKey, LucideIcon> = {
   documents: FileText,
   events: CalendarDays,
   onCall: PhoneCall,
+  menu: UtensilsCrossed,
   departments: Building2,
   services: Briefcase,
   feedback: MessageSquare,

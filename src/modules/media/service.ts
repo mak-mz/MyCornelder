@@ -91,6 +91,14 @@ export const MEDIA_PURPOSES = {
     pdf: true,
     isPublic: false,
   },
+  /** The canteen's weekly menu: the PDF it arrives as, or a photo of it. */
+  menu: {
+    anyOf: ["menu:manage"],
+    box: { maxWidth: 2400, maxHeight: 3200 },
+    video: false,
+    pdf: true,
+    isPublic: false,
+  },
 } as const satisfies Record<
   string,
   {

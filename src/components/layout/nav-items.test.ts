@@ -10,12 +10,18 @@ import {
 describe("visibleNavItems", () => {
   it("always shows Home and On call, and hides permission-gated items", () => {
     const items = visibleNavItems(new Set());
-    expect(items.map((item) => item.key)).toEqual(["home", "onCall"]);
+    expect(items.map((item) => item.key)).toEqual(["home", "onCall", "menu"]);
   });
 
   it("shows exactly the items whose permission is held", () => {
     const items = visibleNavItems(new Set(["news:view", "admin:access"]));
-    expect(items.map((item) => item.key)).toEqual(["home", "news", "onCall", "admin"]);
+    expect(items.map((item) => item.key)).toEqual([
+      "home",
+      "news",
+      "onCall",
+      "menu",
+      "admin",
+    ]);
   });
 
   it("shows CdM Pulse only with pulse:view", () => {

@@ -426,6 +426,7 @@ model MediaAsset {
   playCovers         PlayChallenge[]       @relation("PlayChallengeCover")
   playEvidence       PlayParticipation[]   @relation("PlayEvidence")
   onCallRosters      OnCallRoster[]
+  mealMenus          MealMenu[]
   pulsePostMedia     PulsePostMedia[]
   pulseGroupCovers   PulseGroup[]          @relation("PulseGroupCover")
   pulseIdeaFiles     PulseIdeaAttachment[]
@@ -1033,6 +1034,24 @@ model OnCallRoster {
   notes       String?
   /// The table read from an uploaded PDF (see oncall/pdf-table.ts); null for images.
   table       Json?
+  mediaId     String
+  media       MediaAsset @relation(fields: [mediaId], references: [id], onDelete: Restrict)
+  createdById String?
+  createdAt   DateTime   @default(now())
+  updatedAt   DateTime   @updatedAt
+
+  @@index([weekStart, weekEnd])
+  @@index([mediaId])
+}
+
+/// The canteen's weekly menu ("Prato do Dia"), uploaded as a PDF or image.
+model MealMenu {
+  id          String     @id @default(cuid())
+  weekStart   DateTime   @db.Date
+  weekEnd     DateTime   @db.Date
+  notes       String?
+  /// The dishes per day (see meals/menu.ts): read from the file, then corrected by hand.
+  menu        Json?
   mediaId     String
   media       MediaAsset @relation(fields: [mediaId], references: [id], onDelete: Restrict)
   createdById String?

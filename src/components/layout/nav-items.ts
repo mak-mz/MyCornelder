@@ -8,6 +8,7 @@ export type NavLabelKey =
   | "documents"
   | "events"
   | "onCall"
+  | "menu"
   | "departments"
   | "services"
   | "feedback"
@@ -35,6 +36,7 @@ export const NAV_ITEMS: readonly NavItem[] = [
   { key: "documents", href: "/documents", permission: "documents:view" },
   { key: "events", href: "/events", permission: "events:view" },
   { key: "onCall", href: "/on-call" },
+  { key: "menu", href: "/menu" },
   { key: "departments", href: "/departments", permission: "departments:view" },
   { key: "services", href: "/services", permission: "services:view" },
   { key: "feedback", href: "/feedback", permission: "feedback:submit" },

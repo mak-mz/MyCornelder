@@ -26,6 +26,8 @@ export default async function AppLayout({ children }: AppLayoutProps) {
     getHiddenNavItems(),
   ]);
   const navItems = visibleNavItems(user.principal.permissions, hiddenNav);
+  const shownSpotlight =
+    spotlight && hiddenNav.includes("menu") ? { ...spotlight, meal: null } : spotlight;
 
   const sidebarCookie = (await cookies()).get(SIDEBAR_COOKIE)?.value;
 
@@ -34,9 +36,9 @@ export default async function AppLayout({ children }: AppLayoutProps) {
       <a href="#main-content" className="skip-link">
         {t("skipToContent")}
       </a>
-      <Sidebar items={navItems} spotlight={spotlight} />
+      <Sidebar items={navItems} spotlight={shownSpotlight} />
       <div className="flex min-h-screen flex-col transition-[padding] duration-200 lg:pl-64 lg:group-data-[sidebar=collapsed]/shell:pl-16">
-        <Topbar user={user} navItems={navItems} spotlight={spotlight} />
+        <Topbar user={user} navItems={navItems} spotlight={shownSpotlight} />
         <main
           id="main-content"
           className="flex-1 px-4 py-6 sm:px-6 lg:px-8"

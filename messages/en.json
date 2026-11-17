@@ -26,7 +26,8 @@
     "collapseMenu": "Collapse menu",
     "play": "CdM Play",
     "pulse": "CdM Pulse",
-    "onCall": "On call"
+    "onCall": "On call",
+    "menu": "Dish of the Day"
   },
   "auth": {
     "signInTitle": "Sign in to MyCornelder",
@@ -1012,6 +1013,10 @@
         "pulse": {
           "title": "CdM Pulse",
           "description": "Moderation, communities, statistics and points."
+        },
+        "menu": {
+          "title": "Dish of the Day",
+          "description": "The canteen's weekly menu."
         }
       }
     },
@@ -1455,6 +1460,46 @@
         "contactLine": "Line {line} is not in the “Name | number” format."
       },
       "datesHint": "For a PDF, the dates are read from the document itself."
+    },
+    "menu": {
+      "title": "Dish of the Day",
+      "description": "Publish the canteen's weekly menu and check each day's dishes.",
+      "menus": "Published menus",
+      "empty": "No menus have been published yet.",
+      "emptyHint": "Upload the week's menu PDF.",
+      "new": "Publish menu",
+      "editTitle": "Replace the file",
+      "create": "Publish menu",
+      "update": "Save changes",
+      "edit": "Edit",
+      "delete": "Delete",
+      "savedMenu": "Menu saved. Check each day's dishes below.",
+      "savedDishes": "Dishes saved.",
+      "current": "Current",
+      "upcoming": "Next",
+      "read": "{days, plural, =1 {1 day filled in} other {# days filled in}}",
+      "unread": "Dishes to fill in",
+      "readHint": "When you publish, the dishes and dates are read from the PDF itself; the logo is ignored. Check them afterwards.",
+      "readOff": "Automatic reading of the PDF is not active on this server. After publishing, type each day's dishes.",
+      "fields": {
+        "weekStart": "Start",
+        "weekEnd": "End",
+        "notes": "Internal note (optional)",
+        "file": "Menu (PDF or image)",
+        "note": "Remark shown to everyone (e.g. portion sizes)"
+      },
+      "dishes": "The week's dishes",
+      "dishesHint": "One dish per line. Days without dishes are not shown.",
+      "saveDishes": "Save dishes",
+      "errors": {
+        "invalid": "Check the highlighted fields.",
+        "generic": "Could not save. Please try again.",
+        "notFound": "This menu no longer exists.",
+        "invalid_date": "Invalid date.",
+        "ends_before_start": "The end must be after the start.",
+        "too_long": "A menu covers 14 days at most.",
+        "file_required": "Upload the menu."
+      }
     }
   },
   "photo": {
@@ -2546,7 +2591,8 @@
     "emergency": "Emergency",
     "openCalendar": "Open calendar",
     "eventDay": "Day with events",
-    "today": "Today"
+    "today": "Today",
+    "meal": "Dish of the Day"
   },
   "pulseAdmin": {
     "title": "CdM Pulse administration",
@@ -2646,5 +2692,38 @@
         "ledger": "Points history and corrections"
       }
     }
+  },
+  "menu": {
+    "title": "Dish of the Day",
+    "description": "This week's canteen menu, with today's dishes highlighted.",
+    "today": "Today",
+    "todayTitle": "Dish of the Day",
+    "noToday": "There is no canteen menu for today.",
+    "thisWeek": "This week's menu",
+    "nextWeek": "Next week's menu",
+    "week": "Week of {week}",
+    "new": "New",
+    "openFile": "Open the original menu",
+    "none": "There is no menu for this week yet.",
+    "noneHint": "The canteen menu is published every week.",
+    "unread": "The dishes on this menu have not been typed in yet. Open the original menu to read it.",
+    "previous": "Previous weeks",
+    "fileAlt": "Canteen menu, week of {week}",
+    "day": "Day",
+    "courses": {
+      "main1": "Main dish (option 1)",
+      "main2": "Main dish (option 2)",
+      "side1": "Side (option 1)",
+      "side2": "Side (option 2)",
+      "diet": "Diet"
+    },
+    "short": {
+      "main1": "Option 1",
+      "main2": "Option 2",
+      "sides": "Sides",
+      "diet": "Diet",
+      "sidesShort": "Sides"
+    },
+    "viewShort": "See the menu"
   }
 }
