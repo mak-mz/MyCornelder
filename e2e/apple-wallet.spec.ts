@@ -6,19 +6,23 @@ import {
 } from "@playwright/test";
 import JSZip from "jszip";
 import { createDraftCard, removeCardHolder } from "./cards-db";
-import { expect, signInAs, test } from "./helpers";
+import { ADMIN_STORAGE_STATE, expect, signInAs, test } from "./helpers";
 import { type TestEmployee, createTestEmployee, withDb } from "./play-db";
 
 /**
  * CdM Cards, Phase 7: a holder downloads their Apple Wallet pass, then an
  * iPhone's Wallet registers for updates, lists and fetches changed passes and
- * unregisters. Runs only against a server with Apple Wallet set up (pass type,
+ * unregisters; Phase 8: an admin's department rename and "Re-sync" reach the
+ * phone. Runs only against a server with Apple Wallet set up (pass type,
  * certificates and CARDS_PASS_TOKEN_SECRET); elsewhere it skips.
  */
 const MARKER = `e2e${Date.now().toString(36)}`;
 const DEVICE = `e2edevice${MARKER}`;
 const PUSH_TOKEN = "ab".repeat(32);
 const PKPASS = "application/vnd.apple.pkpass";
+const DEPARTMENT_ID = `e2edept${MARKER}`;
+/** The pass syncs after the response; give it a moment. */
+const SYNC_TIMEOUT_MS = 20_000;
 
 interface PassJson {
   serialNumber: string;
@@ -55,7 +59,7 @@ test.describe("Apple Wallet", () => {
     await createDraftCard(employee.id, slug);
     await withDb((client) =>
       client.query(
-        `UPDATE "BusinessCard" SET "status" = 'ACTIVE', "publishConsentAt" = now() WHERE "userId" = $1`,
+        `UPDATE "BusinessCard" SET "status" = 'ACTIVE', "publishConsentAt" = now(), "updatedAt" = now() AT TIME ZONE 'UTC' WHERE "userId" = $1`,
         [employee!.id],
       ),
     );
@@ -68,6 +72,9 @@ test.describe("Apple Wallet", () => {
     await page?.context().close();
     await wallet?.dispose();
     if (employee) await removeCardHolder(employee.id);
+    await withDb((client) =>
+      client.query(`DELETE FROM "Department" WHERE "id" = $1`, [DEPARTMENT_ID]),
+    );
   });
 
   test("the holder downloads a signed pass of their card", async () => {
@@ -154,7 +161,7 @@ test.describe("Apple Wallet", () => {
     // An administrator suspends the card: the phone's next fetch gets a voided pass.
     await withDb((client) =>
       client.query(
-        `UPDATE "BusinessCard" SET "status" = 'SUSPENDED', "updatedAt" = now() + interval '2 seconds'
+        `UPDATE "BusinessCard" SET "status" = 'SUSPENDED', "updatedAt" = (now() AT TIME ZONE 'UTC') + interval '2 seconds'
          WHERE "userId" = $1`,
         [employee!.id],
       ),
@@ -177,5 +184,85 @@ test.describe("Apple Wallet", () => {
         await wallet!.post("/api/wallet/apple/v1/log", { data: { logs: ["e2e check"] } })
       ).status(),
     ).toBe(200);
+  });
+
+  test("an admin's department rename and re-sync reach the phone", async ({
+    browser,
+  }) => {
+    test.skip(!downloaded, "Apple Wallet is not set up on this server");
+    const secret = process.env.CARDS_PASS_TOKEN_SECRET;
+    test.skip(!secret, "CARDS_PASS_TOKEN_SECRET is not in the test environment");
+    const { serialNumber: serial, passTypeIdentifier: passType } = downloaded!;
+    const token = createHmac("sha256", secret!)
+      .update(`apple-pass:${serial}`)
+      .digest("base64url");
+    const registration = `/api/wallet/apple/v1/devices/${DEVICE}/registrations/${passType}/${serial}`;
+    const list = `/api/wallet/apple/v1/devices/${DEVICE}/registrations/${passType}`;
+    const tag = async () =>
+      (await (await wallet!.get(list)).json()).lastUpdated as string;
+    const changedSince = (since: string) => async () =>
+      (await wallet!.get(`${list}?passesUpdatedSince=${since}`)).status();
+
+    await withDb(async (client) => {
+      await client.query(
+        `INSERT INTO "Department" ("id", "slug", "name", "updatedAt")
+         VALUES ($1, $1, $2, now())`,
+        [DEPARTMENT_ID, `Departamento ${MARKER}`],
+      );
+      await client.query(
+        `UPDATE "EmployeeProfile" SET "departmentId" = $1 WHERE "userId" = $2`,
+        [DEPARTMENT_ID, employee!.id],
+      );
+      // Published again and back in the past: the test before left it suspended,
+      // stamped ahead of the clock.
+      await client.query(
+        `UPDATE "BusinessCard" SET "status" = 'ACTIVE', "updatedAt" = (now() AT TIME ZONE 'UTC') - interval '1 minute'
+         WHERE "userId" = $1`,
+        [employee!.id],
+      );
+    });
+    expect(
+      (
+        await wallet!.post(registration, {
+          headers: { authorization: `ApplePass ${token}` },
+          data: { pushToken: PUSH_TOKEN },
+        })
+      ).status(),
+    ).toBe(201);
+
+    const admin = await browser.newContext({ storageState: ADMIN_STORAGE_STATE });
+    try {
+      const adminPage = await admin.newPage();
+      const beforeRename = await tag();
+      await adminPage.goto(`/admin/departments/${DEPARTMENT_ID}`);
+      await adminPage
+        .getByRole("textbox", { name: "Nome", exact: true })
+        .fill(`Departamento renomeado ${MARKER}`);
+      await adminPage.getByRole("button", { name: "Guardar", exact: true }).click();
+      await expect(adminPage).toHaveURL(/\/admin\/departments$/);
+      await expect
+        .poll(changedSince(beforeRename), { timeout: SYNC_TIMEOUT_MS })
+        .toBe(200);
+
+      const cardId = await withDb(async (client) => {
+        const result = await client.query(
+          `SELECT "id" FROM "BusinessCard" WHERE "userId" = $1`,
+          [employee!.id],
+        );
+        return result.rows[0].id as string;
+      });
+      await adminPage.goto(`/admin/cards/${cardId}`);
+      await expect(adminPage.getByText("Apple Wallet: em 1 iPhone")).toBeVisible();
+      const beforeResync = await tag();
+      await adminPage
+        .getByRole("button", { name: "Sincronizar passes de carteira" })
+        .click();
+      await expect(adminPage.getByText("Enviado.", { exact: false })).toBeVisible();
+      await expect
+        .poll(changedSince(beforeResync), { timeout: SYNC_TIMEOUT_MS })
+        .toBe(200);
+    } finally {
+      await admin.close();
+    }
   });
 });

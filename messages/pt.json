@@ -2922,7 +2922,17 @@
       "downloadPng": "Descarregar PNG",
       "downloadSvg": "Descarregar SVG",
       "qrAlt": "Código QR do cartão de {name}",
-      "reissueSuspended": "Para reemitir um cartão suspenso, reactive-o ou revogue-o primeiro."
+      "reissueSuspended": "Para reemitir um cartão suspenso, reactive-o ou revogue-o primeiro.",
+      "wallets": {
+        "title": "Passes de carteira",
+        "googleSaved": "Google Wallet: guardado pelo colaborador",
+        "googleNone": "Google Wallet: não adicionado",
+        "appleDevices": "Apple Wallet: em {count, plural, one {# iPhone} other {# iPhones}}",
+        "appleNone": "Apple Wallet: não adicionado",
+        "resyncHint": "Os passes actualizam-se sozinhos a cada alteração. Se algum parecer desactualizado, envie-lhes o cartão de novo.",
+        "resync": "Sincronizar passes de carteira",
+        "resynced": "Enviado. Os passes actualizam-se dentro de alguns minutos."
+      }
     },
     "qrSheet": {
       "title": "Folha de códigos QR",
@@ -2938,7 +2948,8 @@
       "templateNotFound": "Modelo não encontrado ou arquivado.",
       "invalidTransition": "Esta alteração não é possível no estado actual do cartão.",
       "changed": "O cartão foi alterado entretanto. Recarregue a página e tente de novo.",
-      "suspendedReissue": "Um cartão suspenso não pode ser reemitido. Reactive-o ou revogue-o primeiro."
+      "suspendedReissue": "Um cartão suspenso não pode ser reemitido. Reactive-o ou revogue-o primeiro.",
+      "walletsOff": "Nenhuma carteira está configurada neste servidor; não há nada para enviar."
     },
     "templates": {
       "title": "Modelos de cartão",

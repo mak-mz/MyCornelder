@@ -9,6 +9,7 @@ import { type CardRecord, type PublicCard, toPublicCard } from "./view";
 import type { ApplePassCard } from "./wallet/apple-pass";
 import type { UpdatedSerial } from "./wallet/apple-service";
 import type { GoogleSyncCard } from "./wallet/google-sync";
+import { type WalletScope, walletScopeWhere } from "./wallet/sync-runner";
 
 const CARD_SELECT = {
   id: true,
@@ -127,16 +128,13 @@ export async function rememberGoogleObject(
   });
 }
 
-/** The holder's card id if it is in a Google or Apple wallet to keep up to date. */
-export async function findWalletCardIdForUser(userId: string): Promise<string | null> {
-  const card = await db.businessCard.findFirst({
-    where: {
-      userId,
-      OR: [{ googleObjectId: { not: null } }, { registrations: { some: {} } }],
-    },
+/** The ids of the cards a change reaches that have a wallet pass to update. */
+export async function findWalletCardIds(scope: WalletScope): Promise<string[]> {
+  const cards = await db.businessCard.findMany({
+    where: walletScopeWhere(scope),
     select: { id: true },
   });
-  return card?.id ?? null;
+  return cards.map((card) => card.id);
 }
 
 /** A holder's own devices; more is someone replaying the pass's token. */
@@ -213,7 +211,8 @@ export async function findApplePushTokens(cardId: string): Promise<string[]> {
 export async function touchCard(cardId: string): Promise<void> {
   await db.businessCard.updateMany({
     where: { id: cardId },
-    data: { version: { increment: 1 } },
+    // Set here: Wallet compares it with its tag, so it must move every time.
+    data: { version: { increment: 1 }, updatedAt: new Date() },
   });
 }
 

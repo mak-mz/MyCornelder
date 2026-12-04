@@ -205,6 +205,8 @@ export function findCardForAdmin(cardId: string) {
       version: true,
       createdAt: true,
       updatedAt: true,
+      googleObjectId: true,
+      _count: { select: { registrations: true } },
       template: { select: { name: true } },
       issuedBy: { select: { profile: { select: { displayName: true } }, email: true } },
       user: {

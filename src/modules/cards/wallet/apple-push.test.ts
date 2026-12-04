@@ -7,6 +7,7 @@ import {
   connectApns,
   notifyAppleDevices,
   pushPassUpdates,
+  sharedApnsConnection,
 } from "./apple-push";
 
 const TOKEN_OK = "aa".repeat(32);
@@ -98,6 +99,7 @@ describe("pushPassUpdates", () => {
         return { status: 200 };
       }),
       close: vi.fn(),
+      isClosed: () => false,
     };
     expect(await pushPassUpdates([TOKEN_ERROR, TOKEN_OK], connection)).toEqual({
       delivered: 1,
@@ -107,12 +109,52 @@ describe("pushPassUpdates", () => {
   });
 });
 
+describe("sharedApnsConnection", () => {
+  function fake(): ApnsConnection & { closed: boolean } {
+    const connection = {
+      closed: false,
+      send: vi.fn(async () => ({ status: 200 })),
+      close: vi.fn(() => {
+        connection.closed = true;
+      }),
+      isClosed: () => connection.closed,
+    };
+    return connection;
+  }
+
+  it("connects on the first push and reuses the connection", async () => {
+    const connect = vi.fn(fake);
+    const shared = sharedApnsConnection(connect);
+    expect(connect).not.toHaveBeenCalled();
+    await shared.send(TOKEN_OK);
+    await shared.send(TOKEN_GONE);
+    expect(connect).toHaveBeenCalledOnce();
+    shared.close();
+    expect(connect.mock.results[0].value.close).toHaveBeenCalledOnce();
+  });
+
+  it("connects again when APNs closed the connection", async () => {
+    const connect = vi.fn(fake);
+    const shared = sharedApnsConnection(connect);
+    await shared.send(TOKEN_OK);
+    connect.mock.results[0].value.closed = true;
+    await shared.send(TOKEN_OK);
+    expect(connect).toHaveBeenCalledTimes(2);
+  });
+
+  it("closing before any push opens nothing", () => {
+    const connect = vi.fn(fake);
+    sharedApnsConnection(connect).close();
+    expect(connect).not.toHaveBeenCalled();
+  });
+});
+
 describe("notifyAppleDevices", () => {
   function deps(overrides: Partial<AppleNotifyDeps> = {}): AppleNotifyDeps {
     return {
       pushTokens: vi.fn(async () => [TOKEN_OK, TOKEN_GONE]),
       touch: vi.fn(async () => {}),
-      connect: () => connectApns({ origin, topic: "pass.test" }),
+      connection: connectApns({ origin, topic: "pass.test" }),
       forget: vi.fn(async () => {}),
       logError: vi.fn(),
       ...overrides,
@@ -121,15 +163,22 @@ describe("notifyAppleDevices", () => {
 
   it("marks the card changed, pushes to its devices and forgets the gone ones", async () => {
     const d = deps();
-    expect(await notifyAppleDevices("cmcard0001", d)).toBe("pushed");
-    expect(d.touch).toHaveBeenCalledWith("cmcard0001");
-    expect(d.forget).toHaveBeenCalledWith([TOKEN_GONE]);
+    try {
+      expect(await notifyAppleDevices("cmcard0001", d)).toBe("pushed");
+      expect(d.touch).toHaveBeenCalledWith("cmcard0001");
+      expect(d.forget).toHaveBeenCalledWith([TOKEN_GONE]);
+      // The connection is the batch's, closed by whoever opened it.
+      expect(d.connection.isClosed()).toBe(false);
+    } finally {
+      d.connection.close();
+    }
   });
 
   it("does nothing for a card on no device", async () => {
     const d = deps({ pushTokens: vi.fn(async () => []) });
     expect(await notifyAppleDevices("cmcard0001", d)).toBe("skipped");
     expect(d.touch).not.toHaveBeenCalled();
+    d.connection.close();
   });
 
   it("logs instead of throwing when the push fails", async () => {
@@ -144,9 +193,9 @@ describe("notifyAppleDevices", () => {
       expect.any(Error),
       { cardId: "cmcard0001" },
     );
+    d.connection.close();
   });
 });
-
 describe("pushPassUpdates concurrency", () => {
   it("sends a few at a time, not every token at once", async () => {
     let inFlight = 0;
@@ -160,6 +209,7 @@ describe("pushPassUpdates concurrency", () => {
         return { status: 200 };
       },
       close: () => {},
+      isClosed: () => false,
     };
     const tokens = Array.from({ length: 25 }, (_, i) => i.toString(16).padStart(64, "0"));
     const outcome = await pushPassUpdates(tokens, connection);

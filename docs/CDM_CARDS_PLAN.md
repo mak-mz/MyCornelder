@@ -5,7 +5,7 @@ same sign-in, roles, database, audit log and design system. Each employee gets
 one card. It is shared as an Apple Wallet pass, a Google Wallet pass, a QR code
 and an optional NFC card, all of which open one public card page.
 
-Status: **Phases 1–7 done** (branch `feat/cdm-cards-phase1`), Phases 8–10 to do. Target: about 8 weeks with 2 developers and a
+Status: **Phases 1–8 done** (branch `feat/cdm-cards-phase1`), Phases 9–10 to do. Target: about 8 weeks with 2 developers and a
 part-time designer. Proposal and options: see the "Cornelder Digital Cards" page.
 
 ## Principles
@@ -511,14 +511,52 @@ Notes from the build:
 
 ### Phase 8: Keep cards in sync (weeks 6–7)
 
-- [ ] `sync.ts`: `syncCard(cardId)` bumps `version`, then (inside `after()`)
-      updates the Google object and pushes Apple devices. `syncTemplate(templateId)`
-      batches all its cards.
-- [ ] Call it from every place a profile or user changes: - `src/modules/directory/actions.ts` (`updateOwnProfileAction`) - `src/modules/admin/users/service.ts` (`updateUser`: status leaves ACTIVE →
-      suspend card; `deleteUser` → revoke) - `src/modules/admin/import/service.ts` (Excel import: batch sync after the import) - `src/modules/photos/service.ts` (new photo) - department and location renames in `src/modules/admin/actions.ts`
-- [ ] Failures are logged with `src/lib/logger.ts` and retried on the next
-      change or by an admin "Re-sync" button; they never block the user's save.
-- [ ] Tests: each hook calls `syncCard`; a deactivated employee's public page returns 404.
+- [x] `wallet/sync-runner.ts`: a change names the cards it reached as a scope
+      (people, e-mails, a department, a template); only cards in a wallet
+      (saved to Google, or registered by an iPhone) are looked up.
+      `runWalletSync` runs each through Google and Apple in turn and never
+      throws. `wallet/wallet-sync.ts` schedules it with `after()`
+      (`scheduleWalletSync`, `scheduleWalletSyncFor`, `scheduleWalletSyncForUser`).
+- [x] Hooks, on top of the Phase 6 ones (holder edits and consent, admin
+      status and template changes, reissue, admin user edit, deactivation and
+      deletion, own profile and privacy edits): - photo upload and removal (`src/modules/photos/actions.ts`): the photo is
+      the Apple pass's thumbnail; - Excel import (`src/modules/admin/import/service.ts`): the people the
+      import updated, once it has applied; - department rename or edit (`saveDepartmentAction`) and deletion, whose
+      cards are looked up before the delete takes the department off them; - template saves (`saveTemplateAction`): every card on the template.
+- [x] Failures are logged (`cards.wallet_sync_failed`,
+      `cards.google_wallet_sync_failed`, `cards.apple_wallet_push_failed`) and
+      never block the save. They are retried on the next change, or from the
+      new "Wallet passes" panel on an admin card page, which shows whether the
+      card is in Google Wallet and on how many iPhones, with a "Re-sync wallet
+      passes" button (`resyncCardWalletsAction`, `cards:issue`, audited).
+- [x] Tests: the scope and runner are unit-tested; `e2e/apple-wallet.spec.ts`
+      registers an iPhone, renames the holder's department in the admin UI and
+      presses "Re-sync", and checks that Wallet's next "what changed" call
+      names the pass each time. A deactivated or deleted holder's card is
+      hidden (`view.test.ts`), so its public page answers 404.
+
+Notes from the build:
+
+- No `syncCard` that bumps `version` in the save: Google objects are rewritten
+  from the card itself, and the Apple sync moves the card's `updatedAt` (and
+  `version`) only for cards on an iPhone, just before the push.
+- Deactivation does not change the card's status: a card is hidden while its
+  holder is not active (`toPublicCard`), so reactivation brings it back as it
+  was. Deletion detaches the card (Phase 5a).
+- One APNs connection per batch (`sharedApnsConnection`), opened on the first
+  push and reopened if Apple or the idle timeout closed it.
+- Locations have no admin screen yet, so there is nothing to hook; add
+  `{ locationId }` to the scope when one is built.
+- A batch runs four cards at a time inside one `after()` and logs
+  `cards.wallet_sync_done` with the count. The pages whose actions start big
+  batches (template designer, department edit, Excel import) allow 60 s
+  (`maxDuration`). That is enough for Cornelder's size; a job queue would be
+  the next step if a batch outgrew it.
+- A template save syncs its cards only when something they show changed
+  (brand, fields, wallet, QR), not for its name, default or assignment.
+- "Re-sync" says so when no wallet is set up on the server, instead of
+  reporting success; the department delete never fails because of the wallet
+  lookup that precedes it.
 
 ### Phase 9: Scan analytics (optional, week 7)
 

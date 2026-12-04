@@ -2922,7 +2922,17 @@
       "downloadPng": "Download PNG",
       "downloadSvg": "Download SVG",
       "qrAlt": "QR code for {name}'s card",
-      "reissueSuspended": "To reissue a suspended card, restore or revoke it first."
+      "reissueSuspended": "To reissue a suspended card, restore or revoke it first.",
+      "wallets": {
+        "title": "Wallet passes",
+        "googleSaved": "Google Wallet: saved by the employee",
+        "googleNone": "Google Wallet: not added",
+        "appleDevices": "Apple Wallet: on {count, plural, one {# iPhone} other {# iPhones}}",
+        "appleNone": "Apple Wallet: not added",
+        "resyncHint": "Passes update on their own after every change. If one looks out of date, send the card to them again.",
+        "resync": "Re-sync wallet passes",
+        "resynced": "Sent. The passes update within a few minutes."
+      }
     },
     "qrSheet": {
       "title": "QR code sheet",
@@ -2938,7 +2948,8 @@
       "templateNotFound": "Template not found or archived.",
       "invalidTransition": "That change is not possible in the card's current status.",
       "changed": "The card changed in the meantime. Reload the page and try again.",
-      "suspendedReissue": "A suspended card cannot be reissued. Restore or revoke it first."
+      "suspendedReissue": "A suspended card cannot be reissued. Restore or revoke it first.",
+      "walletsOff": "No wallet is set up on this server, so there is nothing to send."
     },
     "templates": {
       "title": "Card templates",

@@ -28,6 +28,8 @@ export interface ApnsResult {
 export interface ApnsConnection {
   send(pushToken: string): Promise<ApnsResult>;
   close(): void;
+  /** True once closed by us, or by APNs or the network. */
+  isClosed(): boolean;
 }
 
 export interface ApnsOptions {
@@ -100,6 +102,24 @@ export function connectApns(options: ApnsOptions): ApnsConnection {
       session.close();
       setTimeout(() => session.destroy(), CLOSE_GRACE_MS).unref();
     },
+    isClosed: () => session.closed || session.destroyed,
+  };
+}
+
+/**
+ * One connection for a batch of cards, opened on the first push (none for a
+ * batch with nothing to push) and opened again if APNs closed it meanwhile.
+ */
+export function sharedApnsConnection(connect: () => ApnsConnection): ApnsConnection {
+  let current: ApnsConnection | null = null;
+  const open = (): ApnsConnection => {
+    if (!current || current.isClosed()) current = connect();
+    return current;
+  };
+  return {
+    send: (pushToken) => open().send(pushToken),
+    close: () => current?.close(),
+    isClosed: () => current?.isClosed() ?? true,
   };
 }
 
@@ -151,7 +171,8 @@ export interface AppleNotifyDeps {
   pushTokens(cardId: string): Promise<string[]>;
   /** Moves the card's `updatedAt`, so Wallet's next fetch sees a change. */
   touch(cardId: string): Promise<void>;
-  connect(): ApnsConnection;
+  /** The batch's connection; whoever opened it closes it. */
+  connection: ApnsConnection;
   forget(pushTokens: readonly string[]): Promise<void>;
   logError: LogError;
 }
@@ -167,13 +188,8 @@ export async function notifyAppleDevices(
     const tokens = await deps.pushTokens(cardId);
     if (tokens.length === 0) return "skipped";
     await deps.touch(cardId);
-    const connection = deps.connect();
-    try {
-      const outcome = await pushPassUpdates(tokens, connection);
-      if (outcome.gone.length > 0) await deps.forget(outcome.gone);
-    } finally {
-      connection.close();
-    }
+    const outcome = await pushPassUpdates(tokens, deps.connection);
+    if (outcome.gone.length > 0) await deps.forget(outcome.gone);
     return "pushed";
   } catch (error: unknown) {
     deps.logError("cards.apple_wallet_push_failed", error, { cardId });

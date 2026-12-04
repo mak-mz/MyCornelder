@@ -29,6 +29,12 @@ function isPosition(value: string | undefined): value is OrgPosition {
   return ORG_POSITIONS.some((position) => position === value);
 }
 
+/**
+ * Saving here updates the wallet passes of every card it reaches, after the
+ * response: room for a large batch.
+ */
+export const maxDuration = 60;
+
 export async function generateMetadata({
   params,
 }: DepartmentAdminPageProps): Promise<Metadata> {

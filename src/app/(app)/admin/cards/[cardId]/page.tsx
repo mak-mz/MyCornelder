@@ -4,6 +4,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { getFormatter, getTranslations } from "next-intl/server";
 import { CardAdminControls } from "@/components/cards/admin/card-admin-controls";
+import { CardWalletStatus } from "@/components/cards/admin/card-wallet-status";
 import { CARD_STATUS_BADGE } from "@/components/cards/card-status";
 import { Alert } from "@/components/ui/alert";
 import { Badge } from "@/components/ui/badge";
@@ -142,6 +143,16 @@ export default async function AdminCardPage({
                 {t("downloadSvg")}
               </a>
             </div>
+          </CardContent>
+        </Card>
+
+        <Card className="lg:col-start-2">
+          <CardContent className="pt-6">
+            <CardWalletStatus
+              cardId={card.id}
+              googleSaved={card.googleObjectId !== null}
+              appleDevices={card._count.registrations}
+            />
           </CardContent>
         </Card>
       </div>

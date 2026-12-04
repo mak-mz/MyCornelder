@@ -20,6 +20,8 @@ import {
   parseTemplateDraft,
 } from "./template-designer";
 import { listAssignedTemplates } from "./template-queries";
+import { templateContentChanged } from "./wallet/sync-runner";
+import { scheduleWalletSyncFor } from "./wallet/wallet-sync";
 
 const recordId = z.string().regex(/^[a-z0-9]{1,64}$/i);
 const PERMISSION = "cards:manage_templates";
@@ -216,6 +218,13 @@ export async function saveTemplateAction(
     );
     return failure(t("invalid"), fieldErrors);
   }
+  // Unreadable counts as changed: the passes are synced rather than left behind.
+  const before = await db.cardTemplate
+    .findUnique({
+      where: { id: templateId },
+      select: { brand: true, fields: true, wallet: true, qr: true },
+    })
+    .catch(() => null);
   try {
     const refusal = await writeTemplate(templateId, version, draft.value, t);
     if (refusal) return failure(refusal);
@@ -231,6 +240,10 @@ export async function saveTemplateAction(
     entityId: templateId,
     metadata: { version: version + 1, isDefault: draft.value.isDefault },
   });
+  // Its cards' passes follow only a change they show (not name, default, assignment).
+  if (templateContentChanged(before, draft.value)) {
+    await scheduleWalletSyncFor({ templateId });
+  }
   revalidateTemplates();
   return success({ version: version + 1 });
 }

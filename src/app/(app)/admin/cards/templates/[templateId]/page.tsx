@@ -13,6 +13,12 @@ import { listFilterOptions } from "@/modules/cards/admin-queries";
 import { draftFromRecord } from "@/modules/cards/template-designer";
 import { findTemplate } from "@/modules/cards/template-queries";
 
+/**
+ * Saving here updates the wallet passes of every card it reaches, after the
+ * response: room for a large batch.
+ */
+export const maxDuration = 60;
+
 type Params = Promise<{ templateId: string }>;
 
 export async function generateMetadata({

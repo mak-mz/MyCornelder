@@ -7,6 +7,7 @@ import { requireUser } from "@/lib/auth/principal";
 import { logger } from "@/lib/logger";
 import { ForbiddenError } from "@/modules/authorization/policy";
 import { PhotoValidationError } from "./image";
+import { scheduleWalletSyncForUser } from "@/modules/cards/wallet/wallet-sync";
 import { removeProfilePhoto, saveProfilePhoto } from "./service";
 
 async function photoError(error: unknown): Promise<ActionResult> {
@@ -36,6 +37,8 @@ export async function uploadPhotoAction(
   try {
     const bytes = new Uint8Array(await file.arrayBuffer());
     await saveProfilePhoto(user.principal, targetUserId, { bytes, type: file.type });
+    // The photo is the Apple pass's thumbnail.
+    await scheduleWalletSyncForUser(targetUserId);
     revalidateEverywhere();
     return success(undefined);
   } catch (error: unknown) {
@@ -47,6 +50,7 @@ export async function removePhotoAction(targetUserId: string): Promise<ActionRes
   const user = await requireUser();
   try {
     await removeProfilePhoto(user.principal, targetUserId);
+    await scheduleWalletSyncForUser(targetUserId);
     revalidateEverywhere();
     return success(undefined);
   } catch (error: unknown) {

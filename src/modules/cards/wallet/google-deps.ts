@@ -15,6 +15,7 @@ import { parseServiceAccount } from "./google";
 import { type GoogleWalletClient, createGoogleWalletClient } from "./google-client";
 import type { GoogleSaveDeps, GoogleWalletConfig } from "./google-route";
 import { type GoogleSyncDeps, syncGoogleCard } from "./google-sync";
+import type { WalletSyncer } from "./sync-runner";
 
 /** Wires the Google Wallet handlers to the environment, session and database. */
 
@@ -107,11 +108,9 @@ function syncDeps(config: GoogleWalletConfig, baseUrl: string): GoogleSyncDeps {
  * Brings a card's Google pass in line with it; null while Google Wallet is
  * off. Reads the request headers now: they are gone inside `after()`.
  */
-export async function prepareGoogleSync(): Promise<
-  ((cardId: string) => Promise<unknown>) | null
-> {
+export async function prepareGoogleSync(): Promise<WalletSyncer | null> {
   const config = googleWalletConfig();
   if (!config) return null;
   const deps = syncDeps(config, await pageCardsBaseUrl());
-  return (cardId) => syncGoogleCard(cardId, deps);
+  return { sync: (cardId) => syncGoogleCard(cardId, deps), close: () => {} };
 }

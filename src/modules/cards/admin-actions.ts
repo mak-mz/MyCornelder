@@ -343,3 +343,31 @@ async function auditReissue(
 }
 
 class StaleCardError extends Error {}
+
+/**
+ * Sends the card's current content to its wallet passes again, for a pass
+ * that looks out of date (a sync that failed is otherwise retried only on the
+ * next change). Runs after the response, like every sync.
+ */
+export async function resyncCardWalletsAction(
+  _previous: ActionResult,
+  formData: FormData,
+): Promise<ActionResult> {
+  const user = await requirePermission("cards:issue");
+  const t = await errors();
+  const cardId = recordId.safeParse(formData.get("cardId"));
+  if (!cardId.success) return failure(t("generic"));
+  const card = await db.businessCard.findUnique({
+    where: { id: cardId.data },
+    select: { id: true },
+  });
+  if (!card) return failure(t("notFound"));
+  if (!(await scheduleWalletSync(card.id))) return failure(t("walletsOff"));
+  await writeAudit({
+    actorId: user.id,
+    action: "cards.card.wallet_resync",
+    entityType: "BusinessCard",
+    entityId: card.id,
+  });
+  return success(undefined);
+}

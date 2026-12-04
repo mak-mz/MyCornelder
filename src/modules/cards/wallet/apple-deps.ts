@@ -23,9 +23,15 @@ import {
   type PassArtwork,
   renderApplePass,
 } from "./apple-pass";
-import { APNS_ORIGIN, connectApns, notifyAppleDevices } from "./apple-push";
+import {
+  APNS_ORIGIN,
+  connectApns,
+  notifyAppleDevices,
+  sharedApnsConnection,
+} from "./apple-push";
 import type { AppleDownloadDeps } from "./apple-route";
 import type { AppleServiceDeps } from "./apple-service";
+import type { WalletSyncer } from "./sync-runner";
 
 /** Wires the Apple Wallet handlers to the environment, session and database. */
 
@@ -148,26 +154,30 @@ export function appleServiceDeps(request: Request): AppleServiceDeps {
   };
 }
 
-/** Pushes a card's change to the iPhones holding it; null while Apple Wallet is off. */
-export function prepareAppleSync(): ((cardId: string) => Promise<unknown>) | null {
+/**
+ * Pushes each card's change to the iPhones holding it, over one APNs
+ * connection for the whole batch; null while Apple Wallet is off.
+ */
+export function prepareAppleSync(): WalletSyncer | null {
   const settings = applePassSettings();
   if (!settings) return null;
   const { signerCertPem, signerKeyPem, signerKeyPassphrase } = settings.certificates;
-  return (cardId) =>
-    notifyAppleDevices(cardId, {
-      pushTokens: findApplePushTokens,
-      touch: touchCard,
-      connect: () =>
-        connectApns({
-          origin: APNS_ORIGIN,
-          topic: settings.config.passTypeId,
-          tls: {
-            cert: signerCertPem,
-            key: signerKeyPem,
-            passphrase: signerKeyPassphrase,
-          },
-        }),
-      forget: forgetApplePushTokens,
-      logError,
-    });
+  const connection = sharedApnsConnection(() =>
+    connectApns({
+      origin: APNS_ORIGIN,
+      topic: settings.config.passTypeId,
+      tls: { cert: signerCertPem, key: signerKeyPem, passphrase: signerKeyPassphrase },
+    }),
+  );
+  return {
+    sync: (cardId) =>
+      notifyAppleDevices(cardId, {
+        pushTokens: findApplePushTokens,
+        touch: touchCard,
+        connection,
+        forget: forgetApplePushTokens,
+        logError,
+      }),
+    close: () => connection.close(),
+  };
 }
