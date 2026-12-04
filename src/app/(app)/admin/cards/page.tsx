@@ -1,4 +1,4 @@
-import { IdCard, Palette, Printer } from "lucide-react";
+import { BarChart3, IdCard, Palette, Printer } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { getTranslations } from "next-intl/server";
@@ -93,6 +93,14 @@ export default async function AdminCardsPage() {
             icon={<Palette className="size-5" aria-hidden="true" />}
             title={t("overview.templates")}
             description={t("overview.templatesDescription")}
+          />
+        ) : null}
+        {can(user.principal, "cards:view_analytics") ? (
+          <NavTile
+            href="/admin/cards/analytics"
+            icon={<BarChart3 className="size-5" aria-hidden="true" />}
+            title={t("overview.analytics")}
+            description={t("overview.analyticsDescription")}
           />
         ) : null}
       </ul>

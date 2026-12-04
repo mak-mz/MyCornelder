@@ -179,6 +179,7 @@ export const ROLES = {
       "menu:manage",
       "cards:issue",
       "cards:manage_templates",
+      "cards:view_analytics",
       "admin:access",
     ],
   },

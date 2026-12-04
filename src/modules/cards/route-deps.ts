@@ -30,16 +30,22 @@ const publicLimiter = createRateLimiter({
 });
 
 /**
+ * A hash telling clients apart, so their IPs are never held in memory as
+ * such; null without an IP (no proxy in front).
+ */
+export function clientKey(headers: Headers): string | null {
+  const ip = clientIp(headers);
+  return ip ? createHash("sha256").update(ip).digest("base64url").slice(0, 22) : null;
+}
+
+/**
  * False once this client has used up its public card budget for the minute.
- * Keyed by a hash, so client IPs are never held in memory as such. Without an
- * IP (no proxy in front) there is nothing to tell clients apart by, and one
- * shared budget would lock every visitor out at once, so the limit is skipped.
+ * Without an IP there is nothing to tell clients apart by, and one shared
+ * budget would lock every visitor out at once, so the limit is skipped.
  */
 export function allowPublicCardRequest(headers: Headers): boolean {
-  const ip = clientIp(headers);
-  if (!ip) return true;
-  const key = createHash("sha256").update(ip).digest("base64url").slice(0, 22);
-  return publicLimiter.check(key).allowed;
+  const key = clientKey(headers);
+  return key === null || publicLimiter.check(key).allowed;
 }
 
 /**

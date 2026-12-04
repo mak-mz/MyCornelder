@@ -5,7 +5,7 @@ same sign-in, roles, database, audit log and design system. Each employee gets
 one card. It is shared as an Apple Wallet pass, a Google Wallet pass, a QR code
 and an optional NFC card, all of which open one public card page.
 
-Status: **Phases 1–8 done** (branch `feat/cdm-cards-phase1`), Phases 9–10 to do. Target: about 8 weeks with 2 developers and a
+Status: **Phases 1–9 done** (branch `feat/cdm-cards-phase1`), Phase 10 to do. Target: about 8 weeks with 2 developers and a
 part-time designer. Proposal and options: see the "Cornelder Digital Cards" page.
 
 ## Principles
@@ -560,11 +560,35 @@ Notes from the build:
 
 ### Phase 9: Scan analytics (optional, week 7)
 
-- [ ] `?s=qr|nfc|link` on the public URL writes a `CardScan` row when
+- [x] `?s=qr|nfc|link` on the public URL writes a `CardScan` row when
       `cards.scanAnalytics` is on. No IP, no user agent, no cookies. Purge rows
       older than 24 months (add a `createdAt` index for the purge).
-- [ ] Counts per card for the owner; per template and department for
+- [x] Counts per card for the owner; per template and department for
       `cards:view_analytics`.
+
+Done (notes):
+
+- `?s=qr|nfc|link|wallet` (`scans.ts`) is counted from the card page in
+  `after()`, so the visitor never waits on it. A row holds the card and the
+  source only. Not counted: a plain visit, an unknown source, the holder's own
+  visits, and crawlers or link previews (WhatsApp, Slack, LinkedIn...), told
+  apart by the user agent at request time, never stored.
+- A visitor is counted once per card and source every 30 minutes, keyed by the
+  hash the rate limiter already uses, held in memory only (at most 10,000
+  entries) and never written. Without a proxy in front there is no IP, so
+  every opening counts. The counts are approximate by design.
+- There is no scheduler: each server instance purges scans older than 24
+  months at most once a day, on the next scan opening, whether counting is on
+  or off (`CardScan_createdAt_idx`, migration `cdm_card_scans`). An instance
+  that sees no opening purges nothing until it does; the pages only ever read
+  the last 12 months.
+- The holder's link and e-mail signature on My card carry `?s=link`; QR codes
+  `?s=qr`; wallet passes `?s=wallet`. The vCard keeps the plain address (it is
+  the contact's source). The admin card page shows the plain address: encode
+  `?s=nfc` by hand on NFC tags (Phase 10).
+- My card shows the holder's counts per source, last 30 days and 12 months,
+  while counting is on. `/admin/cards/analytics` (`cards:view_analytics`, now
+  also Communications) shows them for all cards, per template and department.
 
 ### Phase 10: Pilot and roll-out (weeks 7–8)
 

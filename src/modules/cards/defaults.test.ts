@@ -55,6 +55,29 @@ describe("card permissions", () => {
     expect(ROLES.communications_team.permissions).toContain("cards:issue");
     expect(ROLES.department_manager.permissions).not.toContain("cards:issue");
   });
+
+  it("let Communications see the scan counts, and not every employee", () => {
+    expect(ROLES.communications_team.permissions).toContain("cards:view_analytics");
+    expect(ROLES.hr_team.permissions).not.toContain("cards:view_analytics");
+    expect(EMPLOYEE_PERMISSIONS).not.toContain("cards:view_analytics");
+  });
+});
+
+describe("cdm_card_scans migration", () => {
+  const dir = readdirSync(MIGRATIONS_DIR).find((name) =>
+    name.endsWith("_cdm_card_scans"),
+  );
+  const sql = dir ? readFileSync(join(MIGRATIONS_DIR, dir, "migration.sql"), "utf8") : "";
+
+  it("indexes scans by date, for the purge", () => {
+    expect(sql).toContain(
+      'CREATE INDEX "CardScan_createdAt_idx" ON "CardScan"("createdAt")',
+    );
+  });
+
+  it("grants the scan counts to Communications on existing databases", () => {
+    expect(sql).toMatch(/'cards:view_analytics'[\s\S]*'communications_team'/);
+  });
 });
 
 describe("card settings", () => {

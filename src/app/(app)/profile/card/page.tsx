@@ -8,7 +8,8 @@ import { CARD_STATUS_BADGE } from "@/components/cards/card-status";
 import { MyCardEditor } from "@/components/cards/my-card-editor";
 import { Alert } from "@/components/ui/alert";
 import { Badge } from "@/components/ui/badge";
-import { Card, CardContent } from "@/components/ui/card";
+import { ScanCountsTable } from "@/components/cards/scan-counts";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { EmptyState } from "@/components/ui/empty-state";
 import { PageHeader } from "@/components/ui/page-header";
 import { requirePermission } from "@/lib/auth/principal";
@@ -26,10 +27,13 @@ import {
 import { isPubliclyVisible } from "@/modules/cards/privacy";
 import { cardUrl } from "@/modules/cards/qr";
 import { findOwnCardRecord } from "@/modules/cards/queries";
+import { ownCardScans } from "@/modules/cards/scan-queries";
+import type { PeriodSummaries } from "@/modules/cards/scan-stats";
 import { cardsEnabled, pageCardsBaseUrl } from "@/modules/cards/route-deps";
 import { appleWalletAvailable } from "@/modules/cards/wallet/apple-deps";
 import { googleWalletAvailable } from "@/modules/cards/wallet/google-deps";
 import { fieldsSchema } from "@/modules/cards/schemas";
+import { getBooleanSetting } from "@/modules/settings/service";
 import {
   type CardRecord,
   type ResolvedRecord,
@@ -110,7 +114,8 @@ export default async function MyCardPage({
   const canEdit = can(user.principal, "cards:edit_own");
   const notice = walletNotice((await searchParams).wallet);
   const published = isPublished(record);
-  const url = cardUrl(await pageCardsBaseUrl(), record.slug);
+  // Shared by the holder (link, e-mail signature): counted as a "link" scan.
+  const url = cardUrl(await pageCardsBaseUrl(), record.slug, "link");
   const signature = safeSignature(() =>
     emailSignature({
       name: fieldName(resolved, "profile.displayName") ?? user.displayName,
@@ -130,6 +135,7 @@ export default async function MyCardPage({
       </div>
     );
   }
+  const scans = await ownScans(record.id);
   const requiredLabels = Object.fromEntries(
     fields.data
       .filter((field) => field.required)
@@ -197,8 +203,34 @@ export default async function MyCardPage({
           </CardContent>
         </Card>
       </div>
+
+      {scans ? (
+        <Card>
+          <CardHeader>
+            <CardTitle>{t("scans.title")}</CardTitle>
+            <p className="text-muted-foreground text-sm">{t("scans.description")}</p>
+          </CardHeader>
+          <CardContent>
+            <ScanCountsTable counts={scans} />
+          </CardContent>
+        </Card>
+      ) : null}
     </div>
   );
+}
+
+/**
+ * The holder's scan counts, while counting is on. A failed read hides the
+ * section rather than the whole page.
+ */
+async function ownScans(cardId: string): Promise<PeriodSummaries | null> {
+  try {
+    if (!(await getBooleanSetting("cards.scanAnalytics"))) return null;
+    return await ownCardScans(cardId);
+  } catch (error: unknown) {
+    logger.error("cards.own_scans_failed", error, { cardId });
+    return null;
+  }
 }
 
 /**

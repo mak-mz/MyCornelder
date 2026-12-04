@@ -2845,6 +2845,10 @@
       "missing_required": "Preencha os campos obrigatórios antes de publicar.",
       "not_publishable": "Este cartão foi suspenso ou revogado. Fale com os Recursos Humanos.",
       "changed": "O cartão foi alterado entretanto. Recarregue a página e tente de novo."
+    },
+    "scans": {
+      "title": "Leituras do seu cartão",
+      "description": "Quantas vezes o seu cartão foi aberto pelo código QR, etiqueta NFC, link partilhado ou passe da carteira. Só se guarda a contagem, nada sobre quem o abriu."
     }
   },
   "adminCards": {
@@ -2867,7 +2871,9 @@
       "qrSheet": "Folha de QR para imprimir",
       "qrSheetDescription": "Os QR dos cartões publicados, prontos a imprimir.",
       "templates": "Modelos de cartão",
-      "templatesDescription": "Cores, campos, carteiras e QR."
+      "templatesDescription": "Cores, campos, carteiras e QR.",
+      "analytics": "Estatísticas de leituras",
+      "analyticsDescription": "Leituras por origem, modelo e departamento."
     },
     "people": {
       "title": "Pessoas e cartões",
@@ -3151,6 +3157,31 @@
         "archiveDefault": "O modelo padrão não pode ser arquivado.",
         "assignmentGone": "O departamento ou local escolhido já não existe. Recarregue a página e escolha de novo."
       }
+    },
+    "analytics": {
+      "title": "Estatísticas de leituras",
+      "description": "Quantas vezes os cartões são abertos, por origem, modelo e departamento. As leituras são guardadas 24 meses; não se guarda endereço IP, dispositivo nem cookies.",
+      "off": "A contagem de leituras está desligada. Active \"Contar leituras dos cartões\" nas Definições para começar a contar.",
+      "totals": "Todos os cartões",
+      "byTemplate": "Por modelo",
+      "byDepartment": "Por departamento",
+      "template": "Modelo",
+      "department": "Departamento",
+      "noDepartment": "Sem departamento"
+    }
+  },
+  "cardScans": {
+    "source": "Origem",
+    "recent": "Últimos 30 dias",
+    "year": "Últimos 12 meses",
+    "total": "Total",
+    "cards": "Cartões lidos",
+    "none": "Sem leituras nos últimos 12 meses.",
+    "sources": {
+      "QR": "Código QR",
+      "NFC": "Etiqueta NFC",
+      "LINK": "Link partilhado",
+      "WALLET": "Passe da carteira"
     }
   }
 }

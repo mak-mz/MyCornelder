@@ -1771,4 +1771,6 @@ model CardScan {
   createdAt DateTime       @default(now())
 
   @@index([cardId, createdAt])
+  /// For the purge of scans older than 24 months.
+  @@index([createdAt])
 }

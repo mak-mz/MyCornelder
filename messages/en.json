@@ -2845,6 +2845,10 @@
       "missing_required": "Fill in the required fields before publishing.",
       "not_publishable": "This card was suspended or revoked. Contact Human Resources.",
       "changed": "The card changed in the meantime. Reload the page and try again."
+    },
+    "scans": {
+      "title": "Scans of your card",
+      "description": "How often your card was opened from its QR code, NFC tag, shared link or wallet pass. Only the count is kept, nothing about who opened it."
     }
   },
   "adminCards": {
@@ -2867,7 +2871,9 @@
       "qrSheet": "Printable QR sheet",
       "qrSheetDescription": "QR codes of published cards, ready to print.",
       "templates": "Card templates",
-      "templatesDescription": "Colours, fields, wallets and QR."
+      "templatesDescription": "Colours, fields, wallets and QR.",
+      "analytics": "Scan analytics",
+      "analyticsDescription": "Scans per source, template and department."
     },
     "people": {
       "title": "People and cards",
@@ -3151,6 +3157,31 @@
         "archiveDefault": "The default template cannot be archived.",
         "assignmentGone": "The chosen department or location no longer exists. Reload the page and choose again."
       }
+    },
+    "analytics": {
+      "title": "Scan analytics",
+      "description": "How often cards are opened, per source, template and department. Scans are kept for 24 months; no IP address, device or cookie is stored.",
+      "off": "Scan counting is off. Turn on \"Count card scans\" in Settings to start counting.",
+      "totals": "All cards",
+      "byTemplate": "By template",
+      "byDepartment": "By department",
+      "template": "Template",
+      "department": "Department",
+      "noDepartment": "No department"
+    }
+  },
+  "cardScans": {
+    "source": "Source",
+    "recent": "Last 30 days",
+    "year": "Last 12 months",
+    "total": "Total",
+    "cards": "Cards scanned",
+    "none": "No scans in the last 12 months.",
+    "sources": {
+      "QR": "QR code",
+      "NFC": "NFC tag",
+      "LINK": "Shared link",
+      "WALLET": "Wallet pass"
     }
   }
 }
