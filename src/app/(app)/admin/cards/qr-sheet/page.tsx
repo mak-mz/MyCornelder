@@ -1,13 +1,15 @@
 import { QrCode } from "lucide-react";
 import type { Metadata } from "next";
-import { getTranslations } from "next-intl/server";
+import { getLocale, getTranslations } from "next-intl/server";
 import { PrintButton } from "@/components/cards/admin/print-button";
 import { EmptyState } from "@/components/ui/empty-state";
 import { PageHeader } from "@/components/ui/page-header";
+import type { Locale } from "@/i18n/request";
 import { requirePermission } from "@/lib/auth/principal";
 import type { SearchParam } from "@/lib/search-params";
 import { parseCardFilters } from "@/modules/cards/admin-filters";
 import { listPrintableCards } from "@/modules/cards/admin-queries";
+import { qrFrameText } from "@/modules/cards/template-designer";
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations("adminCards.qrSheet");
@@ -25,10 +27,11 @@ export default async function QrSheetPage({
 }) {
   await requirePermission("cards:issue");
   const filters = parseCardFilters(await searchParams);
-  const [t, tCard, cards] = await Promise.all([
+  const [t, tCard, cards, locale] = await Promise.all([
     getTranslations("adminCards.qrSheet"),
     getTranslations("adminCards.card"),
     listPrintableCards(filters),
+    getLocale(),
   ]);
 
   return (
@@ -47,6 +50,7 @@ export default async function QrSheetPage({
         >
           {cards.map((card) => {
             const name = card.user?.profile?.displayName ?? card.slug;
+            const frameText = qrFrameText(card.template.qr, locale as Locale);
             return (
               <li
                 key={card.slug}
@@ -60,6 +64,9 @@ export default async function QrSheetPage({
                   height={160}
                   className="size-40"
                 />
+                {frameText ? (
+                  <span className="text-xs font-medium">{frameText}</span>
+                ) : null}
                 <span className="text-sm font-semibold">{name}</span>
                 {card.user?.profile?.jobTitle ? (
                   <span className="text-xs">{card.user.profile.jobTitle}</span>

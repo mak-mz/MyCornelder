@@ -2862,7 +2862,9 @@
       "people": "Pessoas e cartões",
       "peopleDescription": "Emitir, suspender, revogar, reemitir e mudar de modelo.",
       "qrSheet": "Folha de QR para imprimir",
-      "qrSheetDescription": "Os QR dos cartões publicados, prontos a imprimir."
+      "qrSheetDescription": "Os QR dos cartões publicados, prontos a imprimir.",
+      "templates": "Modelos de cartão",
+      "templatesDescription": "Cores, campos, carteiras e QR."
     },
     "people": {
       "title": "Pessoas e cartões",
@@ -2934,6 +2936,207 @@
       "invalidTransition": "Esta alteração não é possível no estado actual do cartão.",
       "changed": "O cartão foi alterado entretanto. Recarregue a página e tente de novo.",
       "suspendedReissue": "Um cartão suspenso não pode ser reemitido. Reactive-o ou revogue-o primeiro."
+    },
+    "templates": {
+      "title": "Modelos de cartão",
+      "description": "Aspecto, campos, carteiras e QR dos cartões.",
+      "list": {
+        "name": "Modelo",
+        "assignment": "Para quem",
+        "cards": "Cartões",
+        "status": "Estado",
+        "default": "Padrão",
+        "archived": "Arquivado",
+        "live": "Em uso",
+        "everyone": "Todos os restantes (padrão)",
+        "unassigned": "Ninguém (sem atribuição)",
+        "new": "Novo modelo",
+        "newName": "Nome do modelo",
+        "copyFrom": "Começar de",
+        "builtIn": "Desenho Cornelder de origem",
+        "copyOf": "Cópia de {name}",
+        "create": "Criar modelo"
+      },
+      "designer": {
+        "back": "Voltar aos modelos",
+        "title": "Modelo: {name}",
+        "sections": "Secções do modelo",
+        "save": "Guardar modelo",
+        "saved": "Modelo guardado.",
+        "problems": "{count, plural, one {# problema a corrigir antes de guardar.} other {# problemas a corrigir antes de guardar.}}",
+        "cards": "{count, plural, =0 {Nenhum cartão usa este modelo.} one {# cartão usa este modelo.} other {# cartões usam este modelo.}}",
+        "liveNote": "As alterações aparecem logo nas páginas dos cartões. Os passes já guardados nas carteiras actualizam-se quando a sincronização estiver disponível.",
+        "archive": "Arquivar modelo",
+        "restore": "Repor modelo",
+        "archiveConfirm": "Arquivar «{name}»? Deixa de ser oferecido a cartões novos; os cartões que o usam mantêm-no.",
+        "archived": "Este modelo está arquivado: não é oferecido a cartões novos.",
+        "archivedDone": "Modelo arquivado.",
+        "restoredDone": "Modelo reposto.",
+        "repaired": "Algumas secções guardadas estavam inválidas e voltaram ao desenho Cornelder: {parts}. Reveja e guarde.",
+        "reload": "Recarregar o modelo guardado",
+        "sectionProblems": "{count, plural, one {# problema} other {# problemas}}"
+      },
+      "sections": {
+        "general": "Geral",
+        "brand": "Marca",
+        "fields": "Campos",
+        "wallet": "Carteiras",
+        "qr": "Código QR"
+      },
+      "general": {
+        "name": "Nome do modelo",
+        "isDefault": "Modelo padrão",
+        "isDefaultHint": "Usado por quem não tem um modelo do seu departamento ou local. Só há um padrão.",
+        "keepDefault": "Este é o modelo padrão. Para mudar, torne outro modelo padrão.",
+        "department": "Departamento",
+        "location": "Local",
+        "anyDepartment": "Qualquer departamento",
+        "anyLocation": "Qualquer local",
+        "assignmentHint": "Os cartões novos de quem pertence a este departamento e/ou local recebem este modelo."
+      },
+      "brand": {
+        "primaryColor": "Cor principal",
+        "accentColor": "Cor de destaque",
+        "textColor": "Cor do texto",
+        "backgroundColor": "Cor de fundo",
+        "font": "Tipo de letra",
+        "fonts": {
+          "dax": "Dax (Cornelder)",
+          "fira-sans": "Fira Sans"
+        },
+        "corner": "Cantos",
+        "corners": {
+          "square": "Rectos",
+          "rounded": "Arredondados"
+        },
+        "contrast": "Contraste {ratio}:1"
+      },
+      "fields": {
+        "labelPt": "Nome em português",
+        "labelEn": "Nome em inglês",
+        "key": "Chave interna",
+        "type": "Tipo",
+        "types": {
+          "text": "Texto",
+          "phone": "Telefone",
+          "email": "E-mail",
+          "url": "Endereço web (https)"
+        },
+        "edit": "Quem preenche",
+        "edits": {
+          "locked": "Ninguém (valor fixo)",
+          "admin": "Só administradores",
+          "employee": "O colaborador"
+        },
+        "required": "Obrigatório",
+        "defaultValue": "Valor por omissão",
+        "show": "Mostrar em",
+        "shows": {
+          "web": "Página",
+          "vcard": "Contacto",
+          "appleFront": "Apple (frente)",
+          "appleBack": "Apple (verso)",
+          "google": "Google"
+        },
+        "sources": {
+          "profile": {
+            "displayName": "Nome (perfil)",
+            "firstName": "Nome próprio (perfil)",
+            "lastName": "Apelido (perfil)",
+            "jobTitle": "Cargo (perfil)",
+            "mobilePhone": "Telemóvel (perfil)",
+            "phoneExt": "Extensão (perfil)"
+          },
+          "user": {
+            "email": "E-mail da conta"
+          },
+          "department": {
+            "name": "Departamento"
+          },
+          "location": {
+            "name": "Local"
+          },
+          "custom": "Campo livre"
+        },
+        "fromProfile": "Vem do perfil e altera-se lá; aqui só escolhe o nome e onde aparece.",
+        "privacyTied": "Só aparece se o colaborador o tornar visível no perfil.",
+        "moveUp": "Subir {name}",
+        "moveDown": "Descer {name}",
+        "remove": "Remover {name}",
+        "addSource": "Campo a adicionar",
+        "add": "Adicionar campo",
+        "empty": "O modelo não tem campos."
+      },
+      "wallet": {
+        "apple": "Apple Wallet",
+        "google": "Google Wallet",
+        "appleBackground": "Cor de fundo",
+        "appleForeground": "Cor do texto",
+        "appleLabel": "Cor das etiquetas",
+        "googleBackground": "Cor de fundo",
+        "cardTitlePt": "Título do passe (PT)",
+        "cardTitleEn": "Título do passe (EN)"
+      },
+      "qr": {
+        "foreground": "Cor do código",
+        "background": "Cor de fundo",
+        "withLogo": "Logótipo Cornelder ao centro",
+        "errorCorrection": "Correcção de erros",
+        "levels": {
+          "L": "Baixa (7 %)",
+          "M": "Média (15 %)",
+          "Q": "Alta (25 %)",
+          "H": "Máxima (30 %)"
+        },
+        "frameTextPt": "Texto por baixo (PT)",
+        "frameTextEn": "Texto por baixo (EN)",
+        "frameHint": "Opcional. Preencha as duas línguas ou nenhuma."
+      },
+      "preview": {
+        "title": "Pré-visualização",
+        "mode": "Tipo de pré-visualização",
+        "web": "Página",
+        "wallet": "Carteiras",
+        "qr": "QR",
+        "sampleName": "Ana Exemplo",
+        "invalid": "Corrija os problemas assinalados para ver a pré-visualização.",
+        "qrNote": "Exemplo nas cores escolhidas; cada cartão tem o seu código."
+      },
+      "codes": {
+        "invalid": "Valor inválido.",
+        "invalid_colour": "Use uma cor no formato #RRGGBB.",
+        "low_contrast": "Contraste insuficiente com o fundo.",
+        "invalid_key": "Use só letras e números, a começar por uma letra.",
+        "reserved_key": "Esta chave está reservada.",
+        "duplicate_key": "Já há um campo com esta chave.",
+        "duplicate_source": "Este dado já está no modelo.",
+        "type_mismatch": "Tipo incompatível com a origem.",
+        "source_not_editable": "Dados do perfil não são editáveis no cartão.",
+        "default_only_on_custom": "Só campos livres têm valor por omissão.",
+        "locked_custom_needs_default": "Um campo fixo precisa de um valor por omissão.",
+        "privacy_required": "Este campo tem de respeitar a privacidade do perfil.",
+        "privacy_source_mismatch": "Privacidade não corresponde ao campo.",
+        "logo_needs_high_correction": "Com logótipo, use correcção máxima (30 %).",
+        "invalid_phone": "Número de telefone inválido.",
+        "invalid_email": "E-mail inválido.",
+        "invalid_url": "Use um endereço que comece por https://.",
+        "too_long": "Texto demasiado longo.",
+        "invalid_chars": "Contém caracteres não permitidos.",
+        "invalid_json": "Pedido inválido.",
+        "too_large": "Modelo demasiado grande."
+      },
+      "errors": {
+        "generic": "Não foi possível guardar. Tente novamente.",
+        "name": "Indique um nome com até 80 caracteres.",
+        "notFound": "Modelo não encontrado.",
+        "invalid": "Corrija os problemas assinalados.",
+        "changed": "Outra pessoa guardou este modelo entretanto. Recarregue a página para ver a versão actual.",
+        "keep_default": "Há sempre um modelo padrão: torne outro modelo padrão em vez de desligar este.",
+        "archived_default": "Um modelo arquivado não pode ser o padrão.",
+        "assignmentTaken": "O modelo «{name}» já é para este departamento e local.",
+        "archiveDefault": "O modelo padrão não pode ser arquivado.",
+        "assignmentGone": "O departamento ou local escolhido já não existe. Recarregue a página e escolha de novo."
+      }
     }
   }
 }

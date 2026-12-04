@@ -1,4 +1,4 @@
-import { IdCard, Printer } from "lucide-react";
+import { IdCard, Palette, Printer } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { getTranslations } from "next-intl/server";
@@ -7,6 +7,7 @@ import { Alert } from "@/components/ui/alert";
 import { PageHeader } from "@/components/ui/page-header";
 import type { CardStatus } from "@/generated/prisma/enums";
 import { requirePermission } from "@/lib/auth/principal";
+import { can } from "@/modules/authorization/policy";
 import { cardOverview } from "@/modules/cards/admin-queries";
 import { cardsEnabled } from "@/modules/cards/route-deps";
 
@@ -25,7 +26,7 @@ interface Tile {
 }
 
 export default async function AdminCardsPage() {
-  await requirePermission("cards:issue");
+  const user = await requirePermission("cards:issue");
   const [t, overview, enabled] = await Promise.all([
     getTranslations("adminCards"),
     cardOverview(),
@@ -73,7 +74,7 @@ export default async function AdminCardsPage() {
         ))}
       </ul>
 
-      <ul className="grid gap-4 sm:grid-cols-2">
+      <ul className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
         <NavTile
           href="/admin/cards/people"
           icon={<IdCard className="size-5" aria-hidden="true" />}
@@ -86,6 +87,14 @@ export default async function AdminCardsPage() {
           title={t("overview.qrSheet")}
           description={t("overview.qrSheetDescription")}
         />
+        {can(user.principal, "cards:manage_templates") ? (
+          <NavTile
+            href="/admin/cards/templates"
+            icon={<Palette className="size-5" aria-hidden="true" />}
+            title={t("overview.templates")}
+            description={t("overview.templatesDescription")}
+          />
+        ) : null}
       </ul>
     </div>
   );

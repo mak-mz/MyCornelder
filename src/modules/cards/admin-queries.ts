@@ -237,6 +237,7 @@ export function listPrintableCards(filters: CardPeopleFilters) {
     },
     select: {
       slug: true,
+      template: { select: { qr: true } },
       user: { select: { profile: { select: { displayName: true, jobTitle: true } } } },
     },
     orderBy: { user: { profile: { lastName: "asc" } } },

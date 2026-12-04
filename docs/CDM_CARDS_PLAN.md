@@ -5,7 +5,7 @@ same sign-in, roles, database, audit log and design system. Each employee gets
 one card. It is shared as an Apple Wallet pass, a Google Wallet pass, a QR code
 and an optional NFC card, all of which open one public card page.
 
-Status: **Phases 1–4 and 5a done** (branch `feat/cdm-cards-phase1`), Phases 5b–10 to do. Target: about 8 weeks with 2 developers and a
+Status: **Phases 1–5 done** (branch `feat/cdm-cards-phase1`), Phases 6–10 to do. Target: about 8 weeks with 2 developers and a
 part-time designer. Proposal and options: see the "Cornelder Digital Cards" page.
 
 ## Principles
@@ -319,18 +319,54 @@ Built in two parts: 5a (issuing and managing cards) and 5b (template designer).
 
 **5b: template designer**
 
-- [ ] `/admin/cards/templates` list and `/admin/cards/templates/[id]` designer:
-  - Brand: logo and images (WebP via `sharp`, as ADR-019), colours with a
-    contrast check, font choice from the approved list, corner style.
-  - Fields: add, remove, reorder, rename (PT/EN), set `edit`, `required`,
-    privacy tie and where each field shows.
-  - Wallet: Apple front/back fields, strip image, foreground/background/label
-    colours; Google card title, hero image, text modules.
-  - QR: colours, logo, frame text.
-  - Assignment: department and/or location, default template.
-  - Side-by-side live preview of web card, Apple pass, Google pass and QR.
-  - Saving bumps `template.version` and re-syncs every card on it (Phase 8).
-- [ ] Tests: designer schema round-trips, permission checks.
+- [x] `/admin/cards/templates` list (assignment, card count, default, live or
+      archived; create from the Cornelder design or as a copy) and
+      `/admin/cards/templates/[id]` designer:
+  - [x] Brand: colours with a live contrast check, font from the approved list,
+        corner style. Logo and images: deferred, see below.
+  - [x] Fields: add, remove, reorder, rename (PT/EN), set `edit`, `required`,
+        privacy tie and where each field shows.
+  - [x] Wallet: Apple foreground/background/label colours (with contrast
+        checks); Google background colour and card title. Strip and hero
+        images: deferred. Which fields go on the pass is set per field
+        ("shows on").
+  - [x] QR: colours, error correction, frame text (now printed under each code
+        on the QR sheet).
+  - [x] Assignment: department and/or location, default template.
+  - [x] Side-by-side live preview: web card, wallet pass and QR.
+  - [x] Saving bumps `template.version`; the re-sync of cards in wallets comes
+        with Phase 8.
+- [x] Tests: draft validation and round-trips, field operations, assignment
+      and default rules, frame text (unit); create, contrast block, save,
+      version conflict, archive and restore, audit, employee 403 (e2e); a
+      message-file test (no dotted keys, same keys in PT and EN).
+
+Notes from the 5b build:
+
+- The designer validates the whole draft in the browser with the same Zod
+  schemas the server uses; Save stays disabled while any section has a problem,
+  and each section tab shows its count. The server validates again (64 KiB cap).
+- Version lock: Save sends the version it was based on and writes only where
+  `{id, version}` still match; otherwise "someone else saved meanwhile".
+- Every template write (save, archive, restore) runs in one transaction that
+  first takes a Postgres advisory lock (`pg_advisory_xact_lock`) and then
+  re-reads what it checks, so two administrators saving at once cannot leave
+  two defaults, an archived default or two live templates for the same people.
+  Chosen over partial unique indexes, which Prisma cannot describe in the
+  schema. Demoting the old default and archiving bump `version` as well.
+- Template text (name, labels, wallet title, QR frame text) refuses control and
+  format characters, like card values.
+- Default rules: there is always exactly one default. Ticking another template
+  as default unsets the old one in the same transaction; the default cannot be
+  unticked or archived, and an archived template cannot become the default.
+- Restoring an archived template is refused when another live template already
+  has the same department and location.
+- Saved JSON that no longer parses (older shapes) opens with those sections
+  reset to the Cornelder design and a warning, instead of failing the page.
+- Template images (logo, background, wallet strip, Google hero) wait for the
+  phases that display them (6–8), so uploads and their storage land with a
+  real consumer.
+- The QR preview draws with `qrcode` in the browser, as `qr.ts` needs `sharp`.
 
 Notes from the 5a build:
 
@@ -356,8 +392,8 @@ Notes from the 5a build:
   consent change, so two people acting at once cannot overwrite each other.
 - The admin pages work while `cards.enabled` is off (with a notice), so cards
   can be prepared before launch.
-- All of 5a needs `cards:issue`; the designer (5b) will need
-  `cards:manage_templates`.
+- All of 5a needs `cards:issue`; the designer (5b) needs
+  `cards:manage_templates`, and its tile on the overview shows only with it.
 
 ### Phase 6: Google Wallet (weeks 5–6)
 

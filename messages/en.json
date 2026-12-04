@@ -2862,7 +2862,9 @@
       "people": "People and cards",
       "peopleDescription": "Issue, suspend, revoke, reissue and change template.",
       "qrSheet": "Printable QR sheet",
-      "qrSheetDescription": "QR codes of published cards, ready to print."
+      "qrSheetDescription": "QR codes of published cards, ready to print.",
+      "templates": "Card templates",
+      "templatesDescription": "Colours, fields, wallets and QR."
     },
     "people": {
       "title": "People and cards",
@@ -2934,6 +2936,207 @@
       "invalidTransition": "That change is not possible in the card's current status.",
       "changed": "The card changed in the meantime. Reload the page and try again.",
       "suspendedReissue": "A suspended card cannot be reissued. Restore or revoke it first."
+    },
+    "templates": {
+      "title": "Card templates",
+      "description": "Look, fields, wallet passes and QR codes of the cards.",
+      "list": {
+        "name": "Template",
+        "assignment": "For",
+        "cards": "Cards",
+        "status": "Status",
+        "default": "Default",
+        "archived": "Archived",
+        "live": "In use",
+        "everyone": "Everyone else (default)",
+        "unassigned": "Nobody (unassigned)",
+        "new": "New template",
+        "newName": "Template name",
+        "copyFrom": "Start from",
+        "builtIn": "Original Cornelder design",
+        "copyOf": "Copy of {name}",
+        "create": "Create template"
+      },
+      "designer": {
+        "back": "Back to templates",
+        "title": "Template: {name}",
+        "sections": "Template sections",
+        "save": "Save template",
+        "saved": "Template saved.",
+        "problems": "{count, plural, one {# problem to fix before saving.} other {# problems to fix before saving.}}",
+        "cards": "{count, plural, =0 {No card uses this template.} one {# card uses this template.} other {# cards use this template.}}",
+        "liveNote": "Changes show on the card pages straight away. Passes already in wallets update once syncing is available.",
+        "archive": "Archive template",
+        "restore": "Restore template",
+        "archiveConfirm": "Archive “{name}”? It will no longer be offered for new cards; cards using it keep it.",
+        "archived": "This template is archived: it is not offered for new cards.",
+        "archivedDone": "Template archived.",
+        "restoredDone": "Template restored.",
+        "repaired": "Some saved sections were invalid and were reset to the Cornelder design: {parts}. Review and save.",
+        "reload": "Reload the saved template",
+        "sectionProblems": "{count, plural, one {# problem} other {# problems}}"
+      },
+      "sections": {
+        "general": "General",
+        "brand": "Brand",
+        "fields": "Fields",
+        "wallet": "Wallets",
+        "qr": "QR code"
+      },
+      "general": {
+        "name": "Template name",
+        "isDefault": "Default template",
+        "isDefaultHint": "Used for anyone without a template for their department or location. There is only one default.",
+        "keepDefault": "This is the default template. To change it, make another template the default.",
+        "department": "Department",
+        "location": "Location",
+        "anyDepartment": "Any department",
+        "anyLocation": "Any location",
+        "assignmentHint": "New cards for people in this department and/or location get this template."
+      },
+      "brand": {
+        "primaryColor": "Main colour",
+        "accentColor": "Accent colour",
+        "textColor": "Text colour",
+        "backgroundColor": "Background colour",
+        "font": "Font",
+        "fonts": {
+          "dax": "Dax (Cornelder)",
+          "fira-sans": "Fira Sans"
+        },
+        "corner": "Corners",
+        "corners": {
+          "square": "Square",
+          "rounded": "Rounded"
+        },
+        "contrast": "Contrast {ratio}:1"
+      },
+      "fields": {
+        "labelPt": "Name in Portuguese",
+        "labelEn": "Name in English",
+        "key": "Internal key",
+        "type": "Type",
+        "types": {
+          "text": "Text",
+          "phone": "Phone",
+          "email": "E-mail",
+          "url": "Web address (https)"
+        },
+        "edit": "Filled in by",
+        "edits": {
+          "locked": "Nobody (fixed value)",
+          "admin": "Administrators only",
+          "employee": "The employee"
+        },
+        "required": "Required",
+        "defaultValue": "Default value",
+        "show": "Show on",
+        "shows": {
+          "web": "Page",
+          "vcard": "Contact",
+          "appleFront": "Apple (front)",
+          "appleBack": "Apple (back)",
+          "google": "Google"
+        },
+        "sources": {
+          "profile": {
+            "displayName": "Name (profile)",
+            "firstName": "First name (profile)",
+            "lastName": "Last name (profile)",
+            "jobTitle": "Job title (profile)",
+            "mobilePhone": "Mobile (profile)",
+            "phoneExt": "Extension (profile)"
+          },
+          "user": {
+            "email": "Account e-mail"
+          },
+          "department": {
+            "name": "Department"
+          },
+          "location": {
+            "name": "Location"
+          },
+          "custom": "Free field"
+        },
+        "fromProfile": "Comes from the profile and is changed there; here you only choose its name and where it shows.",
+        "privacyTied": "Shown only if the employee makes it visible in their profile.",
+        "moveUp": "Move {name} up",
+        "moveDown": "Move {name} down",
+        "remove": "Remove {name}",
+        "addSource": "Field to add",
+        "add": "Add field",
+        "empty": "The template has no fields."
+      },
+      "wallet": {
+        "apple": "Apple Wallet",
+        "google": "Google Wallet",
+        "appleBackground": "Background colour",
+        "appleForeground": "Text colour",
+        "appleLabel": "Label colour",
+        "googleBackground": "Background colour",
+        "cardTitlePt": "Pass title (PT)",
+        "cardTitleEn": "Pass title (EN)"
+      },
+      "qr": {
+        "foreground": "Code colour",
+        "background": "Background colour",
+        "withLogo": "Cornelder logo in the centre",
+        "errorCorrection": "Error correction",
+        "levels": {
+          "L": "Low (7 %)",
+          "M": "Medium (15 %)",
+          "Q": "High (25 %)",
+          "H": "Highest (30 %)"
+        },
+        "frameTextPt": "Text below (PT)",
+        "frameTextEn": "Text below (EN)",
+        "frameHint": "Optional. Fill in both languages or neither."
+      },
+      "preview": {
+        "title": "Preview",
+        "mode": "Preview type",
+        "web": "Page",
+        "wallet": "Wallets",
+        "qr": "QR",
+        "sampleName": "Ana Exemplo",
+        "invalid": "Fix the problems marked to see the preview.",
+        "qrNote": "An example in the chosen colours; every card has its own code."
+      },
+      "codes": {
+        "invalid": "Invalid value.",
+        "invalid_colour": "Use a colour in the form #RRGGBB.",
+        "low_contrast": "Not enough contrast with the background.",
+        "invalid_key": "Use only letters and digits, starting with a letter.",
+        "reserved_key": "This key is reserved.",
+        "duplicate_key": "Another field has this key.",
+        "duplicate_source": "This value is already on the template.",
+        "type_mismatch": "Type does not match the source.",
+        "source_not_editable": "Profile data cannot be edited on the card.",
+        "default_only_on_custom": "Only free fields have a default value.",
+        "locked_custom_needs_default": "A fixed field needs a default value.",
+        "privacy_required": "This field must follow the profile's privacy choice.",
+        "privacy_source_mismatch": "Privacy does not match the field.",
+        "logo_needs_high_correction": "With a logo, use the highest correction (30 %).",
+        "invalid_phone": "Invalid phone number.",
+        "invalid_email": "Invalid e-mail.",
+        "invalid_url": "Use an address starting with https://.",
+        "too_long": "Text too long.",
+        "invalid_chars": "Contains characters that are not allowed.",
+        "invalid_json": "Invalid request.",
+        "too_large": "Template too large."
+      },
+      "errors": {
+        "generic": "Could not save. Please try again.",
+        "name": "Enter a name of up to 80 characters.",
+        "notFound": "Template not found.",
+        "invalid": "Fix the problems marked.",
+        "changed": "Someone else saved this template in the meantime. Reload the page to see the current version.",
+        "keep_default": "There is always a default template: make another one the default instead of switching this one off.",
+        "archived_default": "An archived template cannot be the default.",
+        "assignmentTaken": "The template “{name}” is already for this department and location.",
+        "archiveDefault": "The default template cannot be archived.",
+        "assignmentGone": "The chosen department or location no longer exists. Reload the page and choose again."
+      }
     }
   }
 }

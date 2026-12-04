@@ -47,6 +47,11 @@ const SOURCE_TYPE: Readonly<Record<Exclude<FieldSource, "custom">, FieldType>> =
   "location.name": "text",
 };
 
+/** The type a non-custom source must use. */
+export function sourceType(source: Exclude<FieldSource, "custom">): FieldType {
+  return SOURCE_TYPE[source];
+}
+
 /**
  * Who may change a field: nobody (`locked`), administrators, or the employee too.
  * Only `custom` fields can be editable; profile, account and organisation data
@@ -62,6 +67,14 @@ const PRIVACY_SOURCE: Readonly<Record<(typeof FIELD_PRIVACY)[number], FieldSourc
   showMobilePhone: "profile.mobilePhone",
 };
 
+/** The privacy flag that guards a source, if any (the field must carry it). */
+export function privacyFor(
+  source: FieldSource,
+): (typeof FIELD_PRIVACY)[number] | undefined {
+  const entry = Object.entries(PRIVACY_SOURCE).find(([, guarded]) => guarded === source);
+  return entry?.[0] as (typeof FIELD_PRIVACY)[number] | undefined;
+}
+
 export const CARD_FONTS = ["dax", "fira-sans"] as const;
 export const CARD_CORNERS = ["square", "rounded"] as const;
 export const QR_ERROR_CORRECTION = ["L", "M", "Q", "H"] as const;
@@ -74,10 +87,19 @@ const colour = z
 /** A `MediaAsset` id. Existence, image type and public use are checked where it is resolved. */
 const mediaId = z.string().regex(/^c[a-z0-9]{20,30}$/, { message: "invalid_media_id" });
 
+/** Template text shown on cards and passes: never control or format characters (see `UNSAFE_CHARS`). */
+export const safeText = (max: number) =>
+  z
+    .string()
+    .trim()
+    .min(1)
+    .max(max)
+    .refine((value) => !UNSAFE_CHARS.test(value), { message: "invalid_chars" });
+
 const localisedText = (max: number) =>
   z.object({
-    pt: z.string().trim().min(1).max(max),
-    en: z.string().trim().min(1).max(max),
+    pt: safeText(max),
+    en: safeText(max),
   });
 
 /**
