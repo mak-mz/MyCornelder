@@ -199,8 +199,9 @@ password later without changing the lifecycle.
 able to change without a deployment: anonymous feedback, recognition
 moderation, birthdays on the dashboard.
 
-**Decision.** `src/modules/settings/service.ts` declares each switch with a
-default of on. Values live in the `Setting` table and are read per request.
+**Decision.** `src/modules/settings/defaults.ts` declares each switch with its
+default, usually on (the CdM Cards switches start off until the roll-out);
+`src/modules/settings/service.ts` reads and saves them. Values live in the `Setting` table and are read per request.
 Saving writes an audit entry. Modules read their switch through the service,
 never the table directly.
 

@@ -94,6 +94,10 @@ model User {
   // Canteen
   mealChoices MealChoice[]
 
+  // CdM Cards
+  businessCard BusinessCard?  @relation("CardHolder")
+  cardsIssued  BusinessCard[] @relation("CardIssuer")
+
   @@index([status])
 }
 
@@ -319,6 +323,7 @@ model Department {
   playEntries      PlayParticipation[]
   brigades         Brigade[]
   pulseGroups      PulseGroup[]
+  cardTemplates    CardTemplate[]
 }
 
 /// A team of workers inside a department that works together, e.g. the
@@ -354,6 +359,7 @@ model Location {
   articleAudiences ArticleAudience[]
   eventAudiences   EventAudience[]
   events           Event[]
+  cardTemplates    CardTemplate[]
 }
 
 // ───────────────────────────── News & communications ─────────────────────────────
@@ -1661,4 +1667,108 @@ model PulseIdeaAttachment {
 
   @@id([ideaId, assetId])
   @@index([assetId])
+}
+
+// ───────────────────────────── CdM Cards (digital business cards) ─────────────────────────────
+// A card is a view of EmployeeProfile + CardTemplate + the overrides the template
+// allows (ADR-026). JSON columns are validated by src/modules/cards/schemas.ts.
+// Plan: docs/CDM_CARDS_PLAN.md.
+
+enum CardStatus {
+  DRAFT
+  ACTIVE
+  SUSPENDED
+  REVOKED
+}
+
+enum CardScanSource {
+  QR
+  NFC
+  LINK
+  WALLET
+}
+
+model CardTemplate {
+  id           String      @id @default(cuid())
+  name         String
+  isDefault    Boolean     @default(false)
+  /// Optional automatic assignment of new cards.
+  departmentId String?
+  department   Department? @relation(fields: [departmentId], references: [id], onDelete: SetNull)
+  locationId   String?
+  location     Location?   @relation(fields: [locationId], references: [id], onDelete: SetNull)
+  /// Colours, logo, font and corner style (`brandSchema`).
+  brand        Json
+  /// Ordered field definitions (`fieldsSchema`).
+  fields       Json
+  /// Apple and Google pass colours and images (`walletSchema`).
+  wallet       Json
+  /// QR colours, logo and frame text (`qrSchema`).
+  qr           Json
+  /// Bumped on every change, so cards on it are re-synced.
+  version      Int         @default(1)
+  archivedAt   DateTime?
+  createdAt    DateTime    @default(now())
+  updatedAt    DateTime    @updatedAt
+
+  cards BusinessCard[]
+
+  @@index([departmentId])
+  @@index([locationId])
+}
+
+model BusinessCard {
+  id               String       @id @default(cuid())
+  /// Null once the holder's account is deleted: the card stays REVOKED so its
+  /// slug is never reused and old printed QR codes can't open someone else's card.
+  userId           String?      @unique
+  user             User?        @relation("CardHolder", fields: [userId], references: [id], onDelete: SetNull)
+  /// A template in use cannot be deleted; archive it instead.
+  templateId       String
+  template         CardTemplate @relation(fields: [templateId], references: [id], onDelete: Restrict)
+  /// Public URL segment: /c/{slug}. A reissued card gets a new one.
+  slug             String       @unique
+  status           CardStatus   @default(DRAFT)
+  /// The employee's opt-in to a public card. Required before ACTIVE.
+  publishConsentAt DateTime?
+  /// Values for fields the template marks editable (`pickEditableOverrides`).
+  overrides        Json         @default("{}")
+  /// Bumped on every visible change; wallet passes use it to detect updates.
+  version          Int          @default(1)
+  appleSerial      String       @unique @default(cuid())
+  googleObjectId   String?      @unique
+  issuedById       String?
+  issuedBy         User?        @relation("CardIssuer", fields: [issuedById], references: [id], onDelete: SetNull)
+  createdAt        DateTime     @default(now())
+  updatedAt        DateTime     @updatedAt
+
+  registrations WalletRegistration[]
+  scans         CardScan[]
+
+  @@index([templateId])
+  @@index([status])
+}
+
+/// An Apple device that holds a card's pass and receives update pushes.
+model WalletRegistration {
+  id              String       @id @default(cuid())
+  cardId          String
+  card            BusinessCard @relation(fields: [cardId], references: [id], onDelete: Cascade)
+  deviceLibraryId String
+  pushToken       String
+  createdAt       DateTime     @default(now())
+
+  @@unique([deviceLibraryId, cardId])
+  @@index([cardId])
+}
+
+/// One opening of a public card. No IP, user agent or cookie is stored.
+model CardScan {
+  id        String         @id @default(cuid())
+  cardId    String
+  card      BusinessCard   @relation(fields: [cardId], references: [id], onDelete: Cascade)
+  source    CardScanSource
+  createdAt DateTime       @default(now())
+
+  @@index([cardId, createdAt])
 }

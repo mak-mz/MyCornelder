@@ -1186,6 +1186,14 @@
         "dashboard_showCelebrations": {
           "label": "Mostrar aniversários no painel",
           "description": "Respeita sempre as preferências de privacidade de cada colaborador."
+        },
+        "cards_enabled": {
+          "label": "Activar cartões de visita digitais",
+          "description": "Os colaboradores vêem \"O meu cartão\" e os cartões publicados ficam acessíveis por QR, NFC e carteira digital."
+        },
+        "cards_scanAnalytics": {
+          "label": "Contar leituras dos cartões",
+          "description": "Regista quantas vezes cada cartão é aberto por QR, NFC ou link, sem guardar IP, dispositivo ou cookies."
         }
       },
       "birthday": {

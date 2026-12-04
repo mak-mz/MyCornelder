@@ -1186,6 +1186,14 @@
         "dashboard_showCelebrations": {
           "label": "Show birthdays on the dashboard",
           "description": "Always respects each employee's privacy preferences."
+        },
+        "cards_enabled": {
+          "label": "Turn on digital business cards",
+          "description": "Employees see \"My card\" and published cards open from QR codes, NFC and wallet passes."
+        },
+        "cards_scanAnalytics": {
+          "label": "Count card scans",
+          "description": "Records how often each card is opened by QR, NFC or link, without storing IP, device or cookies."
         }
       },
       "birthday": {

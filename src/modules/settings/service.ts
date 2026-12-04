@@ -3,17 +3,13 @@ import { z } from "zod";
 import { writeAudit } from "@/lib/audit";
 import { db } from "@/lib/db";
 import { type NavLabelKey, parseHiddenNav } from "@/components/layout/nav-items";
+import {
+  BOOLEAN_SETTINGS,
+  BOOLEAN_SETTING_KEYS,
+  type BooleanSettingKey,
+} from "./defaults";
 
-/** Administrator-controlled switches. Defaults apply until a value is saved. */
-export const BOOLEAN_SETTINGS = {
-  "feedback.allowAnonymous": true,
-  "recognition.requireModeration": true,
-  "dashboard.showCelebrations": true,
-} as const;
-
-export type BooleanSettingKey = keyof typeof BOOLEAN_SETTINGS;
-
-export const BOOLEAN_SETTING_KEYS = Object.keys(BOOLEAN_SETTINGS) as BooleanSettingKey[];
+export { BOOLEAN_SETTINGS, BOOLEAN_SETTING_KEYS, type BooleanSettingKey };
 
 export async function getBooleanSetting(key: BooleanSettingKey): Promise<boolean> {
   const row = await db.setting.findUnique({ where: { key } });

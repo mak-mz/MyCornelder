@@ -1,0 +1,368 @@
+# CdM Cards — implementation plan
+
+Digital business cards for Cornelder staff, built as a module of MyCornelder:
+same sign-in, roles, database, audit log and design system. Each employee gets
+one card. It is shared as an Apple Wallet pass, a Google Wallet pass, a QR code
+and an optional NFC card, all of which open one public card page.
+
+Status: **Phase 1 done** (branch `feat/cdm-cards-phase1`), Phases 2–10 to do. Target: about 8 weeks with 2 developers and a
+part-time designer. Proposal and options: see the "Cornelder Digital Cards" page.
+
+## Principles
+
+1. **The profile is the source of truth.** A card is a view of
+   `EmployeeProfile` + a `CardTemplate` + a few overrides the template allows.
+   Nobody types contact details twice.
+2. **QR codes and NFC chips hold a permanent URL**, never the vCard itself, so
+   printed media never goes stale and revoking a card works everywhere.
+3. **The UI hides, the server denies** (as in the rest of the intranet). Every
+   action calls `requirePermission`/`can`; the public page applies its own,
+   stricter privacy rules because its viewer is anonymous.
+4. **Public data is minimal and opt-in.** A card is published only after the
+   employee consents; private fields follow the existing privacy flags.
+5. **Pure logic, tested first.** Field resolution, privacy, vCard, slugs, pass
+   JSON and the Google object are pure functions with unit tests (TDD, ≥ 80%).
+
+## Where things will be
+
+| Area                | Routes                                                                            | Code                                                               |
+| ------------------- | --------------------------------------------------------------------------------- | ------------------------------------------------------------------ |
+| Card logic          | —                                                                                 | `src/modules/cards/{resolve,privacy,vcard,slug,schemas}.ts`        |
+| Queries and actions | —                                                                                 | `src/modules/cards/{queries,actions,service}.ts`                   |
+| Sync after changes  | —                                                                                 | `src/modules/cards/sync.ts`                                        |
+| QR codes            | `/api/cards/[slug]/qr.{svg,png}`                                                  | `src/modules/cards/qr.ts`                                          |
+| Public card         | `/c/[slug]`, `/c/[slug]/vcard`, `/c/[slug]/photo`                                 | `src/app/c/[slug]/…`                                               |
+| Employee            | `/profile/card`                                                                   | `src/app/(app)/profile/card/`                                      |
+| Administration      | `/admin/cards`, `/admin/cards/templates/[id]`, `/admin/cards/people`              | `src/app/(app)/admin/cards/…`                                      |
+| Google Wallet       | `/api/wallet/google/[slug]` (save link)                                           | `src/modules/cards/wallet/google.ts`                               |
+| Apple Wallet        | `/api/wallet/apple/[slug].pkpass`, `/api/wallet/apple/v1/…` (PassKit web service) | `src/modules/cards/wallet/apple*.ts`                               |
+| UI components       | —                                                                                 | `src/components/cards/` (card preview, pass preview)               |
+| Text                | —                                                                                 | `messages/pt.json`, `messages/en.json` under `cards`, `cardsAdmin` |
+
+`/c/*` sits outside the `(app)` group so it gets no intranet shell.
+
+## Data model
+
+One migration, `prisma/migrations/<timestamp>_cdm_cards`. Nothing existing is
+renamed or removed.
+
+```prisma
+enum CardStatus { DRAFT ACTIVE SUSPENDED REVOKED }
+enum CardScanSource { QR NFC LINK WALLET }
+
+model CardTemplate {
+  id           String   @id @default(cuid())
+  name         String
+  isDefault    Boolean  @default(false)
+  departmentId String?            // optional automatic assignment
+  locationId   String?
+  /// Brand: colours, logo media id, fonts, background/strip media ids, corner style.
+  brand        Json
+  /// Ordered field definitions (see FieldDef below).
+  fields       Json
+  /// Apple and Google pass layout: which fields go on front/back, colours, images.
+  wallet       Json
+  /// QR style: colours, centre logo, error correction, frame text (PT/EN).
+  qr           Json
+  version      Int      @default(1)
+  archivedAt   DateTime?
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+  cards        BusinessCard[]
+}
+
+model BusinessCard {
+  id                 String     @id @default(cuid())
+  userId             String?    @unique  // SetNull on account deletion: card kept REVOKED, slug never reused
+  templateId         String
+  slug               String     @unique
+  status             CardStatus @default(DRAFT)
+  publishConsentAt   DateTime?          // employee's opt-in; required for ACTIVE
+  overrides          Json       @default("{}")  // values for editable custom fields only
+  version            Int        @default(1)     // bumped on every visible change
+  appleSerial        String     @unique @default(cuid())
+  googleObjectId     String?    @unique
+  issuedById         String?
+  createdAt          DateTime   @default(now())
+  updatedAt          DateTime   @updatedAt
+  registrations      WalletRegistration[]
+  scans              CardScan[]
+}
+
+model WalletRegistration {         // Apple devices that hold the pass
+  id               String   @id @default(cuid())
+  cardId           String
+  deviceLibraryId  String
+  pushToken        String
+  createdAt        DateTime @default(now())
+  @@unique([deviceLibraryId, cardId])
+}
+
+model CardScan {                   // optional analytics; no IP or user agent stored
+  id        String         @id @default(cuid())
+  cardId    String
+  source    CardScanSource
+  createdAt DateTime       @default(now())
+  @@index([cardId, createdAt])
+}
+```
+
+JSON columns are validated by Zod schemas in `src/modules/cards/schemas.ts` on
+every read and write. A field definition:
+
+```ts
+type FieldDef = {
+  key: string; // "jobTitle", "mobilePhone", "linkedin", …
+  source:
+    `profile.${string}` | "user.email" | "department.name" | "location.name" | "custom";
+  label: { pt: string; en: string };
+  edit: "locked" | "admin" | "employee";
+  required: boolean;
+  privacy?: "showMobilePhone"; // ties the field to an existing privacy flag
+  show: {
+    web: boolean;
+    vcard: boolean;
+    appleFront: boolean;
+    appleBack: boolean;
+    google: boolean;
+  };
+};
+```
+
+Seeded in the migration: one default template in Cornelder colours (Azul
+`#2E2E6F`, Laranja `#FF9012`), the permissions below, and the `cards.enabled` and
+`cards.scanAnalytics` settings (ADR-015).
+
+## Permissions
+
+Added to `src/modules/authorization/permissions.ts`:
+
+| Permission               | Granted to                        | Allows                                                         |
+| ------------------------ | --------------------------------- | -------------------------------------------------------------- |
+| `cards:view_own`         | everyone (`EMPLOYEE_PERMISSIONS`) | see own card, download passes and QR, give consent             |
+| `cards:edit_own`         | everyone                          | edit fields the template marks `employee`                      |
+| `cards:issue`            | HR, admins                        | issue, suspend, revoke, bulk-issue, change a person's template |
+| `cards:manage_templates` | communications, admins            | create and edit templates, brand, wallet and QR style          |
+| `cards:view_analytics`   | admins (optional)                 | scan counts per card and template                              |
+
+## Phases
+
+Each phase ends green on `npm run check` and with its tests written first.
+
+### Phase 0: Prerequisites and spikes (week 1, runs in parallel with Cornelder approvals)
+
+- [ ] Cornelder enrols in the **Apple Developer Program** as an organisation
+      (needs a D-U-N-S number, 1–3 weeks). Create a **Pass Type ID**
+      (`pass.mz.co.cornelder.card`) and its certificate.
+- [ ] Cornelder requests a **Google Wallet issuer account** in the Google Pay &
+      Wallet Console, and creates a service account with the Wallet API enabled.
+- [ ] Choose the public domain (`cards.cornelder.co.mz` pointed at the Vercel
+      deployment, or `/c/…` on the main domain). **Decide before printing any QR.**
+- [ ] Brand sign-off from Cornelder communications: public card design, logo use.
+- [ ] Data protection: which fields may be public, consent text in PT and EN.
+- [ ] Spike libraries (pin exact versions, check licence and maintenance):
+      `passkit-generator` (sign `.pkpass`), `google-auth-library` or `jose`
+      (sign the Google save JWT and call the REST API), `qrcode` (QR SVG/PNG).
+      `sharp` is already installed for images.
+- [ ] Read `node_modules/next/dist/docs/01-app/03-api-reference/04-functions/after.md`
+      (per `AGENTS.md`) to confirm `after()` for pushing updates after a response.
+- [ ] Write ADR-026 to ADR-029 (see the end of this file).
+
+New environment variables, declared and validated in `src/lib/env.ts` (all
+optional so the app runs without them; the wallet buttons hide when unset):
+
+```
+CARDS_PUBLIC_BASE_URL                e.g. https://cards.cornelder.co.mz
+APPLE_PASS_TYPE_ID                   pass.mz.co.cornelder.card
+APPLE_TEAM_ID
+APPLE_PASS_CERT_PEM                  base64
+APPLE_PASS_KEY_PEM                   base64
+APPLE_PASS_KEY_PASSPHRASE
+APPLE_WWDR_CERT_PEM                  base64
+CARDS_PASS_TOKEN_SECRET              at least 32 characters; derives Apple pass auth tokens
+GOOGLE_WALLET_ISSUER_ID
+GOOGLE_WALLET_SERVICE_ACCOUNT_JSON   base64
+```
+
+### Phase 1: Data model, permissions, settings (week 2)
+
+- [x] Prisma models and migration above, seed of the default template.
+- [ ] Only one template has `isDefault`: enforce in the Phase 5 service inside a transaction (a partial unique index would show as Prisma drift).
+- [x] Permissions and role grants; `cards.enabled` setting (off until roll-out).
+- [x] Zod schemas for `brand`, `fields`, `wallet`, `qr`, `overrides`.
+- [x] `slug.ts`: `ana-machava`, with a numeric suffix on collision; reissued slugs get a
+      crypto-random 50-bit suffix.
+- [x] `pass-token.ts`: Apple pass auth token derived from the serial (HMAC).
+- [x] Tests: schema validation, slug collisions, permission catalogue includes the new keys.
+
+### Phase 2: Card logic (weeks 2–3)
+
+- [ ] `resolve.ts`: `resolveCard(profile, user, template, overrides, locale)` →
+      a flat, ordered list of `{ key, label, value, show }`. Overrides apply only
+      to `employee`/`admin` fields; `locked` fields always come from the profile.
+- [ ] `privacy.ts`: `publicFields(resolved, privacy)` drops fields tied to a
+      privacy flag that is off (for example `showMobilePhone`). The public view
+      never uses `directory:view_private_fields`.
+- [ ] `vcard.ts`: vCard 4.0 (and 3.0 for older Android), UTF-8, escaped,
+      with the photo embedded as base64 JPEG.
+- [ ] Tests first for every function, including Portuguese accents, empty
+      fields, a removed department and a suspended card.
+
+### Phase 3: Public card, vCard, photo, QR (weeks 3–4)
+
+- [ ] `src/proxy.ts`: add `/c` and `/api/wallet/apple/v1` to `PUBLIC_PATHS`.
+      Keep the CSP nonce on public pages.
+- [ ] `/c/[slug]`: server-rendered, PT/EN switch, Cornelder look (tokens from
+      `globals.css`), "Save contact" button, and an "Add to Wallet" button only
+      for the card owner. Returns 404 (not 403) for DRAFT, SUSPENDED and REVOKED
+      cards and for unknown slugs, so it reveals nothing.
+- [ ] `/c/[slug]/vcard`: `text/vcard` download.
+- [ ] `/c/[slug]/photo`: serves the `ProfilePhoto` WebP (ADR-016) only while the
+      card is ACTIVE; `Cache-Control: public, max-age=3600`; versioned by `photoKey`.
+- [ ] Rate-limit all three with `src/lib/rate-limit.ts` (per IP, no storage of the IP).
+- [ ] `qr.ts` and `/api/cards/[slug]/qr.svg|png`: encodes
+      `${CARDS_PUBLIC_BASE_URL}/c/${slug}?s=qr`, brand colours, centre logo, error
+      correction H when a logo is used. Owner or `cards:issue` only.
+- [ ] `noindex` on public pages; no listing or search of cards.
+- [ ] Tests: route handlers (status codes per card status). Playwright: the scan
+      URL opens the card and downloads a valid vCard.
+
+### Phase 4: Employee "My card" (week 4)
+
+- [ ] `/profile/card` tab next to the existing profile form.
+- [ ] Live preview of the web card and wallet pass (`src/components/cards/`).
+- [ ] Consent step before first publish (stores `publishConsentAt`); withdrawing
+      consent sets the card to SUSPENDED.
+- [ ] Edit form generated from the template's `employee` fields; the server
+      action checks `cards:edit_own` and saves `mergeOverrides(...)`, which keeps
+      other saved values, drops keys the editor may not change and keeps required
+      fields non-empty.
+- [ ] Buttons: Add to Apple Wallet, Add to Google Wallet, Download QR (PNG/SVG),
+      Copy link, Copy email signature snippet.
+- [ ] Audit every change with `writeAudit`.
+
+### Phase 5: Administration (weeks 4–6)
+
+- [ ] `/admin/cards`: overview (issued, active, suspended, pending consent).
+- [ ] `/admin/cards/templates/[id]` template designer: - Brand: logo and images (WebP via `sharp`, as ADR-019), colours with a
+      contrast check, font choice from the approved list, corner style. - Fields: add, remove, reorder, rename (PT/EN), set `edit`, `required`,
+      privacy tie and where each field shows. - Wallet: Apple front/back fields, strip image, foreground/background/label
+      colours; Google card title, hero image, text modules. - QR: colours, logo, frame text. - Side-by-side live preview of web card, Apple pass, Google pass and QR. - Saving bumps `template.version` and re-syncs every card on it (Phase 8).
+- [ ] `/admin/cards/people`: filter by department, location and status; issue,
+      bulk-issue, change template, suspend, revoke, reissue (new slug), download
+      QR sheets for printing.
+- [ ] Automatic template assignment by department or location, with a default.
+- [ ] Tests: designer schema round-trips, bulk issue is idempotent, permission
+      checks on every action.
+
+### Phase 6: Google Wallet (weeks 5–6)
+
+- [ ] `wallet/google.ts`: build one Generic **class** per template and one
+      **object** per card (pure functions, tested).
+- [ ] On "Add to Google Wallet", create or update the object through the REST
+      API, then redirect to `https://pay.google.com/gp/v/save/<signed JWT>`.
+- [ ] Updates: PATCH the object; revoke sets its state to `INACTIVE`.
+- [ ] The Capacitor app already opens other hosts in the system browser, so the
+      save link works from the app with no native code.
+
+### Phase 7: Apple Wallet (weeks 5–7)
+
+- [ ] `wallet/apple.ts`: build `pass.json` (generic style) from the resolved card
+      and template (pure, tested), then sign the bundle with `passkit-generator`.
+      Images: logo, icon, strip and thumbnail at @1x/@2x/@3x via `sharp`.
+- [ ] `/api/wallet/apple/[slug].pkpass`: owner only, `application/vnd.apple.pkpass`.
+- [ ] PassKit web service under `/api/wallet/apple/v1/`: register device,
+      unregister, list updated serials, get latest pass, log. Authenticated by
+      `Authorization: ApplePass <token>`, checked with `verifyApplePassAuthToken`
+      (`src/modules/cards/pass-token.ts`): the token is an HMAC of the pass serial
+      with `CARDS_PASS_TOKEN_SECRET`, so a rebuilt pass keeps the installed token.
+      Never reuse the intranet session.
+- [ ] Push: send an empty APNs notification with the pass certificate (HTTP/2,
+      `node:http2`) to each `WalletRegistration.pushToken`.
+- [ ] Capacitor iOS: a `.pkpass` link inside the WebView does not open Wallet.
+      Detect the `MyCornelderApp` user agent and either open the `.pkpass` URL in
+      Safari, or add a small native plugin that shows `PKAddPassesViewController`.
+      Start with Safari; add the plugin if the pilot finds it clumsy.
+
+### Phase 8: Keep cards in sync (weeks 6–7)
+
+- [ ] `sync.ts`: `syncCard(cardId)` bumps `version`, then (inside `after()`)
+      updates the Google object and pushes Apple devices. `syncTemplate(templateId)`
+      batches all its cards.
+- [ ] Call it from every place a profile or user changes: - `src/modules/directory/actions.ts` (`updateOwnProfileAction`) - `src/modules/admin/users/service.ts` (`updateUser`: status leaves ACTIVE →
+      suspend card; `deleteUser` → revoke) - `src/modules/admin/import/service.ts` (Excel import: batch sync after the import) - `src/modules/photos/service.ts` (new photo) - department and location renames in `src/modules/admin/actions.ts`
+- [ ] Failures are logged with `src/lib/logger.ts` and retried on the next
+      change or by an admin "Re-sync" button; they never block the user's save.
+- [ ] Tests: each hook calls `syncCard`; a deactivated employee's public page returns 404.
+
+### Phase 9: Scan analytics (optional, week 7)
+
+- [ ] `?s=qr|nfc|link` on the public URL writes a `CardScan` row when
+      `cards.scanAnalytics` is on. No IP, no user agent, no cookies. Purge rows
+      older than 24 months (add a `createdAt` index for the purge).
+- [ ] Counts per card for the owner; per template and department for
+      `cards:view_analytics`.
+
+### Phase 10: Pilot and roll-out (weeks 7–8)
+
+- [ ] Pilot with about 20 staff across Operations, Commercial and Executive, on
+      iPhone and Android, inside and outside the Capacitor app.
+- [ ] Check: Wallet add, update push within minutes, QR scan from both
+      platforms' cameras, vCard import on iOS, Android and Outlook, PT/EN.
+- [ ] Fix, then turn on `cards.enabled`, bulk-issue by department, and send the
+      consent request through in-app notifications.
+- [ ] Optional NFC cards: encode `…/c/<slug>?s=nfc`, print in Cornelder colours.
+- [ ] Write `docs/CDM_CARDS.md` (module guide, like `CDM_PULSE.md`) and update the README.
+
+## Timeline
+
+| Phase                   | W1  | W2  | W3  | W4  | W5  | W6  | W7  | W8  |
+| ----------------------- | --- | --- | --- | --- | --- | --- | --- | --- |
+| 0 Prerequisites, spikes | ■   |     |     |     |     |     |     |     |
+| 1 Data, permissions     |     | ■   |     |     |     |     |     |     |
+| 2 Card logic            |     | ■   | ■   |     |     |     |     |     |
+| 3 Public card, QR       |     |     | ■   | ■   |     |     |     |     |
+| 4 My card               |     |     |     | ■   |     |     |     |     |
+| 5 Administration        |     |     |     | ■   | ■   | ■   |     |     |
+| 6 Google Wallet         |     |     |     |     | ■   | ■   |     |     |
+| 7 Apple Wallet          |     |     |     |     | ■   | ■   | ■   |     |
+| 8 Sync                  |     |     |     |     |     | ■   | ■   |     |
+| 9 Analytics             |     |     |     |     |     |     | ■   |     |
+| 10 Pilot, roll-out      |     |     |     |     |     |     | ■   | ■   |
+
+Apple and Google account approvals are the main risk to this timeline: start them in week 1.
+
+## Security checklist
+
+- Public routes reveal only `publicFields`; unknown and inactive cards return 404.
+- Slugs are not guessable sequences; reissuing a card gives a new slug.
+- Apple pass auth tokens are HMAC-SHA256 of the serial with a server secret, never stored, compared in constant time.
+- Template media ids are cuid-shaped; where resolved (Phases 3, 5, 7) the asset must exist, be an image and be allowed on public pages. Public routes never take a media id from the request.
+- Text values reject control characters (no vCard or pass property injection); the vCard and pass builders escape as well.
+- Only `custom` fields can be edited on the card; profile, account and organisation data is locked and comes from the profile.
+- `profile.mobilePhone` always follows the `showMobilePhone` privacy flag; the schema refuses a template that drops it.
+- Certificates and keys only in environment variables; never in the repo or logs.
+- Rate limits on `/c/*`, `/api/cards/*/qr.*` and the PassKit web service.
+- All template JSON validated by Zod; colours and URLs checked before they reach a pass.
+- Logo uploads go through `sharp` (decode, strip metadata, re-encode).
+- Every admin and employee change written to the audit log.
+
+## ADRs to add to `docs/DECISIONS.md`
+
+- **ADR-026 — Cards are views of the employee profile.** One card per employee,
+  overrides only where the template allows.
+- **ADR-027 — QR codes and NFC chips hold a permanent URL**, not contact data.
+- **ADR-028 — Public card pages outside the session**, with stricter privacy
+  than the directory, explicit consent and 404 for inactive cards.
+- **ADR-029 — Wallet passes updated by push after the response** (`after()`),
+  with failures logged and never blocking the save.
+
+## Open questions for Cornelder
+
+1. Public domain: `cards.cornelder.co.mz` or a path on the intranet domain?
+2. Which fields may be public by default? Mobile numbers only with consent?
+3. Do contractors, agents or partners without intranet accounts need cards?
+   (If yes, add an "external holder" type later; it does not change this plan.)
+4. Should cards include a "Send me yours" lead form, as HeyDrop does? It would
+   need a CRM destination and a data-protection review.
+5. NFC cards: how many, which material, printed locally or ordered abroad?

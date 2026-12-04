@@ -20,6 +20,7 @@ Corporate intranet for **Cornelder de Moçambique, S.A.**
 Architecture notes live in [`docs/DECISIONS.md`](docs/DECISIONS.md).
 Module guides: [`docs/CDM_PLAY.md`](docs/CDM_PLAY.md) (gamification) and
 [`docs/CDM_PULSE.md`](docs/CDM_PULSE.md) (the CdM Pulse social space).
+Planned: [`docs/CDM_CARDS_PLAN.md`](docs/CDM_CARDS_PLAN.md) (CdM Cards, digital business cards).
 
 ## Project layout
 

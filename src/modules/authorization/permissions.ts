@@ -63,6 +63,13 @@ export const PERMISSIONS = {
   "ideas:submit": "Submit ideas and suggestions",
   "ideas:review": "Review ideas and update their status",
 
+  // CdM Cards (digital business cards)
+  "cards:view_own": "View own business card and download its passes and QR code",
+  "cards:edit_own": "Edit the business card fields the template allows",
+  "cards:issue": "Issue, suspend, revoke and reassign business cards",
+  "cards:manage_templates": "Design business card templates, wallet passes and QR codes",
+  "cards:view_analytics": "View business card scan statistics",
+
   // On-call (piquete) and emergency contacts
   "oncall:manage": "Publish the weekly on-call table and emergency contacts",
 
@@ -102,6 +109,8 @@ export const EMPLOYEE_PERMISSIONS: readonly PermissionKey[] = [
   "pulse:view",
   "pulse:post",
   "ideas:submit",
+  "cards:view_own",
+  "cards:edit_own",
 ];
 
 export interface RoleDefinition {
@@ -146,6 +155,7 @@ export const ROLES = {
       "pulse:analytics",
       "ideas:review",
       "menu:manage",
+      "cards:issue",
       "admin:access",
     ],
   },
@@ -167,6 +177,8 @@ export const ROLES = {
       "pulse:analytics",
       "oncall:manage",
       "menu:manage",
+      "cards:issue",
+      "cards:manage_templates",
       "admin:access",
     ],
   },
