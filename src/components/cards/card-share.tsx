@@ -12,6 +12,8 @@ interface CardShareProps {
   signature: EmailSignature;
   /** Links and signatures only work once the card is public. */
   published: boolean;
+  /** Google Wallet is configured on this server. */
+  googleWallet: boolean;
 }
 
 type CopyTarget = "link" | "signature";
@@ -34,7 +36,13 @@ async function copyHtml({ html, text }: EmailSignature): Promise<void> {
 }
 
 /** Copy the link or an email signature, download the QR code, add to wallets. */
-export function CardShare({ slug, cardUrl, signature, published }: CardShareProps) {
+export function CardShare({
+  slug,
+  cardUrl,
+  signature,
+  published,
+  googleWallet,
+}: CardShareProps) {
   const t = useTranslations("myCard.share");
   const [copied, setCopied] = useState<CopyState>(null);
 
@@ -95,10 +103,23 @@ export function CardShare({ slug, cardUrl, signature, published }: CardShareProp
           <Wallet />
           {t("appleWallet")}
         </Button>
-        <Button type="button" variant="secondary" disabled title={t("walletSoon")}>
-          <Wallet />
-          {t("googleWallet")}
-        </Button>
+        {googleWallet && published ? (
+          // A plain link: the route redirects to Google's save page, which the
+          // mobile app opens in the system browser like any other site.
+          <a
+            className={buttonVariants({ variant: "secondary" })}
+            href={`/api/wallet/google/${slug}`}
+          >
+            <Wallet />
+            {t("googleWallet")}
+          </a>
+        ) : null}
+        {googleWallet && !published ? (
+          <Button type="button" variant="secondary" disabled>
+            <Wallet />
+            {t("googleWallet")}
+          </Button>
+        ) : null}
       </div>
       <p className="text-muted-foreground text-xs">{t("walletSoon")}</p>
     </section>

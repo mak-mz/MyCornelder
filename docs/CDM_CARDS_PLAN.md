@@ -5,7 +5,7 @@ same sign-in, roles, database, audit log and design system. Each employee gets
 one card. It is shared as an Apple Wallet pass, a Google Wallet pass, a QR code
 and an optional NFC card, all of which open one public card page.
 
-Status: **Phases 1–5 done** (branch `feat/cdm-cards-phase1`), Phases 6–10 to do. Target: about 8 weeks with 2 developers and a
+Status: **Phases 1–6 done** (branch `feat/cdm-cards-phase1`), Phases 7–10 to do. Target: about 8 weeks with 2 developers and a
 part-time designer. Proposal and options: see the "Cornelder Digital Cards" page.
 
 ## Principles
@@ -397,13 +397,50 @@ Notes from the 5a build:
 
 ### Phase 6: Google Wallet (weeks 5–6)
 
-- [ ] `wallet/google.ts`: build one Generic **class** per template and one
-      **object** per card (pure functions, tested).
-- [ ] On "Add to Google Wallet", create or update the object through the REST
-      API, then redirect to `https://pay.google.com/gp/v/save/<signed JWT>`.
-- [ ] Updates: PATCH the object; revoke sets its state to `INACTIVE`.
-- [ ] The Capacitor app already opens other hosts in the system browser, so the
-      save link works from the app with no native code.
+- [x] `wallet/google.ts`: pure builders for the generic **class** and each card's
+      **object**, the save-link claims and the service account key (tested).
+- [x] `/api/wallet/google/[slug]` ("Add to Google Wallet" on "My card"): for the
+      holder's own published card, creates or replaces the object through the
+      REST API (`wallet/google-client.ts`), notes `googleObjectId`, then
+      redirects to `https://pay.google.com/gp/v/save/<signed JWT>`.
+- [x] Updates: after a card change (holder edits or consent, admin status or
+      template change, reissue of the old card) and after a change to the
+      holder (admin edit, deactivation, deletion, own profile and privacy
+      edits), the pass is replaced with the card's current content, or with an
+      `EXPIRED` stub when the card is no longer public, after the response.
+- [x] The Capacitor app already opens other hosts in the system browser, so the
+      save link works from the app with no native code (to confirm in the pilot).
+
+Notes from the build:
+
+- One class serves every card: generic classes carry no styling, so colours,
+  title and fields live on each object, taken from the card's template. The
+  object id is derived from the card id (`{issuer}.card_{cardId}`), so it is
+  never looked up; `googleObjectId` marks the cards that have a pass to update.
+- The pass shows only what the public page shows: it is built from
+  `toPublicCard` (consent, status, holder active, privacy flags), with the
+  holder's name as header, job title as subheader, the template's Google fields
+  as text modules, and the public card URL as QR code and link.
+- Hidden cards (suspended, revoked, reissued, consent withdrawn, holder
+  deactivated or deleted) move to Google's "Expired passes", replaced by a stub
+  with only the template's title and colour, so no name or contact stays on
+  the phone. Publishing again replaces it with the full ACTIVE pass.
+- The save route refuses `Sec-Fetch-Site: cross-site`, so another site cannot
+  set off Google writes for a signed-in holder. If noting `googleObjectId`
+  fails, the holder still reaches Google; the next save notes it.
+- No new dependency: the RS256 JWTs (save link and OAuth assertion) are signed
+  with `node:crypto` (`src/lib/jwt.ts`).
+- The button only appears when `GOOGLE_WALLET_ISSUER_ID` and
+  `GOOGLE_WALLET_SERVICE_ACCOUNT_JSON` are set and the key parses; the route
+  answers 404 otherwise.
+- Sync runs in `after()`, only once the change is saved, and never fails the
+  change: errors are logged (`cards.google_wallet_sync_failed`). Still to hook
+  in Phase 8: Excel import, photos, department and location renames, and
+  template saves (all cards on the template).
+- The logo Google shows is `/brand/icon.png` (214 px; Google recommends at
+  least 660 px): replace it with a larger square logo before launch.
+- Not testable here without an issuer account: the first real save should be
+  tried on Android with the Cornelder issuer (Phase 0).
 
 ### Phase 7: Apple Wallet (weeks 5–7)
 

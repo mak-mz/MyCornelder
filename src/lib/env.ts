@@ -16,6 +16,13 @@ const serverEnvSchema = z.object({
   SUPABASE_SERVICE_ROLE_KEY: z.string().min(20).optional(),
   // Origin printed in card QR codes and vCards; defaults to the request's origin.
   CARDS_PUBLIC_BASE_URL: z.string().url().optional(),
+  // Google Wallet (CdM Cards). Both optional: the "Add to Google Wallet" button hides until set.
+  GOOGLE_WALLET_ISSUER_ID: z
+    .string()
+    .regex(/^\d{1,30}$/, "GOOGLE_WALLET_ISSUER_ID must be the numeric issuer id")
+    .optional(),
+  // The service account's JSON key file, base64-encoded.
+  GOOGLE_WALLET_SERVICE_ACCOUNT_JSON: z.string().min(20).optional(),
 });
 
 export type ServerEnv = z.infer<typeof serverEnvSchema>;

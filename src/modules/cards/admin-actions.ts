@@ -22,6 +22,7 @@ import {
   planIssue,
 } from "./issuing";
 import { randomSlugSuffix, reissueSlug } from "./slug";
+import { scheduleGoogleWalletSync } from "./wallet/google-deps";
 
 /** At most this many cards per bulk issue, so one click cannot run away. */
 const MAX_BULK_ISSUE = 1000;
@@ -160,6 +161,7 @@ export async function changeCardStatusAction(
       metadata: { from: card.status, to: change.status },
     });
     revalidateAdmin(card.slug);
+    await scheduleGoogleWalletSync(cardId);
     return success(undefined);
   } catch (error: unknown) {
     logger.error("cards.status_change_failed", error, { cardId, action });
@@ -209,6 +211,7 @@ export async function changeCardTemplateAction(
       metadata: { from: card.templateId, to: templateId },
     });
     revalidateAdmin(card.slug);
+    await scheduleGoogleWalletSync(cardId);
     return success(undefined);
   } catch (error: unknown) {
     logger.error("cards.template_change_failed", error, { cardId, templateId });
@@ -306,6 +309,8 @@ export async function reissueCardAction(
     newSlug: slug,
   });
   revalidateAdmin(card.slug);
+  // The old card's pass expires; the new card has none until its holder adds it.
+  await scheduleGoogleWalletSync(card.id);
   redirect(`/admin/cards/${newCardId}?reissued=1`);
 }
 

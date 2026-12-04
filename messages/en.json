@@ -2831,8 +2831,12 @@
       "qrSvg": "QR for print (SVG)",
       "appleWallet": "Add to Apple Wallet",
       "googleWallet": "Add to Google Wallet",
-      "walletSoon": "Coming in a later release.",
-      "publishFirst": "Publish your card to share it."
+      "walletSoon": "Apple Wallet is coming in a later version.",
+      "publishFirst": "Publish your card to share it.",
+      "wallet": {
+        "unavailable": "Publish your card before adding it to Google Wallet.",
+        "failed": "The Google Wallet pass could not be created. Please try again in a few minutes."
+      }
     },
     "errors": {
       "disabled": "Business cards are not switched on.",

@@ -2831,8 +2831,12 @@
       "qrSvg": "QR para impressão (SVG)",
       "appleWallet": "Adicionar à Apple Wallet",
       "googleWallet": "Adicionar à Google Wallet",
-      "walletSoon": "Disponível numa próxima versão.",
-      "publishFirst": "Publique o cartão para o partilhar."
+      "walletSoon": "A Apple Wallet fica disponível numa próxima versão.",
+      "publishFirst": "Publique o cartão para o partilhar.",
+      "wallet": {
+        "unavailable": "Publique o cartão antes de o adicionar à Google Wallet.",
+        "failed": "Não foi possível criar o passe na Google Wallet. Tente novamente dentro de alguns minutos."
+      }
     },
     "errors": {
       "disabled": "Os cartões de visita não estão activos.",

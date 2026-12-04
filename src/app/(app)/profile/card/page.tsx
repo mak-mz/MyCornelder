@@ -13,6 +13,7 @@ import { EmptyState } from "@/components/ui/empty-state";
 import { PageHeader } from "@/components/ui/page-header";
 import { requirePermission } from "@/lib/auth/principal";
 import { logger } from "@/lib/logger";
+import type { SearchParam } from "@/lib/search-params";
 import type { Locale } from "@/i18n/request";
 import { can } from "@/modules/authorization/policy";
 import { CARD_ORGANISATION } from "@/modules/cards/defaults";
@@ -26,6 +27,7 @@ import { isPubliclyVisible } from "@/modules/cards/privacy";
 import { cardUrl } from "@/modules/cards/qr";
 import { findOwnCardRecord } from "@/modules/cards/queries";
 import { cardsEnabled, pageCardsBaseUrl } from "@/modules/cards/route-deps";
+import { googleWalletAvailable } from "@/modules/cards/wallet/google-deps";
 import { fieldsSchema } from "@/modules/cards/schemas";
 import {
   type CardRecord,
@@ -52,8 +54,20 @@ function isPublished(record: CardRecord): boolean {
   });
 }
 
+const WALLET_NOTICES = ["unavailable", "failed"] as const;
+type WalletNotice = (typeof WALLET_NOTICES)[number];
+
+/** `?wallet=` set by the Google Wallet route when it sends the holder back. */
+function walletNotice(value: SearchParam): WalletNotice | null {
+  return WALLET_NOTICES.find((notice) => notice === value) ?? null;
+}
+
 /** "My card": the employee's own business card, its preview and how to share it. */
-export default async function MyCardPage() {
+export default async function MyCardPage({
+  searchParams,
+}: {
+  searchParams: Promise<Record<string, SearchParam>>;
+}) {
   const user = await requirePermission("cards:view_own");
   if (!(await cardsEnabled())) notFound();
   const [record, t, locale, format] = await Promise.all([
@@ -93,6 +107,7 @@ export default async function MyCardPage() {
   }
 
   const canEdit = can(user.principal, "cards:edit_own");
+  const notice = walletNotice((await searchParams).wallet);
   const published = isPublished(record);
   const url = cardUrl(await pageCardsBaseUrl(), record.slug);
   const signature = safeSignature(() =>
@@ -138,6 +153,11 @@ export default async function MyCardPage() {
           </a>
         ) : null}
       </div>
+      {notice ? (
+        <Alert variant={notice === "failed" ? "danger" : "warning"}>
+          {t(`share.wallet.${notice}`)}
+        </Alert>
+      ) : null}
 
       <MyCardEditor
         record={record}
@@ -170,6 +190,7 @@ export default async function MyCardPage() {
               cardUrl={url}
               signature={signature}
               published={published}
+              googleWallet={googleWalletAvailable()}
             />
           </CardContent>
         </Card>

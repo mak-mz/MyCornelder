@@ -3,8 +3,10 @@ import type { Prisma } from "@/generated/prisma/client";
 import { db } from "@/lib/db";
 import type { Locale } from "@/i18n/request";
 import { type CardQr, qrSchema } from "./schemas";
+import { parseCardLocale } from "./public-routes";
 import { isCardSlug } from "./slug";
 import { type CardRecord, type PublicCard, toPublicCard } from "./view";
+import type { GoogleSyncCard } from "./wallet/google-sync";
 
 const CARD_SELECT = {
   id: true,
@@ -73,4 +75,41 @@ export async function findCardForQr(slug: string): Promise<CardForQr | null> {
   if (!card) return null;
   const qr = qrSchema.safeParse(card.template.qr);
   return qr.success ? { ownerId: card.userId, slug: card.slug, qr: qr.data } : null;
+}
+
+/** A card with its Google Wallet object and its holder's language, for `syncGoogleCard`. */
+export async function findCardForWalletSync(
+  cardId: string,
+): Promise<GoogleSyncCard | null> {
+  const card = await db.businessCard.findUnique({
+    where: { id: cardId },
+    select: {
+      ...CARD_SELECT,
+      googleObjectId: true,
+      user: { select: { ...CARD_SELECT.user.select, locale: true } },
+    },
+  });
+  if (!card) return null;
+  const { googleObjectId, ...record } = card;
+  return { record, googleObjectId, locale: parseCardLocale(card.user?.locale) };
+}
+
+/** Notes the card's Google Wallet object the first time the holder saves it. */
+export async function rememberGoogleObject(
+  cardId: string,
+  objectId: string,
+): Promise<void> {
+  await db.businessCard.updateMany({
+    where: { id: cardId, googleObjectId: null },
+    data: { googleObjectId: objectId },
+  });
+}
+
+/** The holder's card id if it has a Google Wallet pass to keep up to date. */
+export async function findWalletCardIdForUser(userId: string): Promise<string | null> {
+  const card = await db.businessCard.findFirst({
+    where: { userId, googleObjectId: { not: null } },
+    select: { id: true },
+  });
+  return card?.id ?? null;
 }
