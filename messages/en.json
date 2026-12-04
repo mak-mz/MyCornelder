@@ -2762,7 +2762,7 @@
     "ownerNotice": "This is your card. Only you see this bar.",
     "qrPng": "QR (PNG)",
     "qrSvg": "QR for print (SVG)",
-    "walletSoon": "Apple Wallet and Google Wallet are coming in a later release."
+    "walletHint": "Apple Wallet and Google Wallet passes are added from My card."
   },
   "myCard": {
     "title": "My card",
@@ -2831,11 +2831,10 @@
       "qrSvg": "QR for print (SVG)",
       "appleWallet": "Add to Apple Wallet",
       "googleWallet": "Add to Google Wallet",
-      "walletSoon": "Apple Wallet is coming in a later version.",
       "publishFirst": "Publish your card to share it.",
       "wallet": {
-        "unavailable": "Publish your card before adding it to Google Wallet.",
-        "failed": "The Google Wallet pass could not be created. Please try again in a few minutes."
+        "unavailable": "Publish your card before adding it to a wallet.",
+        "failed": "The wallet pass could not be created. Please try again in a few minutes."
       }
     },
     "errors": {

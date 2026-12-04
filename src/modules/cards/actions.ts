@@ -13,7 +13,7 @@ import { consentChange } from "./my-card";
 import { findOwnCardRecord } from "./queries";
 import { fieldsSchema, mergeOverrides } from "./schemas";
 import { type CardRecord, resolveRecord } from "./view";
-import { scheduleGoogleWalletSync } from "./wallet/google-deps";
+import { scheduleWalletSync } from "./wallet/wallet-sync";
 
 /** Form inputs for card fields are named `field.<key>`. */
 const FIELD_PREFIX = "field.";
@@ -83,7 +83,7 @@ export async function saveMyCardAction(
       metadata: { keys: Object.keys(merged.value) },
     });
     revalidateCard(record.slug);
-    await scheduleGoogleWalletSync(record.id);
+    await scheduleWalletSync(record.id);
     return success(undefined);
   } catch (error: unknown) {
     logger.error("cards.overrides_update_failed", error, { cardId: record.id });
@@ -131,7 +131,7 @@ export async function setMyCardConsentAction(
       },
     });
     revalidateCard(record.slug);
-    await scheduleGoogleWalletSync(record.id);
+    await scheduleWalletSync(record.id);
     return success(undefined);
   } catch (error: unknown) {
     logger.error("cards.consent_update_failed", error, { cardId: record.id });

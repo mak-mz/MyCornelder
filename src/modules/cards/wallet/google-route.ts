@@ -11,6 +11,7 @@ import {
   saveUrl,
 } from "./google";
 import type { GoogleWalletClient } from "./google-client";
+import { backToMyCard, plain, seeOther } from "./responses";
 
 /**
  * `/api/wallet/google/[slug]`: "Add to Google Wallet" for the holder's own,
@@ -56,24 +57,6 @@ export function passLinks(
   const base = baseUrl.replace(/\/+$/, "");
   return { cardUrl: cardUrl(base, slug, "wallet"), logoUrl: `${base}${LOGO_PATH}` };
 }
-
-function plain(status: number, text: string): Response {
-  return new Response(text, {
-    status,
-    headers: { "content-type": "text/plain; charset=utf-8", "cache-control": "no-store" },
-  });
-}
-
-function seeOther(location: string): Response {
-  return new Response(null, {
-    status: 303,
-    headers: { location, "cache-control": "no-store" },
-  });
-}
-
-/** Back to "My card" with a notice (`wallet=unavailable|failed`). */
-const backToMyCard = (notice: string): Response =>
-  seeOther(`/profile/card?wallet=${notice}`);
 
 export async function googleSaveResponse(
   slug: string,

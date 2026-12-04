@@ -14,6 +14,35 @@ interface CardShareProps {
   published: boolean;
   /** Google Wallet is configured on this server. */
   googleWallet: boolean;
+  /** Apple Wallet is configured on this server. */
+  appleWallet: boolean;
+}
+
+interface WalletButtonProps {
+  label: string;
+  href: string;
+  published: boolean;
+}
+
+/**
+ * A plain link: the routes answer with a pass file (Apple) or a redirect to
+ * Google's save page, which the mobile app opens in the system browser.
+ */
+function WalletButton({ label, href, published }: WalletButtonProps) {
+  if (!published) {
+    return (
+      <Button type="button" variant="secondary" disabled>
+        <Wallet />
+        {label}
+      </Button>
+    );
+  }
+  return (
+    <a className={buttonVariants({ variant: "secondary" })} href={href}>
+      <Wallet />
+      {label}
+    </a>
+  );
 }
 
 type CopyTarget = "link" | "signature";
@@ -42,6 +71,7 @@ export function CardShare({
   signature,
   published,
   googleWallet,
+  appleWallet,
 }: CardShareProps) {
   const t = useTranslations("myCard.share");
   const [copied, setCopied] = useState<CopyState>(null);
@@ -98,30 +128,24 @@ export function CardShare({
           {t("qrSvg")}
         </a>
       </div>
-      <div className="flex flex-wrap gap-2">
-        <Button type="button" variant="secondary" disabled title={t("walletSoon")}>
-          <Wallet />
-          {t("appleWallet")}
-        </Button>
-        {googleWallet && published ? (
-          // A plain link: the route redirects to Google's save page, which the
-          // mobile app opens in the system browser like any other site.
-          <a
-            className={buttonVariants({ variant: "secondary" })}
-            href={`/api/wallet/google/${slug}`}
-          >
-            <Wallet />
-            {t("googleWallet")}
-          </a>
-        ) : null}
-        {googleWallet && !published ? (
-          <Button type="button" variant="secondary" disabled>
-            <Wallet />
-            {t("googleWallet")}
-          </Button>
-        ) : null}
-      </div>
-      <p className="text-muted-foreground text-xs">{t("walletSoon")}</p>
+      {appleWallet || googleWallet ? (
+        <div className="flex flex-wrap gap-2">
+          {appleWallet ? (
+            <WalletButton
+              label={t("appleWallet")}
+              href={`/api/wallet/apple/download/${slug}`}
+              published={published}
+            />
+          ) : null}
+          {googleWallet ? (
+            <WalletButton
+              label={t("googleWallet")}
+              href={`/api/wallet/google/${slug}`}
+              published={published}
+            />
+          ) : null}
+        </div>
+      ) : null}
     </section>
   );
 }

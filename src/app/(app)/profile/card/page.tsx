@@ -27,6 +27,7 @@ import { isPubliclyVisible } from "@/modules/cards/privacy";
 import { cardUrl } from "@/modules/cards/qr";
 import { findOwnCardRecord } from "@/modules/cards/queries";
 import { cardsEnabled, pageCardsBaseUrl } from "@/modules/cards/route-deps";
+import { appleWalletAvailable } from "@/modules/cards/wallet/apple-deps";
 import { googleWalletAvailable } from "@/modules/cards/wallet/google-deps";
 import { fieldsSchema } from "@/modules/cards/schemas";
 import {
@@ -57,7 +58,7 @@ function isPublished(record: CardRecord): boolean {
 const WALLET_NOTICES = ["unavailable", "failed"] as const;
 type WalletNotice = (typeof WALLET_NOTICES)[number];
 
-/** `?wallet=` set by the Google Wallet route when it sends the holder back. */
+/** `?wallet=` set by the wallet routes when it sends the holder back. */
 function walletNotice(value: SearchParam): WalletNotice | null {
   return WALLET_NOTICES.find((notice) => notice === value) ?? null;
 }
@@ -191,6 +192,7 @@ export default async function MyCardPage({
               signature={signature}
               published={published}
               googleWallet={googleWalletAvailable()}
+              appleWallet={appleWalletAvailable()}
             />
           </CardContent>
         </Card>

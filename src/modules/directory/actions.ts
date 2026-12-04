@@ -15,7 +15,7 @@ import { requirePermission } from "@/lib/auth/principal";
 import { db } from "@/lib/db";
 import { LOCALE_COOKIE } from "@/i18n/request";
 import { logger } from "@/lib/logger";
-import { scheduleGoogleWalletSyncForUser } from "@/modules/cards/wallet/google-deps";
+import { scheduleWalletSyncForUser } from "@/modules/cards/wallet/wallet-sync";
 import { updateOwnProfileSchema } from "./schemas";
 
 const ONE_YEAR_SECONDS = 60 * 60 * 24 * 365;
@@ -53,7 +53,7 @@ export async function updateOwnProfileAction(
     });
     revalidatePath("/profile");
     revalidatePath(`/directory/${user.id}`);
-    await scheduleGoogleWalletSyncForUser(user.id);
+    await scheduleWalletSyncForUser(user.id);
     return success(undefined);
   } catch (error: unknown) {
     logger.error("profile.update_failed", error, { userId: user.id });

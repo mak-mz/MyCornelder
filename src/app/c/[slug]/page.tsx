@@ -88,7 +88,7 @@ export default async function CardPage(props: CardPageProps) {
           ownerNotice: t("ownerNotice"),
           qrPng: t("qrPng"),
           qrSvg: t("qrSvg"),
-          walletSoon: t("walletSoon"),
+          walletHint: t("walletHint"),
           company: app("company"),
         }}
       />

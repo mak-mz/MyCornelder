@@ -5,7 +5,7 @@ import { generateTemporaryPassword } from "@/lib/auth/temporary-password";
 import { db } from "@/lib/db";
 import { ForbiddenError, type Principal, can } from "@/modules/authorization/policy";
 import { passwordPolicyViolations } from "@/modules/account/password-policy";
-import { scheduleGoogleWalletSyncForUser } from "@/modules/cards/wallet/google-deps";
+import { scheduleWalletSyncForUser } from "@/modules/cards/wallet/wallet-sync";
 import type { CreateUserInput, UpdateUserInput } from "./schemas";
 
 export class DuplicateEmailError extends Error {
@@ -157,7 +157,7 @@ export async function updateUser(
   ]);
 
   // Name, title, phone or status may have changed: keep the wallet pass in step.
-  await scheduleGoogleWalletSyncForUser(input.userId);
+  await scheduleWalletSyncForUser(input.userId);
   await writeAudit({
     actorId: principal.userId,
     action: "user.update",
@@ -282,7 +282,7 @@ export async function deleteUser(principal: Principal, userId: string): Promise<
     where: { id: userId },
     data: { deletedAt: now, status: "DEACTIVATED", passwordChangedAt: now },
   });
-  await scheduleGoogleWalletSyncForUser(userId);
+  await scheduleWalletSyncForUser(userId);
   await writeAudit({
     actorId: principal.userId,
     action: "user.delete",

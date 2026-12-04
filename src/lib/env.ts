@@ -23,6 +23,25 @@ const serverEnvSchema = z.object({
     .optional(),
   // The service account's JSON key file, base64-encoded.
   GOOGLE_WALLET_SERVICE_ACCOUNT_JSON: z.string().min(20).optional(),
+  // Apple Wallet (CdM Cards). All optional: "Add to Apple Wallet" hides until set.
+  APPLE_PASS_TYPE_ID: z
+    .string()
+    .regex(/^pass\.[A-Za-z0-9.-]+$/, "APPLE_PASS_TYPE_ID must look like pass.mz.co.cornelder.card")
+    .optional(),
+  APPLE_TEAM_ID: z
+    .string()
+    .regex(/^[A-Z0-9]{10}$/, "APPLE_TEAM_ID must be the 10-character team id")
+    .optional(),
+  // PEM files, base64-encoded: the pass type certificate, its key and Apple's WWDR G4.
+  APPLE_PASS_CERT_PEM: z.string().min(20).optional(),
+  APPLE_PASS_KEY_PEM: z.string().min(20).optional(),
+  APPLE_PASS_KEY_PASSPHRASE: z.string().min(1).optional(),
+  APPLE_WWDR_CERT_PEM: z.string().min(20).optional(),
+  // Derives each pass's web service token; changing it locks out passes already added.
+  CARDS_PASS_TOKEN_SECRET: z
+    .string()
+    .min(32, "CARDS_PASS_TOKEN_SECRET must be at least 32 characters")
+    .optional(),
 });
 
 export type ServerEnv = z.infer<typeof serverEnvSchema>;

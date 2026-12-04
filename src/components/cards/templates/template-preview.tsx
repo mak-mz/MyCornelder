@@ -79,7 +79,7 @@ export function TemplatePreview({ draft, locale }: TemplatePreviewProps) {
               ownerNotice: tPublic("ownerNotice"),
               qrPng: tPublic("qrPng"),
               qrSvg: tPublic("qrSvg"),
-              walletSoon: tPublic("walletSoon"),
+              walletHint: tPublic("walletHint"),
               company: tApp("company"),
             }}
           />

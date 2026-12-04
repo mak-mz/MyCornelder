@@ -1,5 +1,4 @@
 import "server-only";
-import { after } from "next/server";
 import { getLocale } from "next-intl/server";
 import type { Locale } from "@/i18n/request";
 import { getCurrentUser } from "@/lib/auth/principal";
@@ -9,7 +8,6 @@ import { logger } from "@/lib/logger";
 import {
   findCardForWalletSync,
   findOwnCardRecord,
-  findWalletCardIdForUser,
   rememberGoogleObject,
 } from "../queries";
 import { cardsBaseUrl, cardsEnabled, pageCardsBaseUrl } from "../route-deps";
@@ -106,39 +104,14 @@ function syncDeps(config: GoogleWalletConfig, baseUrl: string): GoogleSyncDeps {
 }
 
 /**
- * After the response, brings the Google passes of the cards `cardIds()` names
- * in line with them. Call only once the change is saved: `after` runs even
- * when the action fails. Never throws, so the change itself always stands.
+ * Brings a card's Google pass in line with it; null while Google Wallet is
+ * off. Reads the request headers now: they are gone inside `after()`.
  */
-async function scheduleSync(cardIds: () => Promise<readonly string[]>): Promise<void> {
-  try {
-    const config = googleWalletConfig();
-    if (!config) return;
-    // Read now: request headers are not available inside `after`.
-    const baseUrl = await pageCardsBaseUrl();
-    after(async () => {
-      const deps = syncDeps(config, baseUrl);
-      for (const cardId of await cardIds()) await syncGoogleCard(cardId, deps);
-    });
-  } catch (error: unknown) {
-    // The next change retries.
-    logger.error("cards.google_wallet_schedule_failed", error);
-  }
-}
-
-/** Syncs these cards' passes; cards never added to Google Wallet cost one read each. */
-export function scheduleGoogleWalletSync(...cardIds: string[]): Promise<void> {
-  return cardIds.length === 0 ? Promise.resolve() : scheduleSync(async () => cardIds);
-}
-
-/**
- * Syncs the pass of this person's card, after a change to them rather than to
- * the card: deactivation or deletion expires it; a profile edit (name, title,
- * phone, privacy choices) shows on it.
- */
-export function scheduleGoogleWalletSyncForUser(userId: string): Promise<void> {
-  return scheduleSync(async () => {
-    const cardId = await findWalletCardIdForUser(userId);
-    return cardId ? [cardId] : [];
-  });
+export async function prepareGoogleSync(): Promise<
+  ((cardId: string) => Promise<unknown>) | null
+> {
+  const config = googleWalletConfig();
+  if (!config) return null;
+  const deps = syncDeps(config, await pageCardsBaseUrl());
+  return (cardId) => syncGoogleCard(cardId, deps);
 }

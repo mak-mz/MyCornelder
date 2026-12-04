@@ -2762,7 +2762,7 @@
     "ownerNotice": "Este é o seu cartão. Só você vê esta barra.",
     "qrPng": "QR (PNG)",
     "qrSvg": "QR para impressão (SVG)",
-    "walletSoon": "Apple Wallet e Google Wallet chegam numa próxima versão."
+    "walletHint": "Os passes para Apple Wallet e Google Wallet adicionam-se em «O meu cartão»."
   },
   "myCard": {
     "title": "O meu cartão",
@@ -2831,11 +2831,10 @@
       "qrSvg": "QR para impressão (SVG)",
       "appleWallet": "Adicionar à Apple Wallet",
       "googleWallet": "Adicionar à Google Wallet",
-      "walletSoon": "A Apple Wallet fica disponível numa próxima versão.",
       "publishFirst": "Publique o cartão para o partilhar.",
       "wallet": {
-        "unavailable": "Publique o cartão antes de o adicionar à Google Wallet.",
-        "failed": "Não foi possível criar o passe na Google Wallet. Tente novamente dentro de alguns minutos."
+        "unavailable": "Publique o cartão antes de o adicionar à carteira.",
+        "failed": "Não foi possível criar o passe para a carteira. Tente novamente dentro de alguns minutos."
       }
     },
     "errors": {

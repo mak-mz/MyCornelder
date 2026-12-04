@@ -16,7 +16,7 @@ export interface PublicCardLabels {
   ownerNotice: string;
   qrPng: string;
   qrSvg: string;
-  walletSoon: string;
+  walletHint: string;
   company: string;
 }
 
@@ -123,7 +123,7 @@ function OwnerBar({ card, labels }: OwnerBarProps) {
           {labels.qrSvg}
         </a>
       </div>
-      <p className="text-muted-foreground mt-3">{labels.walletSoon}</p>
+      <p className="text-muted-foreground mt-3">{labels.walletHint}</p>
     </aside>
   );
 }

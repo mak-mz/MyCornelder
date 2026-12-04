@@ -5,7 +5,7 @@ same sign-in, roles, database, audit log and design system. Each employee gets
 one card. It is shared as an Apple Wallet pass, a Google Wallet pass, a QR code
 and an optional NFC card, all of which open one public card page.
 
-Status: **Phases 1–6 done** (branch `feat/cdm-cards-phase1`), Phases 7–10 to do. Target: about 8 weeks with 2 developers and a
+Status: **Phases 1–7 done** (branch `feat/cdm-cards-phase1`), Phases 8–10 to do. Target: about 8 weeks with 2 developers and a
 part-time designer. Proposal and options: see the "Cornelder Digital Cards" page.
 
 ## Principles
@@ -444,22 +444,70 @@ Notes from the build:
 
 ### Phase 7: Apple Wallet (weeks 5–7)
 
-- [ ] `wallet/apple.ts`: build `pass.json` (generic style) from the resolved card
-      and template (pure, tested), then sign the bundle with `passkit-generator`.
-      Images: logo, icon, strip and thumbnail at @1x/@2x/@3x via `sharp`.
-- [ ] `/api/wallet/apple/[slug].pkpass`: owner only, `application/vnd.apple.pkpass`.
-- [ ] PassKit web service under `/api/wallet/apple/v1/`: register device,
-      unregister, list updated serials, get latest pass, log. Authenticated by
-      `Authorization: ApplePass <token>`, checked with `verifyApplePassAuthToken`
-      (`src/modules/cards/pass-token.ts`): the token is an HMAC of the pass serial
-      with `CARDS_PASS_TOKEN_SECRET`, so a rebuilt pass keeps the installed token.
-      Never reuse the intranet session.
-- [ ] Push: send an empty APNs notification with the pass certificate (HTTP/2,
-      `node:http2`) to each `WalletRegistration.pushToken`.
-- [ ] Capacitor iOS: a `.pkpass` link inside the WebView does not open Wallet.
-      Detect the `MyCornelderApp` user agent and either open the `.pkpass` URL in
-      Safari, or add a small native plugin that shows `PKAddPassesViewController`.
-      Start with Safari; add the plugin if the pilot finds it clumsy.
+- [x] `wallet/apple.ts`: builds `pass.json` (generic style) from the resolved
+      card and template (pure, tested): name as primary field, up to four
+      front fields, the back fields and the card link on the back, the public
+      card URL as QR code, the template's three colours.
+- [x] `wallet/apple-images.ts`: icon, logo and (when the card shows it) the
+      holder's photo as thumbnail, at @1x/@2x/@3x with `sharp`. The white logo
+      is used on dark backgrounds, the full-colour one on light ones.
+- [x] `wallet/apple-sign.ts`: `manifest.json` (SHA-1 of every file), a detached
+      PKCS#7 signature with the pass certificate, Apple's WWDR intermediate and
+      the signing time (`node-forge`), zipped with `jszip`. Tested with a
+      throw-away CA, including `openssl smime -verify`.
+- [x] `/api/wallet/apple/download/[slug]` ("Add to Apple Wallet" on "My card"):
+      session, owner only, published cards only, `application/vnd.apple.pkpass`;
+      refuses `Sec-Fetch-Site: cross-site`.
+- [x] PassKit web service under `/api/wallet/apple/v1/` (no session; exempt in
+      `src/proxy.ts`): register device (201/200), unregister, list updated
+      serials (204 when none; the `lastUpdated` tag is the card's `updatedAt` in
+      ms), latest pass (304 on `If-Modified-Since`), log. Authenticated by
+      `Authorization: ApplePass <token>`, an HMAC of the pass serial with
+      `CARDS_PASS_TOKEN_SECRET` (`wallet/apple-pass.ts`), compared in constant
+      time, so a rebuilt pass keeps the installed token. Device ids, serials and
+      push tokens are checked against Apple's shapes before use.
+- [x] Push (`wallet/apple-push.ts`): an empty APNs notification over `node:http2`
+      with the pass certificate to each registered device; registrations whose
+      token Apple reports gone (410, `BadDeviceToken`, `Unregistered`) are
+      dropped. Tested against a local HTTP/2 server.
+- [x] Updates: the Phase 6 hooks now call `scheduleWalletSync` /
+      `scheduleWalletSyncForUser` (`wallet/wallet-sync.ts`), which, after the
+      response, rewrites the Google pass and, for cards on an iPhone, moves the
+      card's `updatedAt` and pushes its devices. A hidden card's pass is served
+      voided, with only the template's title and colours.
+- [ ] Capacitor iOS: a same-host `.pkpass` link inside the WebView does not open
+      Wallet. Options: a small native plugin that shows
+      `PKAddPassesViewController`, or a short-lived signed link the app opens in
+      Safari (which has no intranet session). Decide in the pilot; the web
+      button works today in Safari on iPhone.
+
+Notes from the build:
+
+- No `passkit-generator`: it pins `joi` 17.13.4, which has open high-severity
+  advisories. Signing is ~80 lines on `node-forge` 1.4.4 and `jszip` 3.10.2
+  (already in the tree through `exceljs`), pinned exactly.
+- Generic passes have no strip image (Apple allows strips only on coupons,
+  event tickets and store cards), so the plan's "strip" image is dropped.
+- The icon is `/brand/icon.png` (214 px), enough for 87 px at @3x; the Google
+  logo note in Phase 6 still applies.
+- The button only appears when `APPLE_PASS_TYPE_ID`, `APPLE_TEAM_ID`,
+  `APPLE_PASS_CERT_PEM`, `APPLE_PASS_KEY_PEM`, `APPLE_WWDR_CERT_PEM` and
+  `CARDS_PASS_TOKEN_SECRET` are set and the PEMs decode; the routes answer 404
+  otherwise. Wallet only calls the web service over HTTPS, so the pass carries
+  `webServiceURL` only when `AUTH_URL` is HTTPS (no updates in local dev).
+- Abuse limits on the session-less service: pass fetches and Wallet's log share
+  the public card budget per client (429 past it); the log body is read only up
+  to 64 KB, lines are capped and stripped of control characters; a card keeps
+  at most 20 registered devices (the oldest go); pushes go 10 at a time, and a
+  request APNs drops fails instead of holding the background task.
+- `CARDS_PASS_TOKEN_SECRET` must never change once passes are out: the tokens
+  on phones are derived from it.
+- `e2e/apple-wallet.spec.ts` runs the whole flow (download, register, list,
+  fetch, 304, voided after suspension, unregister) against a server with test
+  certificates, and skips on servers without Apple Wallet.
+- Not testable here without the Apple Developer account: the first real pass
+  must be added on an iPhone with Cornelder's pass type certificate, and APNs
+  pushes only work against Apple's production gateway (Phase 0).
 
 ### Phase 8: Keep cards in sync (weeks 6–7)
 
