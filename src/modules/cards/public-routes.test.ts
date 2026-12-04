@@ -22,6 +22,7 @@ const record: CardRecord = {
     brand: DEFAULT_CARD_TEMPLATE.brand,
     fields: DEFAULT_CARD_TEMPLATE.fields,
     qr: DEFAULT_CARD_TEMPLATE.qr,
+    wallet: DEFAULT_CARD_TEMPLATE.wallet,
   },
   user: {
     email: "j.nhauca@cornelder.co.mz",

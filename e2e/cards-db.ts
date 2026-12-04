@@ -91,3 +91,37 @@ export async function cleanupCards(cards: TestCards): Promise<void> {
     await client.query(`DELETE FROM "User" WHERE "id" = ANY($1)`, [users]);
   });
 }
+
+/** A draft card for an employee who can sign in (`createTestEmployee`). */
+export async function createDraftCard(userId: string, slug: string): Promise<void> {
+  await withDb((client) =>
+    client.query(
+      `INSERT INTO "BusinessCard"
+         ("id", "userId", "templateId", "slug", "status", "appleSerial", "updatedAt")
+       VALUES ($1, $1, $2, $3, 'DRAFT', 'serial-' || $1, now())`,
+      [userId, DEFAULT_TEMPLATE_ID, slug],
+    ),
+  );
+}
+
+/** Audit actions recorded for the card, oldest first. */
+export async function cardAuditActions(cardId: string): Promise<string[]> {
+  return withDb(async (client) => {
+    const result = await client.query(
+      `SELECT "action" FROM "AuditLog" WHERE "entityId" = $1 ORDER BY "createdAt"`,
+      [cardId],
+    );
+    return result.rows.map((row: { action: string }) => row.action);
+  });
+}
+
+/** Removes the card, its audit entries and the employee. */
+export async function removeCardHolder(userId: string): Promise<void> {
+  await withDb(async (client) => {
+    await client.query(`DELETE FROM "AuditLog" WHERE "entityId" = $1 OR "actorId" = $1`, [
+      userId,
+    ]);
+    await client.query(`DELETE FROM "BusinessCard" WHERE "userId" = $1`, [userId]);
+    await client.query(`DELETE FROM "User" WHERE "id" = $1`, [userId]);
+  });
+}

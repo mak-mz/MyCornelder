@@ -5,7 +5,7 @@ same sign-in, roles, database, audit log and design system. Each employee gets
 one card. It is shared as an Apple Wallet pass, a Google Wallet pass, a QR code
 and an optional NFC card, all of which open one public card page.
 
-Status: **Phases 1–3 done** (branch `feat/cdm-cards-phase1`), Phases 4–10 to do. Target: about 8 weeks with 2 developers and a
+Status: **Phases 1–4 done** (branch `feat/cdm-cards-phase1`), Phases 5–10 to do. Target: about 8 weeks with 2 developers and a
 part-time designer. Proposal and options: see the "Cornelder Digital Cards" page.
 
 ## Principles
@@ -265,17 +265,39 @@ Notes from the build:
 
 ### Phase 4: Employee "My card" (week 4)
 
-- [ ] `/profile/card` tab next to the existing profile form.
-- [ ] Live preview of the web card and wallet pass (`src/components/cards/`).
-- [ ] Consent step before first publish (stores `publishConsentAt`); withdrawing
-      consent sets the card to SUSPENDED.
-- [ ] Edit form generated from the template's `employee` fields; the server
+- [x] `/profile/card` tab next to the existing profile form.
+- [x] Live preview of the web card and wallet pass (`src/components/cards/`).
+- [x] Consent step before first publish (stores `publishConsentAt`); withdrawing
+      consent hides the card (see notes).
+- [x] Edit form generated from the template's `employee` fields; the server
       action checks `cards:edit_own` and saves `mergeOverrides(...)`, which keeps
       other saved values, drops keys the editor may not change and keeps required
       fields non-empty.
-- [ ] Buttons: Add to Apple Wallet, Add to Google Wallet, Download QR (PNG/SVG),
+- [x] Buttons: Add to Apple Wallet, Add to Google Wallet, Download QR (PNG/SVG),
       Copy link, Copy email signature snippet.
-- [ ] Audit every change with `writeAudit`.
+- [x] Audit every change with `writeAudit`.
+
+Notes from the build:
+
+- Withdrawing consent clears `publishConsentAt` and leaves the status alone,
+  rather than setting SUSPENDED: the missing consent already hides the card,
+  and a suspension set by an administrator must not be undone when the holder
+  publishes again. Publishing makes a DRAFT card ACTIVE; SUSPENDED and REVOKED
+  cards are for administrators (`consentChange` in `my-card.ts`).
+- Publishing is refused while a required field is empty. Publishing an
+  already published card changes nothing, so the consent date stays the
+  original one.
+- The consent write is conditional on the card's status and consent being as
+  read, so an administrator's suspension made meanwhile is never overruled;
+  the holder is asked to reload instead. Suspended and revoked cards show an
+  explanation instead of the publish button.
+- Employees cannot create their own card: cards are issued (Phase 5). Without
+  one, "My card" says so.
+- The preview runs `resolveRecord` in the browser, so it follows the form as
+  the holder types. The wallet preview approximates the passes; the real ones
+  come with Phases 5–6, and the wallet buttons are shown disabled until then.
+- The mobile number's privacy switch stays in the profile form; "My card" links
+  to it.
 
 ### Phase 5: Administration (weeks 4–6)
 

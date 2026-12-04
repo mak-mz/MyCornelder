@@ -6,10 +6,12 @@ import { type ResolvedField, resolveCard } from "./resolve";
 import {
   type CardBrand,
   type CardQr,
+  type CardWallet,
   type Overrides,
   brandSchema,
   fieldsSchema,
   qrSchema,
+  walletSchema,
 } from "./schemas";
 
 /**
@@ -28,7 +30,7 @@ export interface CardRecord {
   userId: string | null;
   updatedAt: Date;
   overrides: unknown;
-  template: { brand: unknown; fields: unknown; qr: unknown };
+  template: { brand: unknown; fields: unknown; qr: unknown; wallet: unknown };
   user: {
     email: string;
     status: string;
@@ -58,6 +60,7 @@ export interface PublicCard {
   privacy: CardPrivacy;
   brand: CardBrand;
   qr: CardQr;
+  wallet: CardWallet;
   photoKey: string | null;
   /** Last change of the card, written as vCard REV. */
   revision: Date;
@@ -70,23 +73,33 @@ function parseOverrides(value: unknown): Overrides {
   return parsed.success ? parsed.data : {};
 }
 
-export function toPublicCard(record: CardRecord, locale: Locale): PublicCard | null {
+export interface ResolvedRecord {
+  card: PublicCard;
+  /** Required fields left empty: the card cannot be published until they are filled. */
+  missingRequired: readonly string[];
+  /** Fields whose value was dropped because it no longer fits the field's type. */
+  invalid: readonly string[];
+}
+
+function parseTemplate(template: CardRecord["template"]) {
+  const fields = fieldsSchema.safeParse(template.fields);
+  const brand = brandSchema.safeParse(template.brand);
+  const qr = qrSchema.safeParse(template.qr);
+  const wallet = walletSchema.safeParse(template.wallet);
+  if (!fields.success || !brand.success || !qr.success || !wallet.success) return null;
+  return { fields: fields.data, brand: brand.data, qr: qr.data, wallet: wallet.data };
+}
+
+/**
+ * The card as it would look, whatever its status: the holder's own preview.
+ * Null when there is no holder or the stored template no longer parses.
+ */
+export function resolveRecord(record: CardRecord, locale: Locale): ResolvedRecord | null {
   const { user } = record;
   const profile = user?.profile;
   if (!user || !profile || !record.userId) return null;
-
-  const visible = isPubliclyVisible({
-    status: record.status,
-    publishConsentAt: record.publishConsentAt,
-    userId: record.userId,
-    holderActive: user.status === "ACTIVE" && user.deletedAt === null,
-  });
-  if (!visible) return null;
-
-  const fields = fieldsSchema.safeParse(record.template.fields);
-  const brand = brandSchema.safeParse(record.template.brand);
-  const qr = qrSchema.safeParse(record.template.qr);
-  if (!fields.success || !brand.success || !qr.success) return null;
+  const template = parseTemplate(record.template);
+  if (!template) return null;
 
   const resolved = resolveCard({
     source: {
@@ -95,23 +108,40 @@ export function toPublicCard(record: CardRecord, locale: Locale): PublicCard | n
       department: profile.department,
       location: profile.location,
     },
-    fields: fields.data,
+    fields: template.fields,
     overrides: parseOverrides(record.overrides),
     locale,
   });
-  if (resolved.missingRequired.length > 0) return null;
-
   const privacy: CardPrivacy = { showMobilePhone: profile.showMobilePhone };
   return {
-    id: record.id,
-    slug: record.slug,
-    ownerId: record.userId,
-    names: { firstName: profile.firstName, lastName: profile.lastName },
-    fields: publicFields(resolved.fields, privacy),
-    privacy,
-    brand: brand.data,
-    qr: qr.data,
-    photoKey: profile.photoKey,
-    revision: record.updatedAt,
+    card: {
+      id: record.id,
+      slug: record.slug,
+      ownerId: record.userId,
+      names: { firstName: profile.firstName, lastName: profile.lastName },
+      fields: publicFields(resolved.fields, privacy),
+      privacy,
+      brand: template.brand,
+      qr: template.qr,
+      wallet: template.wallet,
+      photoKey: profile.photoKey,
+      revision: record.updatedAt,
+    },
+    missingRequired: resolved.missingRequired,
+    invalid: resolved.invalid,
   };
+}
+
+/** The card at `/c/{slug}` as the public may see it, or null if it is hidden. */
+export function toPublicCard(record: CardRecord, locale: Locale): PublicCard | null {
+  const { user } = record;
+  const visible = isPubliclyVisible({
+    status: record.status,
+    publishConsentAt: record.publishConsentAt,
+    userId: record.userId,
+    holderActive: user?.status === "ACTIVE" && user.deletedAt === null,
+  });
+  if (!visible) return null;
+  const resolved = resolveRecord(record, locale);
+  return resolved && resolved.missingRequired.length === 0 ? resolved.card : null;
 }

@@ -77,19 +77,21 @@ export default async function CardPage(props: CardPageProps) {
     getTranslations({ locale, namespace: "app" }),
   ]);
   return (
-    <PublicCardView
-      card={card}
-      locale={locale}
-      isOwner={viewer?.id === card.ownerId}
-      labels={{
-        saveContact: t("saveContact"),
-        language: t("language"),
-        ownerNotice: t("ownerNotice"),
-        qrPng: t("qrPng"),
-        qrSvg: t("qrSvg"),
-        walletSoon: t("walletSoon"),
-        company: app("company"),
-      }}
-    />
+    <main>
+      <PublicCardView
+        card={card}
+        locale={locale}
+        isOwner={viewer?.id === card.ownerId}
+        labels={{
+          saveContact: t("saveContact"),
+          language: t("language"),
+          ownerNotice: t("ownerNotice"),
+          qrPng: t("qrPng"),
+          qrSvg: t("qrSvg"),
+          walletSoon: t("walletSoon"),
+          company: app("company"),
+        }}
+      />
+    </main>
   );
 }

@@ -14,7 +14,7 @@ const CARD_SELECT = {
   userId: true,
   updatedAt: true,
   overrides: true,
-  template: { select: { brand: true, fields: true, qr: true } },
+  template: { select: { brand: true, fields: true, qr: true, wallet: true } },
   user: {
     select: {
       email: true,
@@ -41,6 +41,11 @@ const CARD_SELECT = {
 async function findCardRecord(slug: string): Promise<CardRecord | null> {
   if (!isCardSlug(slug)) return null;
   return db.businessCard.findUnique({ where: { slug }, select: CARD_SELECT });
+}
+
+/** The signed-in employee's own card, whatever its status. */
+export async function findOwnCardRecord(userId: string): Promise<CardRecord | null> {
+  return db.businessCard.findUnique({ where: { userId }, select: CARD_SELECT });
 }
 
 /** The card at `/c/{slug}` if the public may see it, else null. */

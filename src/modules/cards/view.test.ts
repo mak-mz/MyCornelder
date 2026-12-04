@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { DEFAULT_CARD_TEMPLATE } from "./defaults";
-import { type CardRecord, toPublicCard } from "./view";
+import { type CardRecord, resolveRecord, toPublicCard } from "./view";
 
 const record: CardRecord = {
   id: "card_1",
@@ -14,6 +14,7 @@ const record: CardRecord = {
     brand: DEFAULT_CARD_TEMPLATE.brand,
     fields: DEFAULT_CARD_TEMPLATE.fields,
     qr: DEFAULT_CARD_TEMPLATE.qr,
+    wallet: DEFAULT_CARD_TEMPLATE.wallet,
   },
   user: {
     email: "a.machava@cornelder.co.mz",
@@ -115,5 +116,37 @@ describe("toPublicCard", () => {
     const card = toPublicCard({ ...record, overrides: { linkedin: 42 } }, "pt");
     expect(card?.fields.map((field) => field.key)).not.toContain("linkedin");
     expect(toPublicCard({ ...record, overrides: null }, "pt")).not.toBeNull();
+  });
+});
+
+describe("resolveRecord", () => {
+  it("builds the card whatever its status, for the holder's own preview", () => {
+    const draft = resolveRecord(
+      { ...record, status: "DRAFT", publishConsentAt: null },
+      "pt",
+    );
+    expect(draft?.card.slug).toBe("ana-machava");
+    expect(draft?.missingRequired).toEqual([]);
+  });
+
+  it("carries the wallet colours for the pass preview", () => {
+    expect(resolveRecord(record, "pt")?.card.wallet.apple.backgroundColor).toBe(
+      "#2E2E6F",
+    );
+  });
+
+  it("reports required fields left empty instead of hiding the card", () => {
+    const nameless = {
+      ...record,
+      user: { ...record.user!, profile: { ...record.user!.profile!, displayName: " " } },
+    };
+    expect(resolveRecord(nameless, "pt")?.missingRequired).toEqual(["displayName"]);
+  });
+
+  it("is null when there is no holder or the template does not parse", () => {
+    expect(resolveRecord({ ...record, userId: null, user: null }, "pt")).toBeNull();
+    expect(
+      resolveRecord({ ...record, template: { ...record.template, wallet: {} } }, "pt"),
+    ).toBeNull();
   });
 });

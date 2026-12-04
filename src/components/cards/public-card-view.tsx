@@ -25,6 +25,8 @@ interface PublicCardViewProps {
   locale: Locale;
   labels: PublicCardLabels;
   isOwner: boolean;
+  /** Off in the holder's preview, where the switch would leave the page. */
+  showLanguageSwitch?: boolean;
 }
 
 /** Shown in the header rather than in the list below. */
@@ -154,7 +156,13 @@ function LanguageSwitch({ locale, label }: LanguageSwitchProps) {
 }
 
 /** The public business card, in the colours of its template. */
-export function PublicCardView({ card, locale, labels, isOwner }: PublicCardViewProps) {
+export function PublicCardView({
+  card,
+  locale,
+  labels,
+  isOwner,
+  showLanguageSwitch = true,
+}: PublicCardViewProps) {
   const { brand } = card;
   const name = headerValue(card, "profile.displayName") ?? card.names.firstName;
   const title = headerValue(card, "profile.jobTitle");
@@ -169,7 +177,7 @@ export function PublicCardView({ card, locale, labels, isOwner }: PublicCardView
     : null;
 
   return (
-    <main
+    <div
       className="mx-auto w-full max-w-md px-4 py-6 sm:py-10"
       style={
         brand.font === "fira-sans" ? { fontFamily: "var(--font-fira-sans)" } : undefined
@@ -194,7 +202,9 @@ export function PublicCardView({ card, locale, labels, isOwner }: PublicCardView
               height={36}
               priority
             />
-            <LanguageSwitch locale={locale} label={labels.language} />
+            {showLanguageSwitch ? (
+              <LanguageSwitch locale={locale} label={labels.language} />
+            ) : null}
           </div>
         </header>
         <div style={{ backgroundColor: brand.accentColor }} className="h-1" />
@@ -233,6 +243,6 @@ export function PublicCardView({ card, locale, labels, isOwner }: PublicCardView
       {isOwner ? <OwnerBar card={card} labels={labels} /> : null}
 
       <p className="text-muted-foreground mt-6 text-center text-xs">{labels.company}</p>
-    </main>
+    </div>
   );
 }

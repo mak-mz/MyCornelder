@@ -2759,5 +2759,85 @@
     "qrPng": "QR (PNG)",
     "qrSvg": "QR para impressão (SVG)",
     "walletSoon": "Apple Wallet e Google Wallet chegam numa próxima versão."
+  },
+  "myCard": {
+    "title": "O meu cartão",
+    "description": "Veja, complete e publique o seu cartão de visita digital.",
+    "tabs": {
+      "label": "Secções do perfil",
+      "profile": "Perfil",
+      "card": "Cartão de visita"
+    },
+    "noCardTitle": "Ainda não tem cartão",
+    "noCardDescription": "Os cartões são emitidos pelos Recursos Humanos ou pela Comunicação. Peça-lhes o seu.",
+    "status": {
+      "label": "Estado",
+      "DRAFT": "Rascunho",
+      "ACTIVE": "Activo",
+      "SUSPENDED": "Suspenso",
+      "REVOKED": "Revogado"
+    },
+    "visibility": {
+      "public": "Publicado: quem tiver o link ou o QR vê o seu cartão.",
+      "hidden": "Não publicado: o seu cartão não está visível fora da intranet."
+    },
+    "consent": {
+      "title": "Publicação",
+      "body": "Ao publicar, qualquer pessoa com o link ou o QR vê o seu nome, cargo, contactos e fotografia, tal como na pré-visualização. Pode retirar o consentimento a qualquer momento.",
+      "confirm": "Compreendo e autorizo a publicação do meu cartão.",
+      "publish": "Publicar o meu cartão",
+      "withdraw": "Retirar consentimento",
+      "since": "Consentimento dado em {date}.",
+      "published": "Cartão publicado.",
+      "withdrawn": "Consentimento retirado. O cartão deixou de estar visível.",
+      "locked": "Este cartão foi suspenso ou revogado e não pode ser publicado. Fale com os Recursos Humanos."
+    },
+    "edit": {
+      "title": "Campos que pode preencher",
+      "description": "Os restantes dados vêm do seu perfil e da sua direcção.",
+      "profileLink": "Alterar telefone, fotografia ou privacidade no perfil",
+      "save": "Guardar",
+      "saved": "Cartão actualizado.",
+      "none": "O modelo do seu cartão não tem campos para preencher."
+    },
+    "fieldErrors": {
+      "required": "Campo obrigatório.",
+      "too_long": "Texto demasiado longo.",
+      "invalid_chars": "Contém caracteres não permitidos.",
+      "invalid_phone": "Número de telefone inválido.",
+      "invalid_email": "Endereço de e-mail inválido.",
+      "invalid_url": "Use um endereço que comece por https://.",
+      "invalid_overrides": "Dados inválidos."
+    },
+    "preview": {
+      "title": "Pré-visualização",
+      "web": "Página",
+      "wallet": "Carteira",
+      "missing": "Faltam campos obrigatórios: {fields}.",
+      "mode": "Tipo de pré-visualização"
+    },
+    "share": {
+      "title": "Partilhar",
+      "copyLink": "Copiar link",
+      "copySignature": "Copiar assinatura de e-mail",
+      "copied": "Copiado",
+      "copyFailed": "Não foi possível copiar",
+      "signatureLink": "O meu cartão digital",
+      "qrPng": "QR (PNG)",
+      "qrSvg": "QR para impressão (SVG)",
+      "appleWallet": "Adicionar à Apple Wallet",
+      "googleWallet": "Adicionar à Google Wallet",
+      "walletSoon": "Disponível numa próxima versão.",
+      "publishFirst": "Publique o cartão para o partilhar."
+    },
+    "errors": {
+      "disabled": "Os cartões de visita não estão activos.",
+      "noCard": "Ainda não tem cartão.",
+      "invalid": "Verifique os campos assinalados.",
+      "generic": "Não foi possível guardar. Tente novamente.",
+      "missing_required": "Preencha os campos obrigatórios antes de publicar.",
+      "not_publishable": "Este cartão foi suspenso ou revogado. Fale com os Recursos Humanos.",
+      "changed": "O cartão foi alterado entretanto. Recarregue a página e tente de novo."
+    }
   }
 }

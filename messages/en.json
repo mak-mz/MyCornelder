@@ -2759,5 +2759,85 @@
     "qrPng": "QR (PNG)",
     "qrSvg": "QR for print (SVG)",
     "walletSoon": "Apple Wallet and Google Wallet are coming in a later release."
+  },
+  "myCard": {
+    "title": "My card",
+    "description": "Preview, complete and publish your digital business card.",
+    "tabs": {
+      "label": "Profile sections",
+      "profile": "Profile",
+      "card": "Business card"
+    },
+    "noCardTitle": "You don't have a card yet",
+    "noCardDescription": "Cards are issued by Human Resources or Communications. Ask them for yours.",
+    "status": {
+      "label": "Status",
+      "DRAFT": "Draft",
+      "ACTIVE": "Active",
+      "SUSPENDED": "Suspended",
+      "REVOKED": "Revoked"
+    },
+    "visibility": {
+      "public": "Published: anyone with the link or QR code sees your card.",
+      "hidden": "Not published: your card is not visible outside the intranet."
+    },
+    "consent": {
+      "title": "Publishing",
+      "body": "Once published, anyone with the link or QR code sees your name, job title, contact details and photo, as in the preview. You can withdraw consent at any time.",
+      "confirm": "I understand and agree to publish my card.",
+      "publish": "Publish my card",
+      "withdraw": "Withdraw consent",
+      "since": "Consent given on {date}.",
+      "published": "Card published.",
+      "withdrawn": "Consent withdrawn. Your card is no longer visible.",
+      "locked": "This card was suspended or revoked and cannot be published. Please contact Human Resources."
+    },
+    "edit": {
+      "title": "Fields you can fill in",
+      "description": "Everything else comes from your profile and your department.",
+      "profileLink": "Change phone, photo or privacy in your profile",
+      "save": "Save",
+      "saved": "Card updated.",
+      "none": "Your card's template has no fields for you to fill in."
+    },
+    "fieldErrors": {
+      "required": "Required.",
+      "too_long": "Too long.",
+      "invalid_chars": "Contains characters that are not allowed.",
+      "invalid_phone": "Not a valid phone number.",
+      "invalid_email": "Not a valid email address.",
+      "invalid_url": "Use an address starting with https://.",
+      "invalid_overrides": "Invalid data."
+    },
+    "preview": {
+      "title": "Preview",
+      "web": "Page",
+      "wallet": "Wallet",
+      "missing": "Required fields missing: {fields}.",
+      "mode": "Preview type"
+    },
+    "share": {
+      "title": "Share",
+      "copyLink": "Copy link",
+      "copySignature": "Copy email signature",
+      "copied": "Copied",
+      "copyFailed": "Could not copy",
+      "signatureLink": "My digital card",
+      "qrPng": "QR (PNG)",
+      "qrSvg": "QR for print (SVG)",
+      "appleWallet": "Add to Apple Wallet",
+      "googleWallet": "Add to Google Wallet",
+      "walletSoon": "Coming in a later release.",
+      "publishFirst": "Publish your card to share it."
+    },
+    "errors": {
+      "disabled": "Business cards are not switched on.",
+      "noCard": "You don't have a card yet.",
+      "invalid": "Check the highlighted fields.",
+      "generic": "Could not save. Please try again.",
+      "missing_required": "Fill in the required fields before publishing.",
+      "not_publishable": "This card was suspended or revoked. Contact Human Resources.",
+      "changed": "The card changed in the meantime. Reload the page and try again."
+    }
   }
 }
