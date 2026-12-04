@@ -80,8 +80,12 @@ const localisedText = (max: number) =>
     en: z.string().trim().min(1).max(max),
   });
 
-/** Line breaks and other control characters would inject vCard and pass properties. */
-const CONTROL_CHARS = /[\u0000-\u001F\u007F\u2028\u2029]/;
+/**
+ * Characters never allowed in a card value: control characters (C0, DEL, C1),
+ * which would inject vCard and pass properties, and format characters (bidi
+ * overrides, zero-width), which could spoof a name on the public page.
+ */
+export const UNSAFE_CHARS = /[\p{Cc}\p{Cf}\u2028\u2029]/u;
 const PHONE = /^\+?[0-9 ()-]{6,20}$/;
 const EMAIL = z.email();
 
@@ -105,9 +109,9 @@ const TYPE_CHECKS: Readonly<Record<FieldType, (value: string) => string | null>>
 };
 
 /** Validates a trimmed value for a field type. An empty string passes here (it clears the value). */
-function valueError(type: FieldType, value: string): string | null {
-  if (value.length > MAX_VALUE_LENGTH) return "too_long";
-  if (CONTROL_CHARS.test(value)) return "invalid_chars";
+export function valueError(type: FieldType, value: string): string | null {
+  if ([...value].length > MAX_VALUE_LENGTH) return "too_long";
+  if (UNSAFE_CHARS.test(value)) return "invalid_chars";
   if (value === "") return null;
   return TYPE_CHECKS[type](value);
 }
@@ -170,12 +174,22 @@ export const fieldsSchema = z
   .array(fieldDefSchema)
   .max(MAX_FIELDS)
   .superRefine((fields, ctx) => {
-    const seen = new Set<string>();
+    const seenKeys = new Set<string>();
+    const seenSources = new Set<FieldSource>();
     fields.forEach((field, index) => {
-      if (seen.has(field.key)) {
+      if (seenKeys.has(field.key)) {
         ctx.addIssue({ code: "custom", message: "duplicate_key", path: [index, "key"] });
       }
-      seen.add(field.key);
+      // Each profile, account or organisation value appears once; vCard and passes map it to one property.
+      if (field.source !== "custom" && seenSources.has(field.source)) {
+        ctx.addIssue({
+          code: "custom",
+          message: "duplicate_source",
+          path: [index, "source"],
+        });
+      }
+      seenKeys.add(field.key);
+      seenSources.add(field.source);
     });
   });
 
@@ -300,8 +314,14 @@ export function mergeOverrides({
   const savedValues = saved.success ? saved.data : {};
 
   const custom = fields.filter((field) => field.source === "custom");
+  // Saved values survive only while their field is editable and they still fit its type.
   const kept = custom
-    .filter((field) => Object.hasOwn(savedValues, field.key))
+    .filter(
+      (field) =>
+        field.edit !== "locked" &&
+        Object.hasOwn(savedValues, field.key) &&
+        valueError(field.type, savedValues[field.key]) === null,
+    )
     .map((field) => [field.key, savedValues[field.key]] as const);
 
   const updates = custom

@@ -5,7 +5,7 @@ same sign-in, roles, database, audit log and design system. Each employee gets
 one card. It is shared as an Apple Wallet pass, a Google Wallet pass, a QR code
 and an optional NFC card, all of which open one public card page.
 
-Status: **Phase 1 done** (branch `feat/cdm-cards-phase1`), Phases 2–10 to do. Target: about 8 weeks with 2 developers and a
+Status: **Phases 1–2 done** (branch `feat/cdm-cards-phase1`), Phases 3–10 to do. Target: about 8 weeks with 2 developers and a
 part-time designer. Proposal and options: see the "Cornelder Digital Cards" page.
 
 ## Principles
@@ -197,16 +197,20 @@ GOOGLE_WALLET_SERVICE_ACCOUNT_JSON   base64
 
 ### Phase 2: Card logic (weeks 2–3)
 
-- [ ] `resolve.ts`: `resolveCard(profile, user, template, overrides, locale)` →
-      a flat, ordered list of `{ key, label, value, show }`. Overrides apply only
-      to `employee`/`admin` fields; `locked` fields always come from the profile.
-- [ ] `privacy.ts`: `publicFields(resolved, privacy)` drops fields tied to a
-      privacy flag that is off (for example `showMobilePhone`). The public view
-      never uses `directory:view_private_fields`.
-- [ ] `vcard.ts`: vCard 4.0 (and 3.0 for older Android), UTF-8, escaped,
-      with the photo embedded as base64 JPEG.
-- [ ] Tests first for every function, including Portuguese accents, empty
-      fields, a removed department and a suspended card.
+- [x] `resolve.ts`: `resolveCard({ source, fields, overrides, locale })` → ordered
+      `{ key, label, value, type, source, privacy, show }` plus `missingRequired`
+      and `invalid`. Only editable custom fields take overrides; every value is
+      cleaned (control, bidi and zero-width characters stripped, capped at 200
+      code points) and re-checked against its field type, so a field retyped
+      after a save never turns old text into a link.
+- [x] `privacy.ts`: `publicFields` drops fields whose privacy flag is off;
+      `fieldsFor` picks a surface; `isPubliclyVisible` requires ACTIVE, consent,
+      and an existing, active holder. `directory:view_private_fields` never applies.
+- [x] `vcard.ts`: vCard 3.0 by default (Outlook), 4.0 on request; applies the
+      privacy flags itself; escaped, folded at 75 octets; FN required; https-only
+      SOURCE; photo capped at about 150 KB; REV from the card's last change.
+- [x] Tests first for every function (accents, empty fields, no department,
+      suspended card, injection, emoji at the length cap).
 
 ### Phase 3: Public card, vCard, photo, QR (weeks 3–4)
 
@@ -216,7 +220,14 @@ GOOGLE_WALLET_SERVICE_ACCOUNT_JSON   base64
       `globals.css`), "Save contact" button, and an "Add to Wallet" button only
       for the card owner. Returns 404 (not 403) for DRAFT, SUSPENDED and REVOKED
       cards and for unknown slugs, so it reveals nothing.
-- [ ] `/c/[slug]/vcard`: `text/vcard` download.
+- [ ] `/c/[slug]/vcard`: `text/vcard; charset=utf-8` download (test a name like
+      "João Nhaúca" in Outlook), `filename` from `vcardFileName` (ASCII), photo
+      converted from the stored WebP to a JPEG of at most about 150 KB.
+- [ ] Unknown and hidden cards get the same 404 body and headers; the page,
+      vCard and photo send `Cache-Control: no-store` (or a short TTL) so a
+      withdrawn card stops serving at once.
+- [ ] Render `url` fields as links only after the https check (already done by
+      `resolveCard`; keep it if values ever come from elsewhere).
 - [ ] `/c/[slug]/photo`: serves the `ProfilePhoto` WebP (ADR-016) only while the
       card is ACTIVE; `Cache-Control: public, max-age=3600`; versioned by `photoKey`.
 - [ ] Rate-limit all three with `src/lib/rate-limit.ts` (per IP, no storage of the IP).

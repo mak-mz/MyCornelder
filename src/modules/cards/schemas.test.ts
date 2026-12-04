@@ -220,6 +220,21 @@ describe("fieldsSchema source rules", () => {
   });
 });
 
+describe("fieldsSchema duplicate sources", () => {
+  it("rejects the same profile source twice", () => {
+    const twice = [field(), field({ key: "jobTitle2" })];
+    expect(fieldsSchema.safeParse(twice).success).toBe(false);
+  });
+
+  it("allows several custom fields", () => {
+    const customs = [
+      field({ key: "a", source: "custom", edit: "employee" }),
+      field({ key: "b", source: "custom", edit: "employee" }),
+    ];
+    expect(fieldsSchema.safeParse(customs).success).toBe(true);
+  });
+});
+
 describe("media ids", () => {
   it("accept only cuid-shaped ids", () => {
     const brand = {
@@ -367,5 +382,35 @@ describe("mergeOverrides", () => {
     expect(
       mergeOverrides({ raw: { linkedin }, existing, fields, editor: "employee" }).ok,
     ).toBe(false);
+  });
+
+  it("drops saved values of fields that are now locked", () => {
+    const locked = fields.map((f) =>
+      f.key === "slogan"
+        ? { ...f, edit: "locked" as const, defaultValue: "Porto da Beira" }
+        : f,
+    );
+    const result = mergeOverrides({ raw: {}, existing, fields: locked, editor: "admin" });
+    expect(result.ok && "slogan" in result.value).toBe(false);
+  });
+
+  it("drops saved values that no longer fit the field's type", () => {
+    const result = mergeOverrides({
+      raw: {},
+      existing: { ...existing, linkedin: "javascript:alert(1)" },
+      fields,
+      editor: "employee",
+    });
+    expect(result.ok && "linkedin" in result.value).toBe(false);
+  });
+
+  it("rejects bidi and zero-width characters", () => {
+    const result = mergeOverrides({
+      raw: { slogan: "Olá\u202Eabc" },
+      existing,
+      fields,
+      editor: "employee",
+    });
+    expect(result).toEqual({ ok: false, errors: { slogan: "invalid_chars" } });
   });
 });
