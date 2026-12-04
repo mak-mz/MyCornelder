@@ -14,6 +14,8 @@ const serverEnvSchema = z.object({
   // Object storage (Supabase Storage). Optional: uploads are disabled until set.
   SUPABASE_URL: z.string().url().optional(),
   SUPABASE_SERVICE_ROLE_KEY: z.string().min(20).optional(),
+  // Origin printed in card QR codes and vCards; defaults to the request's origin.
+  CARDS_PUBLIC_BASE_URL: z.string().url().optional(),
 });
 
 export type ServerEnv = z.infer<typeof serverEnvSchema>;

@@ -26,3 +26,14 @@ export function contrastRatio(a: string, b: string): number {
   );
   return (light + 0.05) / (dark + 0.05);
 }
+
+const LIGHT_TEXT = "#FFFFFF";
+/** Cornelder Preto, the brand's text colour. */
+const DARK_TEXT = "#1F140F";
+
+/** The text colour, white or Preto, that reads best on `background`. */
+export function readableTextOn(background: string): string {
+  return contrastRatio(LIGHT_TEXT, background) >= contrastRatio(DARK_TEXT, background)
+    ? LIGHT_TEXT
+    : DARK_TEXT;
+}

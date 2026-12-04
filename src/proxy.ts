@@ -6,7 +6,9 @@ import { buildContentSecurityPolicy } from "@/lib/security/csp";
 const { auth } = NextAuth(authConfig);
 
 // /api/media checks access itself: login-page slides are public, the rest need a session.
-const PUBLIC_PATHS = ["/login", "/api/media"];
+// /c is the public business card (CdM Cards); /api/wallet/apple/v1 is called by
+// iPhones, which authenticate with the pass token, not a session.
+const PUBLIC_PATHS = ["/login", "/api/media", "/c", "/api/wallet/apple/v1"];
 
 function isPublicPath(pathname: string): boolean {
   return PUBLIC_PATHS.some(

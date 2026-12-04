@@ -27,7 +27,7 @@ export interface VCardInput {
   fields: readonly ResolvedField[];
   privacy: CardPrivacy;
   organisation: string;
-  /** Public https card URL, written as SOURCE. */
+  /** Public https card URL (http only on localhost), written as SOURCE. */
   cardUrl: string;
   /** Last visible change of the card, written as REV. */
   revision?: Date;
@@ -41,7 +41,9 @@ const MAX_LINE_OCTETS = 75;
 const MAX_PHOTO_BASE64_LENGTH = 200_000;
 const BASE64 = /^[A-Za-z0-9+/]+={0,2}$/;
 const CARD_ID = /^[A-Za-z0-9_-]{1,64}$/;
-const HTTPS_URL = /^https:\/\/[^\s]+$/;
+/** https, or plain http on this machine while developing. */
+const CARD_URL =
+  /^(?:https:\/\/[^\s]+|http:\/\/(?:localhost|127\.0\.0\.1)(?::\d{1,5})?\/[^\s]*)$/;
 const PRODID = "-//Cornelder de Mocambique//CdM Cards//PT";
 
 /** Escapes a TEXT value: backslash, comma, semicolon and line breaks. */
@@ -107,7 +109,7 @@ function hasProperty(field: ResolvedField): boolean {
 
 function assertInput(input: VCardInput): void {
   if (!CARD_ID.test(input.id)) throw new Error("vCard id must be a plain card id.");
-  if (!HTTPS_URL.test(input.cardUrl)) throw new Error("vCard card URL must be https.");
+  if (!CARD_URL.test(input.cardUrl)) throw new Error("vCard card URL must be https.");
   const photo = input.photo?.jpegBase64;
   if (
     photo !== undefined &&

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { cardSlug, randomSlugSuffix, reissueSlug } from "./slug";
+import { cardSlug, isCardSlug, randomSlugSuffix, reissueSlug } from "./slug";
 
 describe("cardSlug", () => {
   it("builds a readable slug from the display name", () => {
@@ -61,5 +61,28 @@ describe("randomSlugSuffix", () => {
     const suffix = randomSlugSuffix();
     expect(suffix).toMatch(/^[a-z2-7]{10}$/);
     expect(randomSlugSuffix()).not.toBe(suffix);
+  });
+});
+
+describe("isCardSlug", () => {
+  it("accepts the slugs this module makes", () => {
+    expect(isCardSlug("ana-machava")).toBe(true);
+    expect(isCardSlug("ana-machava-2")).toBe(true);
+    expect(isCardSlug(cardSlug("João Simões", new Set()))).toBe(true);
+  });
+
+  it("rejects anything else before it reaches the database", () => {
+    for (const slug of [
+      "",
+      "Ana",
+      "../x",
+      "a b",
+      "-a",
+      "a-",
+      "a".repeat(81),
+      "ana%20m",
+    ]) {
+      expect(isCardSlug(slug)).toBe(false);
+    }
   });
 });

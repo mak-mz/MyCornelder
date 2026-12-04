@@ -11,12 +11,18 @@ function isLocale(value: string | undefined): value is Locale {
 }
 
 /**
- * Locale resolution without URL prefixes: a cookie set from the user's
- * preference, falling back to Portuguese (primary interface language).
+ * Locale resolution without URL prefixes: a locale passed explicitly (e.g.
+ * `getTranslations({ locale })` on the public card or in notifications), else
+ * a cookie set from the user's preference, else Portuguese (primary language).
  */
-export default getRequestConfig(async () => {
+async function resolveLocale(explicitLocale: string | undefined): Promise<Locale> {
+  if (isLocale(explicitLocale)) return explicitLocale;
   const cookieLocale = (await cookies()).get(LOCALE_COOKIE)?.value;
-  const locale: Locale = isLocale(cookieLocale) ? cookieLocale : DEFAULT_LOCALE;
+  return isLocale(cookieLocale) ? cookieLocale : DEFAULT_LOCALE;
+}
+
+export default getRequestConfig(async ({ locale: explicitLocale }) => {
+  const locale = await resolveLocale(explicitLocale);
   const messages = (await import(`../../messages/${locale}.json`)).default;
 
   return { locale, messages, timeZone: "Africa/Maputo" };

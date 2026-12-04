@@ -16,6 +16,9 @@ export interface CardTemplateContent {
   qr: CardQr;
 }
 
+/** Written as the vCard ORG. */
+export const CARD_ORGANISATION = "Cornelder de Moçambique";
+
 const ALL = { web: true, vcard: true, appleFront: false, appleBack: true, google: true };
 const FRONT = { ...ALL, appleFront: true, appleBack: false };
 

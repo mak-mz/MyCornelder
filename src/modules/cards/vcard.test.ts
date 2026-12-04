@@ -184,6 +184,16 @@ describe("buildVCard hardening", () => {
     ).toThrow();
   });
 
+  it("accepts plain http only for a local development card URL", () => {
+    const lines = unfolded(
+      buildVCard({ ...card(), cardUrl: "http://localhost:3000/c/ana-machava" }, "3.0"),
+    );
+    expect(lines).toContain("SOURCE:http://localhost:3000/c/ana-machava");
+    expect(() =>
+      buildVCard({ ...card(), cardUrl: "http://localhost.evil.example/c/a" }, "3.0"),
+    ).toThrow();
+  });
+
   it("refuses an oversized or malformed photo", () => {
     expect(() =>
       buildVCard({ ...card(), photo: { jpegBase64: "A".repeat(200_004) } }, "3.0"),

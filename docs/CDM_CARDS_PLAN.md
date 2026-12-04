@@ -5,7 +5,7 @@ same sign-in, roles, database, audit log and design system. Each employee gets
 one card. It is shared as an Apple Wallet pass, a Google Wallet pass, a QR code
 and an optional NFC card, all of which open one public card page.
 
-Status: **Phases 1–2 done** (branch `feat/cdm-cards-phase1`), Phases 3–10 to do. Target: about 8 weeks with 2 developers and a
+Status: **Phases 1–3 done** (branch `feat/cdm-cards-phase1`), Phases 4–10 to do. Target: about 8 weeks with 2 developers and a
 part-time designer. Proposal and options: see the "Cornelder Digital Cards" page.
 
 ## Principles
@@ -214,29 +214,54 @@ GOOGLE_WALLET_SERVICE_ACCOUNT_JSON   base64
 
 ### Phase 3: Public card, vCard, photo, QR (weeks 3–4)
 
-- [ ] `src/proxy.ts`: add `/c` and `/api/wallet/apple/v1` to `PUBLIC_PATHS`.
+- [x] `src/proxy.ts`: add `/c` and `/api/wallet/apple/v1` to `PUBLIC_PATHS`.
       Keep the CSP nonce on public pages.
-- [ ] `/c/[slug]`: server-rendered, PT/EN switch, Cornelder look (tokens from
-      `globals.css`), "Save contact" button, and an "Add to Wallet" button only
-      for the card owner. Returns 404 (not 403) for DRAFT, SUSPENDED and REVOKED
+- [x] `/c/[slug]`: server-rendered, PT/EN switch, Cornelder look (tokens from
+      `globals.css`), "Save contact" button, and an owner-only bar (QR downloads
+      now; the "Add to Wallet" buttons arrive with Phases 5–6). Returns 404 (not 403) for DRAFT, SUSPENDED and REVOKED
       cards and for unknown slugs, so it reveals nothing.
-- [ ] `/c/[slug]/vcard`: `text/vcard; charset=utf-8` download (test a name like
+- [x] `/c/[slug]/vcard`: `text/vcard; charset=utf-8` download (test a name like
       "João Nhaúca" in Outlook), `filename` from `vcardFileName` (ASCII), photo
       converted from the stored WebP to a JPEG of at most about 150 KB.
-- [ ] Unknown and hidden cards get the same 404 body and headers; the page,
+- [x] Unknown and hidden cards get the same 404 body and headers; the page,
       vCard and photo send `Cache-Control: no-store` (or a short TTL) so a
       withdrawn card stops serving at once.
-- [ ] Render `url` fields as links only after the https check (already done by
+- [x] Render `url` fields as links only after the https check (already done by
       `resolveCard`; keep it if values ever come from elsewhere).
-- [ ] `/c/[slug]/photo`: serves the `ProfilePhoto` WebP (ADR-016) only while the
+- [x] `/c/[slug]/photo`: serves the `ProfilePhoto` WebP (ADR-016) only while the
       card is ACTIVE; `Cache-Control: public, max-age=3600`; versioned by `photoKey`.
-- [ ] Rate-limit all three with `src/lib/rate-limit.ts` (per IP, no storage of the IP).
-- [ ] `qr.ts` and `/api/cards/[slug]/qr.svg|png`: encodes
+- [x] Rate-limit all three with `src/lib/rate-limit.ts` (per IP, no storage of the IP).
+- [x] `qr.ts` and `/api/cards/[slug]/qr.svg|png`: encodes
       `${CARDS_PUBLIC_BASE_URL}/c/${slug}?s=qr`, brand colours, centre logo, error
       correction H when a logo is used. Owner or `cards:issue` only.
-- [ ] `noindex` on public pages; no listing or search of cards.
-- [ ] Tests: route handlers (status codes per card status). Playwright: the scan
+- [x] `noindex` on public pages; no listing or search of cards.
+- [x] Tests: route handlers (status codes per card status). Playwright: the scan
       URL opens the card and downloads a valid vCard.
+
+Notes from the build:
+
+- The handlers live in `src/modules/cards/public-routes.ts` with their I/O
+  passed in (`route-deps.ts` wires them), so status codes per card status are
+  unit-tested without a database. `view.ts` re-parses the stored template JSON
+  before anything reaches a public surface.
+- The photo is served as `private, no-cache` rather than public for an hour, so
+  a withdrawn card's photo stops showing at once and no CDN keeps it.
+- Rate limit: 60 requests a minute per client across the page, vCard and photo,
+  keyed by a hash of the IP (`x-vercel-forwarded-for`, else `x-real-ip`, else
+  the last `x-forwarded-for` hop; the first hops can be forged). With no IP the
+  limit is skipped, since one shared budget would lock every visitor out. It
+  is in memory, so best-effort across serverless instances. A throttled page
+  answers 200 with a message (a page cannot set its status); the vCard and
+  photo answer 429.
+- QR codes and vCards print `CARDS_PUBLIC_BASE_URL`, else `AUTH_URL`, and only
+  then the request's own origin. Render failures are logged and answer 500.
+- The QR frame text (`qr.frameText`) is not drawn yet; it belongs to the print
+  export in Phase 8. Wallet buttons come with Phases 5–6; the owner sees QR
+  downloads and a note for now.
+- `src/i18n/request.ts` now honours a locale passed explicitly to
+  `getTranslations({ locale })`. This also makes the Pulse and Play
+  notifications, which ask for Portuguese, come out in Portuguese whatever the
+  sender's own language.
 
 ### Phase 4: Employee "My card" (week 4)
 

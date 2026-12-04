@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { contrastRatio, relativeLuminance } from "./colour";
+import { contrastRatio, readableTextOn, relativeLuminance } from "./colour";
 
 describe("relativeLuminance", () => {
   it("is 0 for black and 1 for white", () => {
@@ -24,5 +24,13 @@ describe("contrastRatio", () => {
 
   it("accepts lower-case hex", () => {
     expect(contrastRatio("#2e2e6f", "#ffffff")).toBeCloseTo(12.1, 1);
+  });
+});
+
+describe("readableTextOn", () => {
+  it("picks white on dark colours and near-black on light ones", () => {
+    expect(readableTextOn("#2E2E6F")).toBe("#FFFFFF");
+    expect(readableTextOn("#FF9012")).toBe("#1F140F");
+    expect(readableTextOn("#FFFFFF")).toBe("#1F140F");
   });
 });

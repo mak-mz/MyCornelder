@@ -56,6 +56,11 @@ const nextConfig: NextConfig = {
   },
   // Self-contained server bundle for the Dockerfile; Vercel packages the app itself.
   output: process.env.VERCEL ? undefined : "standalone",
+  // The QR routes read the centre logo from disk; bundle it with them.
+  outputFileTracingIncludes: {
+    "/api/cards/*/qr.svg": ["./public/brand/icon.png"],
+    "/api/cards/*/qr.png": ["./public/brand/icon.png"],
+  },
   experimental: {
     // Required for `forbidden()` / `unauthorized()` interrupts used by the DAL.
     authInterrupts: true,
@@ -71,7 +76,14 @@ const nextConfig: NextConfig = {
     },
   },
   async headers() {
-    return [{ source: "/(.*)", headers: securityHeaders }];
+    return [
+      { source: "/(.*)", headers: securityHeaders },
+      // Public business cards: never in search results.
+      {
+        source: "/c/:path*",
+        headers: [{ key: "X-Robots-Tag", value: "noindex, nofollow" }],
+      },
+    ];
   },
 };
 

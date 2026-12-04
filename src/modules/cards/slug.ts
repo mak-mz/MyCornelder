@@ -46,3 +46,10 @@ export function reissueSlug(
   }
   throw new Error("Could not find a free slug for the reissued card.");
 }
+
+const CARD_SLUG = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
+
+/** True for a string shaped like a card slug; routes check this before any query. */
+export function isCardSlug(value: string): boolean {
+  return value.length <= MAX_SLUG_LENGTH && CARD_SLUG.test(value);
+}

@@ -2747,5 +2747,17 @@
       "yours": "A sua escolha · {option}",
       "change": "Mudar a escolha"
     }
+  },
+  "cardPublic": {
+    "metaTitle": "Cartão de {name}",
+    "unavailableTitle": "Cartão indisponível",
+    "unavailableDescription": "Este cartão não existe ou já não está disponível.",
+    "tooManyRequests": "Demasiados pedidos. Tente novamente dentro de um minuto.",
+    "saveContact": "Guardar contacto",
+    "language": "Idioma",
+    "ownerNotice": "Este é o seu cartão. Só você vê esta barra.",
+    "qrPng": "QR (PNG)",
+    "qrSvg": "QR para impressão (SVG)",
+    "walletSoon": "Apple Wallet e Google Wallet chegam numa próxima versão."
   }
 }
