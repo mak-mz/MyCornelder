@@ -1017,6 +1017,10 @@
         "menu": {
           "title": "Dish of the Day",
           "description": "The canteen's weekly menu."
+        },
+        "cards": {
+          "title": "Business cards",
+          "description": "Issue and manage digital business cards."
         }
       }
     },
@@ -2838,6 +2842,98 @@
       "missing_required": "Fill in the required fields before publishing.",
       "not_publishable": "This card was suspended or revoked. Contact Human Resources.",
       "changed": "The card changed in the meantime. Reload the page and try again."
+    }
+  },
+  "adminCards": {
+    "title": "Business cards",
+    "description": "Issue and manage employees' digital cards.",
+    "disabledNotice": "The cards module is switched off in the settings. You can issue and prepare cards; employees see them once it is switched on.",
+    "status": {
+      "DRAFT": "Draft",
+      "ACTIVE": "Active",
+      "SUSPENDED": "Suspended",
+      "REVOKED": "Revoked",
+      "NONE": "No card",
+      "PENDING": "Not yet published"
+    },
+    "overview": {
+      "pendingConsent": "Waiting to be published",
+      "withoutCard": "Employees without a card",
+      "people": "People and cards",
+      "peopleDescription": "Issue, suspend, revoke, reissue and change template.",
+      "qrSheet": "Printable QR sheet",
+      "qrSheetDescription": "QR codes of published cards, ready to print."
+    },
+    "people": {
+      "title": "People and cards",
+      "description": "Active employees and their cards.",
+      "searchPlaceholder": "Name, e-mail or employee number",
+      "allDepartments": "All departments",
+      "allLocations": "All locations",
+      "allStatuses": "All statuses",
+      "filter": "Filter",
+      "columns": {
+        "select": "Select",
+        "person": "Employee",
+        "department": "Department",
+        "template": "Template",
+        "status": "Status",
+        "published": "Published"
+      },
+      "selectAll": "Select everyone without a card on this page",
+      "select": "Select {name}",
+      "issueSelected": "Issue to selected",
+      "issueAll": "Issue to everyone without a card (current filter)",
+      "issueAllConfirm": "Issue cards to everyone without one who matches the filter?",
+      "issued": "{issued, plural, =0 {No cards issued} one {# card issued} other {# cards issued}}.{alreadyHad, plural, =0 {} other { # already had one.}}{noTemplate, plural, =0 {} other { # had no matching template: create a default template.}}{raced, plural, =0 {} other { # were issued by someone else meanwhile; reload the page.}}",
+      "yes": "Yes",
+      "no": "No",
+      "printQr": "Print QR codes",
+      "location": "Location"
+    },
+    "card": {
+      "title": "{name}'s card",
+      "back": "Back to the list",
+      "address": "Address",
+      "template": "Template",
+      "status": "Status",
+      "published": "Published by the employee on {date}",
+      "notPublished": "Not yet published by the employee",
+      "issuedBy": "Issued by {name} on {date}",
+      "detached": "This card was replaced by a reissue and no longer belongs to anyone.",
+      "reissued": "Card reissued. The old address no longer works; the employee needs to publish the new one.",
+      "changeTemplate": "Card template",
+      "saveTemplate": "Change template",
+      "actions": "Actions",
+      "suspend": "Suspend",
+      "restore": "Restore",
+      "revoke": "Revoke",
+      "revokeConfirm": "Revoke {name}'s card? Its address stops working and it cannot be restored, only reissued.",
+      "reissue": "Reissue with a new address",
+      "reissueConfirm": "Reissue {name}'s card? The current address and printed QR codes stop working.",
+      "reissueHint": "Use this if the address was shared where it should not be. The employee gets a new draft card.",
+      "done": "Change saved.",
+      "qr": "QR code",
+      "downloadPng": "Download PNG",
+      "downloadSvg": "Download SVG",
+      "qrAlt": "QR code for {name}'s card",
+      "reissueSuspended": "To reissue a suspended card, restore or revoke it first."
+    },
+    "qrSheet": {
+      "title": "QR code sheet",
+      "description": "Published cards matching the filter. Print from the browser.",
+      "print": "Print",
+      "empty": "No published card matches the filter."
+    },
+    "errors": {
+      "generic": "That could not be completed. Please try again.",
+      "noneSelected": "Select at least one person.",
+      "tooMany": "That is more than {max} people. Filter by department or location.",
+      "notFound": "Card not found.",
+      "templateNotFound": "Template not found or archived.",
+      "invalidTransition": "That change is not possible in the card's current status.",
+      "changed": "The card changed in the meantime. Reload the page and try again.",
+      "suspendedReissue": "A suspended card cannot be reissued. Restore or revoke it first."
     }
   }
 }

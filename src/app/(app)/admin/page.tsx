@@ -5,6 +5,7 @@ import {
   CalendarDays,
   ClipboardCheck,
   FileText,
+  IdCard,
   Images,
   KeyRound,
   type LucideIcon,
@@ -80,6 +81,12 @@ const LINKS: AdminLink[] = [
     href: "/admin/menu",
     icon: UtensilsCrossed,
     permissions: ["menu:manage"],
+  },
+  {
+    key: "cards",
+    href: "/admin/cards",
+    icon: IdCard,
+    permissions: ["cards:issue"],
   },
   {
     key: "audit",

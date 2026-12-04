@@ -1017,6 +1017,10 @@
         "menu": {
           "title": "Prato do Dia",
           "description": "Menu semanal do refeitório."
+        },
+        "cards": {
+          "title": "Cartões de visita",
+          "description": "Emitir e gerir os cartões digitais."
         }
       }
     },
@@ -2838,6 +2842,98 @@
       "missing_required": "Preencha os campos obrigatórios antes de publicar.",
       "not_publishable": "Este cartão foi suspenso ou revogado. Fale com os Recursos Humanos.",
       "changed": "O cartão foi alterado entretanto. Recarregue a página e tente de novo."
+    }
+  },
+  "adminCards": {
+    "title": "Cartões de visita",
+    "description": "Emitir e gerir os cartões digitais dos colaboradores.",
+    "disabledNotice": "O módulo de cartões está desligado nas definições. Pode emitir e preparar cartões; os colaboradores só os vêem quando for ligado.",
+    "status": {
+      "DRAFT": "Rascunho",
+      "ACTIVE": "Activo",
+      "SUSPENDED": "Suspenso",
+      "REVOKED": "Revogado",
+      "NONE": "Sem cartão",
+      "PENDING": "Por publicar"
+    },
+    "overview": {
+      "pendingConsent": "À espera de publicação",
+      "withoutCard": "Colaboradores sem cartão",
+      "people": "Pessoas e cartões",
+      "peopleDescription": "Emitir, suspender, revogar, reemitir e mudar de modelo.",
+      "qrSheet": "Folha de QR para imprimir",
+      "qrSheetDescription": "Os QR dos cartões publicados, prontos a imprimir."
+    },
+    "people": {
+      "title": "Pessoas e cartões",
+      "description": "Colaboradores activos e os seus cartões.",
+      "searchPlaceholder": "Nome, e-mail ou n.º de colaborador",
+      "allDepartments": "Todos os departamentos",
+      "allLocations": "Todos os locais",
+      "allStatuses": "Todos os estados",
+      "filter": "Filtrar",
+      "columns": {
+        "select": "Seleccionar",
+        "person": "Colaborador",
+        "department": "Departamento",
+        "template": "Modelo",
+        "status": "Estado",
+        "published": "Publicado"
+      },
+      "selectAll": "Seleccionar todos sem cartão nesta página",
+      "select": "Seleccionar {name}",
+      "issueSelected": "Emitir aos seleccionados",
+      "issueAll": "Emitir a todos sem cartão (filtro actual)",
+      "issueAllConfirm": "Emitir cartões a todas as pessoas sem cartão que correspondem ao filtro?",
+      "issued": "{issued, plural, =0 {Nenhum cartão emitido} one {# cartão emitido} other {# cartões emitidos}}.{alreadyHad, plural, =0 {} one { # já tinha cartão.} other { # já tinham cartão.}}{noTemplate, plural, =0 {} one { # sem modelo aplicável: crie um modelo padrão.} other { # sem modelo aplicável: crie um modelo padrão.}}{raced, plural, =0 {} other { # emitidos entretanto por outra pessoa; recarregue a página.}}",
+      "yes": "Sim",
+      "no": "Não",
+      "printQr": "Imprimir QR",
+      "location": "Local"
+    },
+    "card": {
+      "title": "Cartão de {name}",
+      "back": "Voltar à lista",
+      "address": "Endereço",
+      "template": "Modelo",
+      "status": "Estado",
+      "published": "Publicado pelo colaborador em {date}",
+      "notPublished": "Ainda não publicado pelo colaborador",
+      "issuedBy": "Emitido por {name} em {date}",
+      "detached": "Este cartão foi substituído por uma reemissão e já não pertence a ninguém.",
+      "reissued": "Cartão reemitido. O endereço antigo deixou de funcionar; o colaborador tem de publicar o novo.",
+      "changeTemplate": "Modelo do cartão",
+      "saveTemplate": "Mudar de modelo",
+      "actions": "Acções",
+      "suspend": "Suspender",
+      "restore": "Reactivar",
+      "revoke": "Revogar",
+      "revokeConfirm": "Revogar o cartão de {name}? O endereço deixa de funcionar e o cartão não pode ser reactivado, só reemitido.",
+      "reissue": "Reemitir com novo endereço",
+      "reissueConfirm": "Reemitir o cartão de {name}? O endereço actual e os QR impressos deixam de funcionar.",
+      "reissueHint": "Use se o endereço foi partilhado indevidamente. O colaborador recebe um cartão novo em rascunho.",
+      "done": "Alteração guardada.",
+      "qr": "Código QR",
+      "downloadPng": "Descarregar PNG",
+      "downloadSvg": "Descarregar SVG",
+      "qrAlt": "Código QR do cartão de {name}",
+      "reissueSuspended": "Para reemitir um cartão suspenso, reactive-o ou revogue-o primeiro."
+    },
+    "qrSheet": {
+      "title": "Folha de códigos QR",
+      "description": "Cartões publicados que correspondem ao filtro. Imprima com o navegador.",
+      "print": "Imprimir",
+      "empty": "Nenhum cartão publicado corresponde ao filtro."
+    },
+    "errors": {
+      "generic": "Não foi possível concluir. Tente novamente.",
+      "noneSelected": "Seleccione pelo menos uma pessoa.",
+      "tooMany": "São mais de {max} pessoas. Filtre por departamento ou local.",
+      "notFound": "Cartão não encontrado.",
+      "templateNotFound": "Modelo não encontrado ou arquivado.",
+      "invalidTransition": "Esta alteração não é possível no estado actual do cartão.",
+      "changed": "O cartão foi alterado entretanto. Recarregue a página e tente de novo.",
+      "suspendedReissue": "Um cartão suspenso não pode ser reemitido. Reactive-o ou revogue-o primeiro."
     }
   }
 }

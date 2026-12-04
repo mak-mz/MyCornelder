@@ -2,6 +2,7 @@ import "server-only";
 import { createHash } from "node:crypto";
 import { readFile } from "node:fs/promises";
 import path from "node:path";
+import { headers } from "next/headers";
 import { getCurrentUser } from "@/lib/auth/principal";
 import { getEnv } from "@/lib/env";
 import { logger } from "@/lib/logger";
@@ -53,6 +54,17 @@ export function cardsBaseUrl(requestOrigin: string): string {
 
 const logError: LogError = (message, error, context) =>
   logger.error(message, error, context);
+
+/**
+ * `cardsBaseUrl` for a page, where there is no Request: the origin comes
+ * from the request headers, used only when no base URL is configured.
+ */
+export async function pageCardsBaseUrl(): Promise<string> {
+  const list = await headers();
+  const host = list.get("x-forwarded-host") ?? list.get("host") ?? "localhost:3000";
+  const proto = list.get("x-forwarded-proto") ?? "http";
+  return cardsBaseUrl(`${proto}://${host}`);
+}
 
 export const cardsEnabled = (): Promise<boolean> => getBooleanSetting("cards.enabled");
 

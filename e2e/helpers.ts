@@ -1,4 +1,4 @@
-import { type Page, test as base, expect } from "@playwright/test";
+import { type Browser, type Page, test as base, expect } from "@playwright/test";
 
 /** Shared constants for the e2e suite (not a test file). */
 export const ADMIN_STORAGE_STATE = "playwright/.auth/admin.json";
@@ -42,6 +42,25 @@ export async function passWelcome(page: Page): Promise<void> {
   await expect(welcome).toBeVisible();
   const proceed = welcome.getByRole("button", { name: "Continuar" });
   if (await proceed.isVisible()) await proceed.click();
+}
+
+/** Signs a throw-away employee in, in a fresh browser context of their own. */
+export async function signInAs(
+  browser: Browser,
+  account: { email: string; password: string },
+): Promise<Page> {
+  const context = await browser.newContext({
+    storageState: { cookies: [], origins: [] },
+    locale: "pt-PT",
+    timezoneId: "Africa/Maputo",
+  });
+  const page = await context.newPage();
+  await page.goto("/login");
+  await page.getByLabel("E-mail").fill(account.email);
+  await page.getByLabel("Palavra-passe").fill(account.password);
+  await page.getByRole("button", { name: "Entrar" }).click();
+  await expect(page).toHaveURL("/");
+  return page;
 }
 
 export { expect };

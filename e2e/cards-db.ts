@@ -115,6 +115,35 @@ export async function cardAuditActions(cardId: string): Promise<string[]> {
   });
 }
 
+export interface CardRow {
+  id: string;
+  userId: string | null;
+  slug: string;
+  status: string;
+}
+
+/** A card by id, or the holder's current card by user id. */
+export async function findCard(
+  where: { id: string } | { userId: string },
+): Promise<CardRow | null> {
+  const [column, value] = "id" in where ? ['"id"', where.id] : ['"userId"', where.userId];
+  return withDb(async (client) => {
+    const result = await client.query(
+      `SELECT "id", "userId", "slug", "status" FROM "BusinessCard" WHERE ${column} = $1`,
+      [value],
+    );
+    return (result.rows[0] as CardRow | undefined) ?? null;
+  });
+}
+
+/** Removes cards by id with their audit entries (reissued cards have no holder). */
+export async function removeCards(cardIds: readonly string[]): Promise<void> {
+  await withDb(async (client) => {
+    await client.query(`DELETE FROM "AuditLog" WHERE "entityId" = ANY($1)`, [cardIds]);
+    await client.query(`DELETE FROM "BusinessCard" WHERE "id" = ANY($1)`, [cardIds]);
+  });
+}
+
 /** Removes the card, its audit entries and the employee. */
 export async function removeCardHolder(userId: string): Promise<void> {
   await withDb(async (client) => {

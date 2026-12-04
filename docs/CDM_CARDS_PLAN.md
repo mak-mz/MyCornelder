@@ -5,7 +5,7 @@ same sign-in, roles, database, audit log and design system. Each employee gets
 one card. It is shared as an Apple Wallet pass, a Google Wallet pass, a QR code
 and an optional NFC card, all of which open one public card page.
 
-Status: **Phases 1–4 done** (branch `feat/cdm-cards-phase1`), Phases 5–10 to do. Target: about 8 weeks with 2 developers and a
+Status: **Phases 1–4 and 5a done** (branch `feat/cdm-cards-phase1`), Phases 5b–10 to do. Target: about 8 weeks with 2 developers and a
 part-time designer. Proposal and options: see the "Cornelder Digital Cards" page.
 
 ## Principles
@@ -301,17 +301,63 @@ Notes from the build:
 
 ### Phase 5: Administration (weeks 4–6)
 
-- [ ] `/admin/cards`: overview (issued, active, suspended, pending consent).
-- [ ] `/admin/cards/templates/[id]` template designer: - Brand: logo and images (WebP via `sharp`, as ADR-019), colours with a
-      contrast check, font choice from the approved list, corner style. - Fields: add, remove, reorder, rename (PT/EN), set `edit`, `required`,
-      privacy tie and where each field shows. - Wallet: Apple front/back fields, strip image, foreground/background/label
-      colours; Google card title, hero image, text modules. - QR: colours, logo, frame text. - Side-by-side live preview of web card, Apple pass, Google pass and QR. - Saving bumps `template.version` and re-syncs every card on it (Phase 8).
-- [ ] `/admin/cards/people`: filter by department, location and status; issue,
-      bulk-issue, change template, suspend, revoke, reissue (new slug), download
-      QR sheets for printing.
-- [ ] Automatic template assignment by department or location, with a default.
-- [ ] Tests: designer schema round-trips, bulk issue is idempotent, permission
-      checks on every action.
+Built in two parts: 5a (issuing and managing cards) and 5b (template designer).
+
+**5a: issuing and managing cards**
+
+- [x] `/admin/cards`: overview (active, draft, suspended, revoked, waiting to be
+      published, employees without a card), with links to the filtered list.
+- [x] `/admin/cards/people`: filter by search, department, location and status;
+      issue to ticked people or to everyone without a card in the filter.
+- [x] `/admin/cards/[cardId]`: suspend, restore, revoke, reissue (new slug),
+      change template, QR preview and download.
+- [x] `/admin/cards/qr-sheet`: printable QR codes of published cards.
+- [x] Automatic template choice by department and location, with a default
+      (`pickTemplate` in `issuing.ts`).
+- [x] Tests: bulk issue is idempotent (unit and e2e), status rules, filter
+      parsing, permission checks on every page.
+
+**5b: template designer**
+
+- [ ] `/admin/cards/templates` list and `/admin/cards/templates/[id]` designer:
+  - Brand: logo and images (WebP via `sharp`, as ADR-019), colours with a
+    contrast check, font choice from the approved list, corner style.
+  - Fields: add, remove, reorder, rename (PT/EN), set `edit`, `required`,
+    privacy tie and where each field shows.
+  - Wallet: Apple front/back fields, strip image, foreground/background/label
+    colours; Google card title, hero image, text modules.
+  - QR: colours, logo, frame text.
+  - Assignment: department and/or location, default template.
+  - Side-by-side live preview of web card, Apple pass, Google pass and QR.
+  - Saving bumps `template.version` and re-syncs every card on it (Phase 8).
+- [ ] Tests: designer schema round-trips, permission checks.
+
+Notes from the 5a build:
+
+- Issuing creates DRAFT cards; the holder publishes them from "My card".
+  `createManyAndReturn` with `skipDuplicates` (unique `userId` and `slug`)
+  keeps a double click or two administrators at once from issuing twice.
+- Reissue keeps the old row, revoked and detached from the holder (`userId`
+  null), so its slug stays taken and old printed QR codes answer 404. The new
+  card copies the template and overrides, starts as DRAFT, and needs the
+  holder's consent again.
+- A suspended card is not reissued (restore or revoke it first): otherwise the
+  fresh draft would let the holder publish again and lift the suspension.
+- Bulk issue counts only the cards it would create against its limit (1000),
+  and reports apart who already had a card, who had no matching template and
+  who was issued meanwhile by someone else.
+- Wallet (Phases 6–7): the revoked, detached row keeps its `appleSerial`,
+  `googleObjectId` and device registrations. The pass updates must treat such
+  cards as voided (Apple push, Google object state EXPIRED), so passes already
+  in wallets stop pointing at a dead address.
+- Restoring a suspended card brings it back as ACTIVE if the holder had
+  consented, otherwise DRAFT. Revoked is final; reissue instead.
+- Status changes are conditional on the status read, like the holder's
+  consent change, so two people acting at once cannot overwrite each other.
+- The admin pages work while `cards.enabled` is off (with a notice), so cards
+  can be prepared before launch.
+- All of 5a needs `cards:issue`; the designer (5b) will need
+  `cards:manage_templates`.
 
 ### Phase 6: Google Wallet (weeks 5–6)
 

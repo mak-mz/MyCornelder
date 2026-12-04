@@ -1,17 +1,16 @@
 import { IdCard } from "lucide-react";
 import type { Metadata } from "next";
-import { headers } from "next/headers";
 import { notFound } from "next/navigation";
 import { getFormatter, getLocale, getTranslations } from "next-intl/server";
 import { CardConsent } from "@/components/cards/card-consent";
 import { CardShare } from "@/components/cards/card-share";
+import { CARD_STATUS_BADGE } from "@/components/cards/card-status";
 import { MyCardEditor } from "@/components/cards/my-card-editor";
 import { Alert } from "@/components/ui/alert";
-import { Badge, type BadgeProps } from "@/components/ui/badge";
+import { Badge } from "@/components/ui/badge";
 import { Card, CardContent } from "@/components/ui/card";
 import { EmptyState } from "@/components/ui/empty-state";
 import { PageHeader } from "@/components/ui/page-header";
-import type { CardStatus } from "@/generated/prisma/enums";
 import { requirePermission } from "@/lib/auth/principal";
 import { logger } from "@/lib/logger";
 import type { Locale } from "@/i18n/request";
@@ -26,7 +25,7 @@ import {
 import { isPubliclyVisible } from "@/modules/cards/privacy";
 import { cardUrl } from "@/modules/cards/qr";
 import { findOwnCardRecord } from "@/modules/cards/queries";
-import { cardsBaseUrl, cardsEnabled } from "@/modules/cards/route-deps";
+import { cardsEnabled, pageCardsBaseUrl } from "@/modules/cards/route-deps";
 import { fieldsSchema } from "@/modules/cards/schemas";
 import {
   type CardRecord,
@@ -38,20 +37,6 @@ import { ProfileTabs } from "../profile-tabs";
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations("myCard");
   return { title: t("title") };
-}
-
-const STATUS_BADGE: Readonly<Record<CardStatus, BadgeProps["variant"]>> = {
-  DRAFT: "neutral",
-  ACTIVE: "success",
-  SUSPENDED: "warning",
-  REVOKED: "danger",
-};
-
-async function requestOrigin(): Promise<string> {
-  const list = await headers();
-  const host = list.get("x-forwarded-host") ?? list.get("host") ?? "localhost:3000";
-  const proto = list.get("x-forwarded-proto") ?? "http";
-  return `${proto}://${host}`;
 }
 
 function fieldName(resolved: ResolvedRecord, source: string): string | undefined {
@@ -109,7 +94,7 @@ export default async function MyCardPage() {
 
   const canEdit = can(user.principal, "cards:edit_own");
   const published = isPublished(record);
-  const url = cardUrl(cardsBaseUrl(await requestOrigin()), record.slug);
+  const url = cardUrl(await pageCardsBaseUrl(), record.slug);
   const signature = safeSignature(() =>
     emailSignature({
       name: fieldName(resolved, "profile.displayName") ?? user.displayName,
@@ -140,7 +125,7 @@ export default async function MyCardPage() {
       {header}
       <div className="flex flex-wrap items-center gap-3 text-sm">
         <span className="text-muted-foreground">{t("status.label")}</span>
-        <Badge variant={STATUS_BADGE[record.status]}>
+        <Badge variant={CARD_STATUS_BADGE[record.status]}>
           {t(`status.${record.status}`)}
         </Badge>
         <span>{published ? t("visibility.public") : t("visibility.hidden")}</span>

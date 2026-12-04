@@ -1,6 +1,6 @@
-import type { Browser, Page } from "@playwright/test";
+import type { Page } from "@playwright/test";
 import { cardAuditActions, createDraftCard, removeCardHolder } from "./cards-db";
-import { expect, test } from "./helpers";
+import { expect, signInAs, test } from "./helpers";
 import { type TestEmployee, createTestEmployee, withDb } from "./play-db";
 
 /**
@@ -9,21 +9,6 @@ import { type TestEmployee, createTestEmployee, withDb } from "./play-db";
  */
 const MARKER = `e2e${Date.now().toString(36)}`;
 const LINKEDIN = `https://www.linkedin.com/in/teste-${MARKER}`;
-
-async function signInAs(browser: Browser, employee: TestEmployee): Promise<Page> {
-  const context = await browser.newContext({
-    storageState: { cookies: [], origins: [] },
-    locale: "pt-PT",
-    timezoneId: "Africa/Maputo",
-  });
-  const page = await context.newPage();
-  await page.goto("/login");
-  await page.getByLabel("E-mail").fill(employee.email);
-  await page.getByLabel("Palavra-passe").fill(employee.password);
-  await page.getByRole("button", { name: "Entrar" }).click();
-  await expect(page).toHaveURL("/");
-  return page;
-}
 
 test.describe("My card", () => {
   test.describe.configure({ mode: "serial" });
