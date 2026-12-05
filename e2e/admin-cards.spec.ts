@@ -8,6 +8,19 @@ import { type TestEmployee, createTestEmployee, withDb } from "./play-db";
  */
 const MARKER = `e2e${Date.now().toString(36)}`;
 
+async function consentRequests(
+  userId: string,
+): Promise<{ title: string; href: string }[]> {
+  return withDb(async (client) => {
+    const result = await client.query(
+      `SELECT title, href FROM "Notification"
+       WHERE "userId" = $1 AND type = 'SYSTEM' AND href = '/profile/card'`,
+      [userId],
+    );
+    return result.rows as { title: string; href: string }[];
+  });
+}
+
 test.describe("Card administration", () => {
   test.describe.configure({ mode: "serial" });
   test.skip(!process.env.DATABASE_URL, "env not loaded");
@@ -46,6 +59,10 @@ test.describe("Card administration", () => {
     expect(card?.status).toBe("DRAFT");
     firstCardId = card!.id;
     firstSlug = card!.slug;
+    // The employee is asked to review and publish it (cards are on).
+    expect(await consentRequests(employee!.id)).toEqual([
+      { title: "O seu cartão de visita digital está pronto", href: "/profile/card" },
+    ]);
 
     page.once("dialog", (dialog) => dialog.accept());
     await page.getByRole("button", { name: /Emitir a todos sem cartão/ }).click();
@@ -55,6 +72,8 @@ test.describe("Card administration", () => {
 
   test("a card can be suspended and restored", async ({ page }) => {
     await page.goto(`/admin/cards/${firstCardId}`);
+    // The address to write on NFC tags, so their taps are counted.
+    await expect(page.getByText(`/c/${firstSlug}?s=nfc`)).toBeVisible();
     await page.getByRole("button", { name: "Suspender" }).click();
     await expect(page.getByRole("button", { name: "Reactivar" })).toBeVisible();
     expect((await findCard({ id: firstCardId }))?.status).toBe("SUSPENDED");

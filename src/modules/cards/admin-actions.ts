@@ -14,6 +14,11 @@ import { logger } from "@/lib/logger";
 import { type CardPeopleFilters, parseCardFilters } from "./admin-filters";
 import { issueCandidates, listTemplateRules, takenSlugs } from "./admin-queries";
 import {
+  type ConsentAskSummary,
+  askWaitingHolders,
+  requestConsent,
+} from "./consent-notify";
+import {
   type AdminCardAction,
   type IssueSummary,
   adminStatusChange,
@@ -21,6 +26,7 @@ import {
   issueSummary,
   planIssue,
 } from "./issuing";
+import { cardsEnabled } from "./route-deps";
 import { randomSlugSuffix, reissueSlug } from "./slug";
 import { scheduleWalletSync } from "./wallet/wallet-sync";
 
@@ -52,7 +58,7 @@ async function errors() {
   return getTranslations("adminCards.errors");
 }
 
-export type { IssueSummary };
+export type { ConsentAskSummary, IssueSummary };
 
 /**
  * Issues draft cards to the ticked people (`mode=selected`, `userId` repeated)
@@ -88,6 +94,7 @@ export async function issueCardsAction(
       select: { id: true, userId: true, slug: true },
     });
     await auditIssued(user, created);
+    await requestConsent(created.flatMap((card) => (card.userId ? [card.userId] : [])));
     revalidateAdmin();
     return success(issueSummary(plan, created.length));
   } catch (error: unknown) {
@@ -116,6 +123,29 @@ async function auditIssued(
       action: "cards.issue",
       count: cards.length,
     });
+  }
+}
+
+/**
+ * Asks everyone whose card waits for consent to review and publish it, except
+ * those asked in the last 7 days: the roll-out's request, and later reminders.
+ */
+export async function askForConsentAction(): Promise<ActionResult<ConsentAskSummary>> {
+  const user = await requirePermission("cards:issue");
+  const t = await errors();
+  try {
+    if (!(await cardsEnabled())) return failure(t("cardsOff"));
+    const summary = await askWaitingHolders();
+    await writeAudit({
+      actorId: user.id,
+      action: "cards.consent.request",
+      entityType: "BusinessCard",
+      metadata: { ...summary },
+    });
+    return success(summary);
+  } catch (error: unknown) {
+    logger.error("cards.consent_request_failed", error);
+    return failure(t("generic"));
   }
 }
 

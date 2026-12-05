@@ -5,7 +5,7 @@ same sign-in, roles, database, audit log and design system. Each employee gets
 one card. It is shared as an Apple Wallet pass, a Google Wallet pass, a QR code
 and an optional NFC card, all of which open one public card page.
 
-Status: **Phases 1–9 done** (branch `feat/cdm-cards-phase1`), Phase 10 to do. Target: about 8 weeks with 2 developers and a
+Status: **Phases 1–9 done, Phase 10 code done** (branch `feat/cdm-cards-phase1`); the pilot and roll-out remain. Target: about 8 weeks with 2 developers and a
 part-time designer. Proposal and options: see the "Cornelder Digital Cards" page.
 
 ## Principles
@@ -599,7 +599,20 @@ Done (notes):
 - [ ] Fix, then turn on `cards.enabled`, bulk-issue by department, and send the
       consent request through in-app notifications.
 - [ ] Optional NFC cards: encode `…/c/<slug>?s=nfc`, print in Cornelder colours.
-- [ ] Write `docs/CDM_CARDS.md` (module guide, like `CDM_PULSE.md`) and update the README.
+- [x] Write `docs/CDM_CARDS.md` (module guide, like `CDM_PULSE.md`). The
+      README update waits for the README's own pending changes.
+
+Code done for the roll-out (notes):
+
+- Issuing a card while the module is on sends the holder an in-app
+  notification (system type, always delivered, text in Portuguese) that opens
+  My card. "Pedir consentimento" on `/admin/cards` sends it to every holder
+  whose card waits for consent, except those asked in the last 7 days; at the
+  roll-out it is the request, afterwards a reminder. It refuses while the
+  module is off, and is audited (`cards.consent.request`).
+- The admin card page shows the NFC tag address (`…/c/<slug>?s=nfc`).
+- Still to do with Cornelder: connect the real Apple and Google accounts, the
+  Capacitor iOS `.pkpass` hand-off (`mobile/`), the pilot, then the switch-on.
 
 ## Timeline
 

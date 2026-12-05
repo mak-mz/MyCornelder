@@ -54,6 +54,15 @@ export async function cardOverview(): Promise<CardOverview> {
   return { byStatus, pendingConsent, withoutCard };
 }
 
+/** Current holders whose card waits for their consent (draft, or active without it). */
+export async function waitingHolderIds(): Promise<string[]> {
+  const cards = await db.businessCard.findMany({
+    where: { AND: [{ user: { is: HOLDER_WHERE } }, PENDING_CARD] },
+    select: { userId: true },
+  });
+  return cards.flatMap((card) => (card.userId ? [card.userId] : []));
+}
+
 function cardWhere(status: CardPeopleFilters["status"]): Prisma.UserWhereInput {
   if (!status) return {};
   if (status === "NONE") return { businessCard: { is: null } };

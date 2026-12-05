@@ -2938,7 +2938,9 @@
         "resyncHint": "Os passes actualizam-se sozinhos a cada alteração. Se algum parecer desactualizado, envie-lhes o cartão de novo.",
         "resync": "Sincronizar passes de carteira",
         "resynced": "Enviado. Os passes actualizam-se dentro de alguns minutos."
-      }
+      },
+      "nfcAddress": "Endereço da etiqueta NFC",
+      "nfcHint": "Grave este endereço na etiqueta NFC do cartão, para que os toques contem como leituras NFC."
     },
     "qrSheet": {
       "title": "Folha de códigos QR",
@@ -2955,7 +2957,8 @@
       "invalidTransition": "Esta alteração não é possível no estado actual do cartão.",
       "changed": "O cartão foi alterado entretanto. Recarregue a página e tente de novo.",
       "suspendedReissue": "Um cartão suspenso não pode ser reemitido. Reactive-o ou revogue-o primeiro.",
-      "walletsOff": "Nenhuma carteira está configurada neste servidor; não há nada para enviar."
+      "walletsOff": "Nenhuma carteira está configurada neste servidor; não há nada para enviar.",
+      "cardsOff": "Active primeiro os cartões de visita digitais nas Definições: até lá o pedido não levaria a lado nenhum."
     },
     "templates": {
       "title": "Modelos de cartão",
@@ -3168,6 +3171,14 @@
       "template": "Modelo",
       "department": "Departamento",
       "noDepartment": "Sem departamento"
+    },
+    "consent": {
+      "title": "Pedidos de consentimento",
+      "description": "Peça a todos cujo cartão aguarda consentimento que o revejam e publiquem. Quem recebeu um pedido nos últimos 7 dias é ignorado.",
+      "button": "Pedir consentimento",
+      "confirm": "Enviar um pedido de consentimento a todos cujo cartão aguarda?",
+      "sent": "{sent, plural, =0 {Ninguém a quem pedir.} one {# pedido enviado.} other {# pedidos enviados.}} {skipped, plural, =0 {} one {# pessoa com pedido nos últimos 7 dias foi ignorada.} other {# pessoas com pedido nos últimos 7 dias foram ignoradas.}}",
+      "noneWaiting": "Nenhum cartão aguarda consentimento."
     }
   },
   "cardScans": {
@@ -3183,5 +3194,9 @@
       "LINK": "Link partilhado",
       "WALLET": "Passe da carteira"
     }
+  },
+  "cardNotify": {
+    "consentTitle": "O seu cartão de visita digital está pronto",
+    "consentBody": "Reveja-o e autorize a publicação, para o poder partilhar por código QR, link ou carteira."
   }
 }

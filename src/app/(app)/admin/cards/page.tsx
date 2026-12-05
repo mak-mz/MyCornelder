@@ -3,6 +3,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { getTranslations } from "next-intl/server";
 import type { ReactNode } from "react";
+import { ConsentRequestForm } from "@/components/cards/admin/consent-request-form";
 import { Alert } from "@/components/ui/alert";
 import { PageHeader } from "@/components/ui/page-header";
 import type { CardStatus } from "@/generated/prisma/enums";
@@ -73,6 +74,10 @@ export default async function AdminCardsPage() {
           </li>
         ))}
       </ul>
+
+      <div className="border-border bg-surface rounded-lg border p-5 shadow-xs">
+        <ConsentRequestForm waiting={overview.pendingConsent} />
+      </div>
 
       <ul className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
         <NavTile

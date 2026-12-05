@@ -59,7 +59,8 @@ export default async function AdminCardPage({
   if (!card || !isCardSlug(card.slug)) notFound();
 
   const name = card.user?.profile?.displayName ?? card.user?.email ?? "—";
-  const url = cardUrl(await pageCardsBaseUrl(), card.slug);
+  const baseUrl = await pageCardsBaseUrl();
+  const url = cardUrl(baseUrl, card.slug);
   const actions = ACTIONS.filter((action) => adminStatusChange(card, action).ok);
   const date = (value: Date) => format.dateTime(value, { dateStyle: "long" });
   const issuer = card.issuedBy?.profile?.displayName ?? card.issuedBy?.email;
@@ -97,6 +98,13 @@ export default async function AdminCardPage({
               </dd>
               <dt className="text-muted-foreground">{t("address")}</dt>
               <dd className="break-all">{url}</dd>
+              <dt className="text-muted-foreground">{t("nfcAddress")}</dt>
+              <dd>
+                <span className="block break-all">
+                  {cardUrl(baseUrl, card.slug, "nfc")}
+                </span>
+                <span className="text-muted-foreground block">{t("nfcHint")}</span>
+              </dd>
               <dt className="text-muted-foreground">{t("template")}</dt>
               <dd>{card.template.name}</dd>
               {issuer ? (
