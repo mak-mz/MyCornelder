@@ -1017,6 +1017,10 @@
         "menu": {
           "title": "Prato do Dia",
           "description": "Menu semanal do refeitório."
+        },
+        "cards": {
+          "title": "Cartões de visita",
+          "description": "Emitir e gerir os cartões digitais."
         }
       }
     },
@@ -1186,6 +1190,14 @@
         "dashboard_showCelebrations": {
           "label": "Mostrar aniversários no painel",
           "description": "Respeita sempre as preferências de privacidade de cada colaborador."
+        },
+        "cards_enabled": {
+          "label": "Activar cartões de visita digitais",
+          "description": "Os colaboradores vêem \"O meu cartão\" e os cartões publicados ficam acessíveis por QR, NFC e carteira digital."
+        },
+        "cards_scanAnalytics": {
+          "label": "Contar leituras dos cartões",
+          "description": "Regista quantas vezes cada cartão é aberto por QR, NFC ou link, sem guardar IP, dispositivo ou cookies."
         }
       },
       "birthday": {
@@ -2739,5 +2751,452 @@
       "yours": "A sua escolha · {option}",
       "change": "Mudar a escolha"
     }
+  },
+  "cardPublic": {
+    "metaTitle": "Cartão de {name}",
+    "unavailableTitle": "Cartão indisponível",
+    "unavailableDescription": "Este cartão não existe ou já não está disponível.",
+    "tooManyRequests": "Demasiados pedidos. Tente novamente dentro de um minuto.",
+    "saveContact": "Guardar contacto",
+    "language": "Idioma",
+    "ownerNotice": "Este é o seu cartão. Só você vê esta barra.",
+    "qrPng": "QR (PNG)",
+    "qrSvg": "QR para impressão (SVG)",
+    "walletHint": "Os passes para Apple Wallet e Google Wallet adicionam-se em «O meu cartão»."
+  },
+  "myCard": {
+    "title": "O meu cartão",
+    "description": "Veja, complete e publique o seu cartão de visita digital.",
+    "tabs": {
+      "label": "Secções do perfil",
+      "profile": "Perfil",
+      "card": "Cartão de visita"
+    },
+    "noCardTitle": "Ainda não tem cartão",
+    "noCardDescription": "Os cartões são emitidos pelos Recursos Humanos ou pela Comunicação. Peça-lhes o seu.",
+    "status": {
+      "label": "Estado",
+      "DRAFT": "Rascunho",
+      "ACTIVE": "Activo",
+      "SUSPENDED": "Suspenso",
+      "REVOKED": "Revogado"
+    },
+    "visibility": {
+      "public": "Publicado: quem tiver o link ou o QR vê o seu cartão.",
+      "hidden": "Não publicado: o seu cartão não está visível fora da intranet."
+    },
+    "consent": {
+      "title": "Publicação",
+      "body": "Ao publicar, qualquer pessoa com o link ou o QR vê o seu nome, cargo, contactos e fotografia, tal como na pré-visualização. Pode retirar o consentimento a qualquer momento.",
+      "confirm": "Compreendo e autorizo a publicação do meu cartão.",
+      "publish": "Publicar o meu cartão",
+      "withdraw": "Retirar consentimento",
+      "since": "Consentimento dado em {date}.",
+      "published": "Cartão publicado.",
+      "withdrawn": "Consentimento retirado. O cartão deixou de estar visível.",
+      "locked": "Este cartão foi suspenso ou revogado e não pode ser publicado. Fale com os Recursos Humanos."
+    },
+    "edit": {
+      "title": "Campos que pode preencher",
+      "description": "Os restantes dados vêm do seu perfil e da sua direcção.",
+      "profileLink": "Alterar telefone, fotografia ou privacidade no perfil",
+      "save": "Guardar",
+      "saved": "Cartão actualizado.",
+      "none": "O modelo do seu cartão não tem campos para preencher."
+    },
+    "fieldErrors": {
+      "required": "Campo obrigatório.",
+      "too_long": "Texto demasiado longo.",
+      "invalid_chars": "Contém caracteres não permitidos.",
+      "invalid_phone": "Número de telefone inválido.",
+      "invalid_email": "Endereço de e-mail inválido.",
+      "invalid_url": "Use um endereço que comece por https://.",
+      "invalid_overrides": "Dados inválidos."
+    },
+    "preview": {
+      "title": "Pré-visualização",
+      "web": "Página",
+      "wallet": "Carteira",
+      "missing": "Faltam campos obrigatórios: {fields}.",
+      "mode": "Tipo de pré-visualização"
+    },
+    "share": {
+      "title": "Partilhar",
+      "copyLink": "Copiar link",
+      "copySignature": "Copiar assinatura de e-mail",
+      "copied": "Copiado",
+      "copyFailed": "Não foi possível copiar",
+      "signatureLink": "O meu cartão digital",
+      "qrPng": "QR (PNG)",
+      "qrSvg": "QR para impressão (SVG)",
+      "appleWallet": "Adicionar à Apple Wallet",
+      "googleWallet": "Adicionar à Google Wallet",
+      "publishFirst": "Publique o cartão para o partilhar.",
+      "wallet": {
+        "unavailable": "Publique o cartão antes de o adicionar à carteira.",
+        "failed": "Não foi possível criar o passe para a carteira. Tente novamente dentro de alguns minutos."
+      }
+    },
+    "errors": {
+      "disabled": "Os cartões de visita não estão activos.",
+      "noCard": "Ainda não tem cartão.",
+      "invalid": "Verifique os campos assinalados.",
+      "generic": "Não foi possível guardar. Tente novamente.",
+      "missing_required": "Preencha os campos obrigatórios antes de publicar.",
+      "not_publishable": "Este cartão foi suspenso ou revogado. Fale com os Recursos Humanos.",
+      "changed": "O cartão foi alterado entretanto. Recarregue a página e tente de novo."
+    },
+    "scans": {
+      "title": "Leituras do seu cartão",
+      "description": "Quantas vezes o seu cartão foi aberto pelo código QR, etiqueta NFC, link partilhado ou passe da carteira. Só se guarda a contagem, nada sobre quem o abriu."
+    }
+  },
+  "adminCards": {
+    "title": "Cartões de visita",
+    "description": "Emitir e gerir os cartões digitais dos colaboradores.",
+    "disabledNotice": "O módulo de cartões está desligado nas definições. Pode emitir e preparar cartões; os colaboradores só os vêem quando for ligado.",
+    "status": {
+      "DRAFT": "Rascunho",
+      "ACTIVE": "Activo",
+      "SUSPENDED": "Suspenso",
+      "REVOKED": "Revogado",
+      "NONE": "Sem cartão",
+      "PENDING": "Por publicar"
+    },
+    "overview": {
+      "pendingConsent": "À espera de publicação",
+      "withoutCard": "Colaboradores sem cartão",
+      "people": "Pessoas e cartões",
+      "peopleDescription": "Emitir, suspender, revogar, reemitir e mudar de modelo.",
+      "qrSheet": "Folha de QR para imprimir",
+      "qrSheetDescription": "Os QR dos cartões publicados, prontos a imprimir.",
+      "templates": "Modelos de cartão",
+      "templatesDescription": "Cores, campos, carteiras e QR.",
+      "analytics": "Estatísticas de leituras",
+      "analyticsDescription": "Leituras por origem, modelo e departamento."
+    },
+    "people": {
+      "title": "Pessoas e cartões",
+      "description": "Colaboradores activos e os seus cartões.",
+      "searchPlaceholder": "Nome, e-mail ou n.º de colaborador",
+      "allDepartments": "Todos os departamentos",
+      "allLocations": "Todos os locais",
+      "allStatuses": "Todos os estados",
+      "filter": "Filtrar",
+      "columns": {
+        "select": "Seleccionar",
+        "person": "Colaborador",
+        "department": "Departamento",
+        "template": "Modelo",
+        "status": "Estado",
+        "published": "Publicado"
+      },
+      "selectAll": "Seleccionar todos sem cartão nesta página",
+      "select": "Seleccionar {name}",
+      "issueSelected": "Emitir aos seleccionados",
+      "issueAll": "Emitir a todos sem cartão (filtro actual)",
+      "issueAllConfirm": "Emitir cartões a todas as pessoas sem cartão que correspondem ao filtro?",
+      "issued": "{issued, plural, =0 {Nenhum cartão emitido} one {# cartão emitido} other {# cartões emitidos}}.{alreadyHad, plural, =0 {} one { # já tinha cartão.} other { # já tinham cartão.}}{noTemplate, plural, =0 {} one { # sem modelo aplicável: crie um modelo padrão.} other { # sem modelo aplicável: crie um modelo padrão.}}{raced, plural, =0 {} other { # emitidos entretanto por outra pessoa; recarregue a página.}}",
+      "yes": "Sim",
+      "no": "Não",
+      "printQr": "Imprimir QR",
+      "location": "Local"
+    },
+    "card": {
+      "title": "Cartão de {name}",
+      "back": "Voltar à lista",
+      "address": "Endereço",
+      "template": "Modelo",
+      "status": "Estado",
+      "published": "Publicado pelo colaborador em {date}",
+      "notPublished": "Ainda não publicado pelo colaborador",
+      "issuedBy": "Emitido por {name} em {date}",
+      "detached": "Este cartão foi substituído por uma reemissão e já não pertence a ninguém.",
+      "reissued": "Cartão reemitido. O endereço antigo deixou de funcionar; o colaborador tem de publicar o novo.",
+      "changeTemplate": "Modelo do cartão",
+      "saveTemplate": "Mudar de modelo",
+      "actions": "Acções",
+      "suspend": "Suspender",
+      "restore": "Reactivar",
+      "revoke": "Revogar",
+      "revokeConfirm": "Revogar o cartão de {name}? O endereço deixa de funcionar e o cartão não pode ser reactivado, só reemitido.",
+      "reissue": "Reemitir com novo endereço",
+      "reissueConfirm": "Reemitir o cartão de {name}? O endereço actual e os QR impressos deixam de funcionar.",
+      "reissueHint": "Use se o endereço foi partilhado indevidamente. O colaborador recebe um cartão novo em rascunho.",
+      "done": "Alteração guardada.",
+      "qr": "Código QR",
+      "downloadPng": "Descarregar PNG",
+      "downloadSvg": "Descarregar SVG",
+      "qrAlt": "Código QR do cartão de {name}",
+      "reissueSuspended": "Para reemitir um cartão suspenso, reactive-o ou revogue-o primeiro.",
+      "wallets": {
+        "title": "Passes de carteira",
+        "googleSaved": "Google Wallet: guardado pelo colaborador",
+        "googleNone": "Google Wallet: não adicionado",
+        "appleDevices": "Apple Wallet: em {count, plural, one {# iPhone} other {# iPhones}}",
+        "appleNone": "Apple Wallet: não adicionado",
+        "resyncHint": "Os passes actualizam-se sozinhos a cada alteração. Se algum parecer desactualizado, envie-lhes o cartão de novo.",
+        "resync": "Sincronizar passes de carteira",
+        "resynced": "Enviado. Os passes actualizam-se dentro de alguns minutos."
+      },
+      "nfcAddress": "Endereço da etiqueta NFC",
+      "nfcHint": "Grave este endereço na etiqueta NFC do cartão, para que os toques contem como leituras NFC."
+    },
+    "qrSheet": {
+      "title": "Folha de códigos QR",
+      "description": "Cartões publicados que correspondem ao filtro. Imprima com o navegador.",
+      "print": "Imprimir",
+      "empty": "Nenhum cartão publicado corresponde ao filtro."
+    },
+    "errors": {
+      "generic": "Não foi possível concluir. Tente novamente.",
+      "noneSelected": "Seleccione pelo menos uma pessoa.",
+      "tooMany": "São mais de {max} pessoas. Filtre por departamento ou local.",
+      "notFound": "Cartão não encontrado.",
+      "templateNotFound": "Modelo não encontrado ou arquivado.",
+      "invalidTransition": "Esta alteração não é possível no estado actual do cartão.",
+      "changed": "O cartão foi alterado entretanto. Recarregue a página e tente de novo.",
+      "suspendedReissue": "Um cartão suspenso não pode ser reemitido. Reactive-o ou revogue-o primeiro.",
+      "walletsOff": "Nenhuma carteira está configurada neste servidor; não há nada para enviar.",
+      "cardsOff": "Active primeiro os cartões de visita digitais nas Definições: até lá o pedido não levaria a lado nenhum."
+    },
+    "templates": {
+      "title": "Modelos de cartão",
+      "description": "Aspecto, campos, carteiras e QR dos cartões.",
+      "list": {
+        "name": "Modelo",
+        "assignment": "Para quem",
+        "cards": "Cartões",
+        "status": "Estado",
+        "default": "Padrão",
+        "archived": "Arquivado",
+        "live": "Em uso",
+        "everyone": "Todos os restantes (padrão)",
+        "unassigned": "Ninguém (sem atribuição)",
+        "new": "Novo modelo",
+        "newName": "Nome do modelo",
+        "copyFrom": "Começar de",
+        "builtIn": "Desenho Cornelder de origem",
+        "copyOf": "Cópia de {name}",
+        "create": "Criar modelo"
+      },
+      "designer": {
+        "back": "Voltar aos modelos",
+        "title": "Modelo: {name}",
+        "sections": "Secções do modelo",
+        "save": "Guardar modelo",
+        "saved": "Modelo guardado.",
+        "problems": "{count, plural, one {# problema a corrigir antes de guardar.} other {# problemas a corrigir antes de guardar.}}",
+        "cards": "{count, plural, =0 {Nenhum cartão usa este modelo.} one {# cartão usa este modelo.} other {# cartões usam este modelo.}}",
+        "liveNote": "As alterações aparecem logo nas páginas dos cartões. Os passes já guardados nas carteiras actualizam-se quando a sincronização estiver disponível.",
+        "archive": "Arquivar modelo",
+        "restore": "Repor modelo",
+        "archiveConfirm": "Arquivar «{name}»? Deixa de ser oferecido a cartões novos; os cartões que o usam mantêm-no.",
+        "archived": "Este modelo está arquivado: não é oferecido a cartões novos.",
+        "archivedDone": "Modelo arquivado.",
+        "restoredDone": "Modelo reposto.",
+        "repaired": "Algumas secções guardadas estavam inválidas e voltaram ao desenho Cornelder: {parts}. Reveja e guarde.",
+        "reload": "Recarregar o modelo guardado",
+        "sectionProblems": "{count, plural, one {# problema} other {# problemas}}"
+      },
+      "sections": {
+        "general": "Geral",
+        "brand": "Marca",
+        "fields": "Campos",
+        "wallet": "Carteiras",
+        "qr": "Código QR"
+      },
+      "general": {
+        "name": "Nome do modelo",
+        "isDefault": "Modelo padrão",
+        "isDefaultHint": "Usado por quem não tem um modelo do seu departamento ou local. Só há um padrão.",
+        "keepDefault": "Este é o modelo padrão. Para mudar, torne outro modelo padrão.",
+        "department": "Departamento",
+        "location": "Local",
+        "anyDepartment": "Qualquer departamento",
+        "anyLocation": "Qualquer local",
+        "assignmentHint": "Os cartões novos de quem pertence a este departamento e/ou local recebem este modelo."
+      },
+      "brand": {
+        "primaryColor": "Cor principal",
+        "accentColor": "Cor de destaque",
+        "textColor": "Cor do texto",
+        "backgroundColor": "Cor de fundo",
+        "font": "Tipo de letra",
+        "fonts": {
+          "dax": "Dax (Cornelder)",
+          "fira-sans": "Fira Sans"
+        },
+        "corner": "Cantos",
+        "corners": {
+          "square": "Rectos",
+          "rounded": "Arredondados"
+        },
+        "contrast": "Contraste {ratio}:1"
+      },
+      "fields": {
+        "labelPt": "Nome em português",
+        "labelEn": "Nome em inglês",
+        "key": "Chave interna",
+        "type": "Tipo",
+        "types": {
+          "text": "Texto",
+          "phone": "Telefone",
+          "email": "E-mail",
+          "url": "Endereço web (https)"
+        },
+        "edit": "Quem preenche",
+        "edits": {
+          "locked": "Ninguém (valor fixo)",
+          "admin": "Só administradores",
+          "employee": "O colaborador"
+        },
+        "required": "Obrigatório",
+        "defaultValue": "Valor por omissão",
+        "show": "Mostrar em",
+        "shows": {
+          "web": "Página",
+          "vcard": "Contacto",
+          "appleFront": "Apple (frente)",
+          "appleBack": "Apple (verso)",
+          "google": "Google"
+        },
+        "sources": {
+          "profile": {
+            "displayName": "Nome (perfil)",
+            "firstName": "Nome próprio (perfil)",
+            "lastName": "Apelido (perfil)",
+            "jobTitle": "Cargo (perfil)",
+            "mobilePhone": "Telemóvel (perfil)",
+            "phoneExt": "Extensão (perfil)"
+          },
+          "user": {
+            "email": "E-mail da conta"
+          },
+          "department": {
+            "name": "Departamento"
+          },
+          "location": {
+            "name": "Local"
+          },
+          "custom": "Campo livre"
+        },
+        "fromProfile": "Vem do perfil e altera-se lá; aqui só escolhe o nome e onde aparece.",
+        "privacyTied": "Só aparece se o colaborador o tornar visível no perfil.",
+        "moveUp": "Subir {name}",
+        "moveDown": "Descer {name}",
+        "remove": "Remover {name}",
+        "addSource": "Campo a adicionar",
+        "add": "Adicionar campo",
+        "empty": "O modelo não tem campos."
+      },
+      "wallet": {
+        "apple": "Apple Wallet",
+        "google": "Google Wallet",
+        "appleBackground": "Cor de fundo",
+        "appleForeground": "Cor do texto",
+        "appleLabel": "Cor das etiquetas",
+        "googleBackground": "Cor de fundo",
+        "cardTitlePt": "Título do passe (PT)",
+        "cardTitleEn": "Título do passe (EN)"
+      },
+      "qr": {
+        "foreground": "Cor do código",
+        "background": "Cor de fundo",
+        "withLogo": "Logótipo Cornelder ao centro",
+        "errorCorrection": "Correcção de erros",
+        "levels": {
+          "L": "Baixa (7 %)",
+          "M": "Média (15 %)",
+          "Q": "Alta (25 %)",
+          "H": "Máxima (30 %)"
+        },
+        "frameTextPt": "Texto por baixo (PT)",
+        "frameTextEn": "Texto por baixo (EN)",
+        "frameHint": "Opcional. Preencha as duas línguas ou nenhuma."
+      },
+      "preview": {
+        "title": "Pré-visualização",
+        "mode": "Tipo de pré-visualização",
+        "web": "Página",
+        "wallet": "Carteiras",
+        "qr": "QR",
+        "sampleName": "Ana Exemplo",
+        "invalid": "Corrija os problemas assinalados para ver a pré-visualização.",
+        "qrNote": "Exemplo nas cores escolhidas; cada cartão tem o seu código."
+      },
+      "codes": {
+        "invalid": "Valor inválido.",
+        "invalid_colour": "Use uma cor no formato #RRGGBB.",
+        "low_contrast": "Contraste insuficiente com o fundo.",
+        "invalid_key": "Use só letras e números, a começar por uma letra.",
+        "reserved_key": "Esta chave está reservada.",
+        "duplicate_key": "Já há um campo com esta chave.",
+        "duplicate_source": "Este dado já está no modelo.",
+        "type_mismatch": "Tipo incompatível com a origem.",
+        "source_not_editable": "Dados do perfil não são editáveis no cartão.",
+        "default_only_on_custom": "Só campos livres têm valor por omissão.",
+        "locked_custom_needs_default": "Um campo fixo precisa de um valor por omissão.",
+        "privacy_required": "Este campo tem de respeitar a privacidade do perfil.",
+        "privacy_source_mismatch": "Privacidade não corresponde ao campo.",
+        "logo_needs_high_correction": "Com logótipo, use correcção máxima (30 %).",
+        "invalid_phone": "Número de telefone inválido.",
+        "invalid_email": "E-mail inválido.",
+        "invalid_url": "Use um endereço que comece por https://.",
+        "too_long": "Texto demasiado longo.",
+        "invalid_chars": "Contém caracteres não permitidos.",
+        "invalid_json": "Pedido inválido.",
+        "too_large": "Modelo demasiado grande."
+      },
+      "errors": {
+        "generic": "Não foi possível guardar. Tente novamente.",
+        "name": "Indique um nome com até 80 caracteres.",
+        "notFound": "Modelo não encontrado.",
+        "invalid": "Corrija os problemas assinalados.",
+        "changed": "Outra pessoa guardou este modelo entretanto. Recarregue a página para ver a versão actual.",
+        "keep_default": "Há sempre um modelo padrão: torne outro modelo padrão em vez de desligar este.",
+        "archived_default": "Um modelo arquivado não pode ser o padrão.",
+        "assignmentTaken": "O modelo «{name}» já é para este departamento e local.",
+        "archiveDefault": "O modelo padrão não pode ser arquivado.",
+        "assignmentGone": "O departamento ou local escolhido já não existe. Recarregue a página e escolha de novo."
+      }
+    },
+    "analytics": {
+      "title": "Estatísticas de leituras",
+      "description": "Quantas vezes os cartões são abertos, por origem, modelo e departamento. As leituras são guardadas 24 meses; não se guarda endereço IP, dispositivo nem cookies.",
+      "off": "A contagem de leituras está desligada. Active \"Contar leituras dos cartões\" nas Definições para começar a contar.",
+      "totals": "Todos os cartões",
+      "byTemplate": "Por modelo",
+      "byDepartment": "Por departamento",
+      "template": "Modelo",
+      "department": "Departamento",
+      "noDepartment": "Sem departamento"
+    },
+    "consent": {
+      "title": "Pedidos de consentimento",
+      "description": "Peça a todos cujo cartão aguarda consentimento que o revejam e publiquem. Quem recebeu um pedido nos últimos 7 dias é ignorado.",
+      "button": "Pedir consentimento",
+      "confirm": "Enviar um pedido de consentimento a todos cujo cartão aguarda?",
+      "sent": "{sent, plural, =0 {Ninguém a quem pedir.} one {# pedido enviado.} other {# pedidos enviados.}} {skipped, plural, =0 {} one {# pessoa com pedido nos últimos 7 dias foi ignorada.} other {# pessoas com pedido nos últimos 7 dias foram ignoradas.}}",
+      "noneWaiting": "Nenhum cartão aguarda consentimento."
+    }
+  },
+  "cardScans": {
+    "source": "Origem",
+    "recent": "Últimos 30 dias",
+    "year": "Últimos 12 meses",
+    "total": "Total",
+    "cards": "Cartões lidos",
+    "none": "Sem leituras nos últimos 12 meses.",
+    "sources": {
+      "QR": "Código QR",
+      "NFC": "Etiqueta NFC",
+      "LINK": "Link partilhado",
+      "WALLET": "Passe da carteira"
+    }
+  },
+  "cardNotify": {
+    "consentTitle": "O seu cartão de visita digital está pronto",
+    "consentBody": "Reveja-o e autorize a publicação, para o poder partilhar por código QR, link ou carteira."
   }
 }

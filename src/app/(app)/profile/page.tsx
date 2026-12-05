@@ -5,8 +5,11 @@ import { PhotoUploader } from "@/components/directory/photo-uploader";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { PageHeader } from "@/components/ui/page-header";
 import { requirePermission } from "@/lib/auth/principal";
+import { can } from "@/modules/authorization/policy";
+import { cardsEnabled } from "@/modules/cards/route-deps";
 import { getOwnProfile } from "@/modules/directory/queries";
 import { ProfileForm } from "./profile-form";
+import { ProfileTabs } from "./profile-tabs";
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations("user");
@@ -15,16 +18,20 @@ export async function generateMetadata(): Promise<Metadata> {
 
 export default async function OwnProfilePage() {
   const user = await requirePermission("profile:update_own");
-  const [profile, t, tPhoto] = await Promise.all([
+  const [profile, t, tPhoto, cardsOn] = await Promise.all([
     getOwnProfile(user.id),
     getTranslations("profile"),
     getTranslations("photo"),
+    cardsEnabled(),
   ]);
   if (!profile) notFound();
 
   return (
     <div className="mx-auto max-w-2xl space-y-6">
       <PageHeader title={t("title")} description={t("description")} />
+      {cardsOn && can(user.principal, "cards:view_own") ? (
+        <ProfileTabs current="profile" />
+      ) : null}
       <Card>
         <CardHeader>
           <CardTitle>{tPhoto("title")}</CardTitle>

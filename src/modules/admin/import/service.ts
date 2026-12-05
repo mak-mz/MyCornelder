@@ -8,6 +8,7 @@ import { type ImportColumnKey, type ImportRow, parseEmployeeSheet } from "./pars
 import { type ImportLookups, type PlannedRow, resolveImport } from "./resolve";
 import { readWorksheetTable } from "./workbook";
 import { isUniqueViolation } from "@/lib/db-errors";
+import { scheduleWalletSyncFor } from "@/modules/cards/wallet/wallet-sync";
 
 export type ImportMode = "preview" | "apply";
 
@@ -224,18 +225,29 @@ export async function runEmployeeImport(
           ...plan.filter((planned) => planned.action === "error").map(toLine),
           ...(await applySequentially(principal, valid)),
         ];
-  if (mode === "apply") {
-    await assignManagers(valid);
-    await writeAudit({
-      actorId: principal.userId,
-      action: "user.import",
-      entityType: "User",
-      metadata: countLines(planLines),
-    });
-  }
+  if (mode === "apply") await finishApply(principal, valid, planLines);
 
   const lines = [...parseLines, ...planLines].sort((a, b) => a.line - b.line);
   return { ...base, fileProblem: null, lines, counts: countLines(lines) };
+}
+
+/** After the rows: managers, the updated people's wallet passes, the audit entry. */
+async function finishApply(
+  principal: Principal,
+  applied: readonly PlannedRow[],
+  lines: readonly ImportLine[],
+): Promise<void> {
+  await assignManagers(applied);
+  // New accounts have no card yet; updated people's passes show the changes.
+  await scheduleWalletSyncFor({
+    emails: lines.filter((line) => line.action === "update").map((line) => line.email),
+  });
+  await writeAudit({
+    actorId: principal.userId,
+    action: "user.import",
+    entityType: "User",
+    metadata: countLines(lines),
+  });
 }
 
 /** One row at a time: password hashing is CPU-heavy and order keeps reports stable. */

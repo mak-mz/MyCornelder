@@ -33,6 +33,11 @@ import {
 } from "@/modules/departments/organogram";
 import { CHART_NOTE_MAX_LENGTH } from "@/modules/departments/position-holders";
 import { saveChartNote, savePositionHolders } from "@/modules/departments/positions";
+import {
+  scheduleWalletSync,
+  scheduleWalletSyncFor,
+  walletCardIdsBefore,
+} from "@/modules/cards/wallet/wallet-sync";
 
 const checkbox = z.preprocess((value) => value === "on" || value === true, z.boolean());
 const optionalText = (max: number) =>
@@ -155,6 +160,8 @@ export async function saveDepartmentAction(
     if (departmentId) {
       await db.department.update({ where: { id: departmentId }, data });
       translateAfterSave("department", departmentId);
+      // Its people's cards show the department's name.
+      await scheduleWalletSyncFor({ departmentId });
       await writeAudit({
         actorId: admin.id,
         action: "department.update",
@@ -291,6 +298,8 @@ export async function deleteDepartmentAction(
   }
 
   try {
+    // Found before the delete, which takes the department off its people.
+    const walletCards = await walletCardIdsBefore({ departmentId });
     const department = await db.department.delete({
       where: { id: departmentId },
       select: { name: true },
@@ -302,6 +311,7 @@ export async function deleteDepartmentAction(
       entityId: departmentId,
       metadata: { name: department.name },
     });
+    await scheduleWalletSync(...walletCards);
   } catch (error: unknown) {
     logger.error("admin.department_delete_failed", error);
     return failure(t("error"));

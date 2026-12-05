@@ -1017,6 +1017,10 @@
         "menu": {
           "title": "Dish of the Day",
           "description": "The canteen's weekly menu."
+        },
+        "cards": {
+          "title": "Business cards",
+          "description": "Issue and manage digital business cards."
         }
       }
     },
@@ -1186,6 +1190,14 @@
         "dashboard_showCelebrations": {
           "label": "Show birthdays on the dashboard",
           "description": "Always respects each employee's privacy preferences."
+        },
+        "cards_enabled": {
+          "label": "Turn on digital business cards",
+          "description": "Employees see \"My card\" and published cards open from QR codes, NFC and wallet passes."
+        },
+        "cards_scanAnalytics": {
+          "label": "Count card scans",
+          "description": "Records how often each card is opened by QR, NFC or link, without storing IP, device or cookies."
         }
       },
       "birthday": {
@@ -2739,5 +2751,452 @@
       "yours": "Your choice · {option}",
       "change": "Change your choice"
     }
+  },
+  "cardPublic": {
+    "metaTitle": "{name}'s card",
+    "unavailableTitle": "Card unavailable",
+    "unavailableDescription": "This card does not exist or is no longer available.",
+    "tooManyRequests": "Too many requests. Please try again in a minute.",
+    "saveContact": "Save contact",
+    "language": "Language",
+    "ownerNotice": "This is your card. Only you see this bar.",
+    "qrPng": "QR (PNG)",
+    "qrSvg": "QR for print (SVG)",
+    "walletHint": "Apple Wallet and Google Wallet passes are added from My card."
+  },
+  "myCard": {
+    "title": "My card",
+    "description": "Preview, complete and publish your digital business card.",
+    "tabs": {
+      "label": "Profile sections",
+      "profile": "Profile",
+      "card": "Business card"
+    },
+    "noCardTitle": "You don't have a card yet",
+    "noCardDescription": "Cards are issued by Human Resources or Communications. Ask them for yours.",
+    "status": {
+      "label": "Status",
+      "DRAFT": "Draft",
+      "ACTIVE": "Active",
+      "SUSPENDED": "Suspended",
+      "REVOKED": "Revoked"
+    },
+    "visibility": {
+      "public": "Published: anyone with the link or QR code sees your card.",
+      "hidden": "Not published: your card is not visible outside the intranet."
+    },
+    "consent": {
+      "title": "Publishing",
+      "body": "Once published, anyone with the link or QR code sees your name, job title, contact details and photo, as in the preview. You can withdraw consent at any time.",
+      "confirm": "I understand and agree to publish my card.",
+      "publish": "Publish my card",
+      "withdraw": "Withdraw consent",
+      "since": "Consent given on {date}.",
+      "published": "Card published.",
+      "withdrawn": "Consent withdrawn. Your card is no longer visible.",
+      "locked": "This card was suspended or revoked and cannot be published. Please contact Human Resources."
+    },
+    "edit": {
+      "title": "Fields you can fill in",
+      "description": "Everything else comes from your profile and your department.",
+      "profileLink": "Change phone, photo or privacy in your profile",
+      "save": "Save",
+      "saved": "Card updated.",
+      "none": "Your card's template has no fields for you to fill in."
+    },
+    "fieldErrors": {
+      "required": "Required.",
+      "too_long": "Too long.",
+      "invalid_chars": "Contains characters that are not allowed.",
+      "invalid_phone": "Not a valid phone number.",
+      "invalid_email": "Not a valid email address.",
+      "invalid_url": "Use an address starting with https://.",
+      "invalid_overrides": "Invalid data."
+    },
+    "preview": {
+      "title": "Preview",
+      "web": "Page",
+      "wallet": "Wallet",
+      "missing": "Required fields missing: {fields}.",
+      "mode": "Preview type"
+    },
+    "share": {
+      "title": "Share",
+      "copyLink": "Copy link",
+      "copySignature": "Copy email signature",
+      "copied": "Copied",
+      "copyFailed": "Could not copy",
+      "signatureLink": "My digital card",
+      "qrPng": "QR (PNG)",
+      "qrSvg": "QR for print (SVG)",
+      "appleWallet": "Add to Apple Wallet",
+      "googleWallet": "Add to Google Wallet",
+      "publishFirst": "Publish your card to share it.",
+      "wallet": {
+        "unavailable": "Publish your card before adding it to a wallet.",
+        "failed": "The wallet pass could not be created. Please try again in a few minutes."
+      }
+    },
+    "errors": {
+      "disabled": "Business cards are not switched on.",
+      "noCard": "You don't have a card yet.",
+      "invalid": "Check the highlighted fields.",
+      "generic": "Could not save. Please try again.",
+      "missing_required": "Fill in the required fields before publishing.",
+      "not_publishable": "This card was suspended or revoked. Contact Human Resources.",
+      "changed": "The card changed in the meantime. Reload the page and try again."
+    },
+    "scans": {
+      "title": "Scans of your card",
+      "description": "How often your card was opened from its QR code, NFC tag, shared link or wallet pass. Only the count is kept, nothing about who opened it."
+    }
+  },
+  "adminCards": {
+    "title": "Business cards",
+    "description": "Issue and manage employees' digital cards.",
+    "disabledNotice": "The cards module is switched off in the settings. You can issue and prepare cards; employees see them once it is switched on.",
+    "status": {
+      "DRAFT": "Draft",
+      "ACTIVE": "Active",
+      "SUSPENDED": "Suspended",
+      "REVOKED": "Revoked",
+      "NONE": "No card",
+      "PENDING": "Not yet published"
+    },
+    "overview": {
+      "pendingConsent": "Waiting to be published",
+      "withoutCard": "Employees without a card",
+      "people": "People and cards",
+      "peopleDescription": "Issue, suspend, revoke, reissue and change template.",
+      "qrSheet": "Printable QR sheet",
+      "qrSheetDescription": "QR codes of published cards, ready to print.",
+      "templates": "Card templates",
+      "templatesDescription": "Colours, fields, wallets and QR.",
+      "analytics": "Scan analytics",
+      "analyticsDescription": "Scans per source, template and department."
+    },
+    "people": {
+      "title": "People and cards",
+      "description": "Active employees and their cards.",
+      "searchPlaceholder": "Name, e-mail or employee number",
+      "allDepartments": "All departments",
+      "allLocations": "All locations",
+      "allStatuses": "All statuses",
+      "filter": "Filter",
+      "columns": {
+        "select": "Select",
+        "person": "Employee",
+        "department": "Department",
+        "template": "Template",
+        "status": "Status",
+        "published": "Published"
+      },
+      "selectAll": "Select everyone without a card on this page",
+      "select": "Select {name}",
+      "issueSelected": "Issue to selected",
+      "issueAll": "Issue to everyone without a card (current filter)",
+      "issueAllConfirm": "Issue cards to everyone without one who matches the filter?",
+      "issued": "{issued, plural, =0 {No cards issued} one {# card issued} other {# cards issued}}.{alreadyHad, plural, =0 {} other { # already had one.}}{noTemplate, plural, =0 {} other { # had no matching template: create a default template.}}{raced, plural, =0 {} other { # were issued by someone else meanwhile; reload the page.}}",
+      "yes": "Yes",
+      "no": "No",
+      "printQr": "Print QR codes",
+      "location": "Location"
+    },
+    "card": {
+      "title": "{name}'s card",
+      "back": "Back to the list",
+      "address": "Address",
+      "template": "Template",
+      "status": "Status",
+      "published": "Published by the employee on {date}",
+      "notPublished": "Not yet published by the employee",
+      "issuedBy": "Issued by {name} on {date}",
+      "detached": "This card was replaced by a reissue and no longer belongs to anyone.",
+      "reissued": "Card reissued. The old address no longer works; the employee needs to publish the new one.",
+      "changeTemplate": "Card template",
+      "saveTemplate": "Change template",
+      "actions": "Actions",
+      "suspend": "Suspend",
+      "restore": "Restore",
+      "revoke": "Revoke",
+      "revokeConfirm": "Revoke {name}'s card? Its address stops working and it cannot be restored, only reissued.",
+      "reissue": "Reissue with a new address",
+      "reissueConfirm": "Reissue {name}'s card? The current address and printed QR codes stop working.",
+      "reissueHint": "Use this if the address was shared where it should not be. The employee gets a new draft card.",
+      "done": "Change saved.",
+      "qr": "QR code",
+      "downloadPng": "Download PNG",
+      "downloadSvg": "Download SVG",
+      "qrAlt": "QR code for {name}'s card",
+      "reissueSuspended": "To reissue a suspended card, restore or revoke it first.",
+      "wallets": {
+        "title": "Wallet passes",
+        "googleSaved": "Google Wallet: saved by the employee",
+        "googleNone": "Google Wallet: not added",
+        "appleDevices": "Apple Wallet: on {count, plural, one {# iPhone} other {# iPhones}}",
+        "appleNone": "Apple Wallet: not added",
+        "resyncHint": "Passes update on their own after every change. If one looks out of date, send the card to them again.",
+        "resync": "Re-sync wallet passes",
+        "resynced": "Sent. The passes update within a few minutes."
+      },
+      "nfcAddress": "NFC tag address",
+      "nfcHint": "Write this address on the card's NFC tag, so its taps are counted as NFC scans."
+    },
+    "qrSheet": {
+      "title": "QR code sheet",
+      "description": "Published cards matching the filter. Print from the browser.",
+      "print": "Print",
+      "empty": "No published card matches the filter."
+    },
+    "errors": {
+      "generic": "That could not be completed. Please try again.",
+      "noneSelected": "Select at least one person.",
+      "tooMany": "That is more than {max} people. Filter by department or location.",
+      "notFound": "Card not found.",
+      "templateNotFound": "Template not found or archived.",
+      "invalidTransition": "That change is not possible in the card's current status.",
+      "changed": "The card changed in the meantime. Reload the page and try again.",
+      "suspendedReissue": "A suspended card cannot be reissued. Restore or revoke it first.",
+      "walletsOff": "No wallet is set up on this server, so there is nothing to send.",
+      "cardsOff": "Turn on digital business cards in Settings first: until then the request would lead nowhere."
+    },
+    "templates": {
+      "title": "Card templates",
+      "description": "Look, fields, wallet passes and QR codes of the cards.",
+      "list": {
+        "name": "Template",
+        "assignment": "For",
+        "cards": "Cards",
+        "status": "Status",
+        "default": "Default",
+        "archived": "Archived",
+        "live": "In use",
+        "everyone": "Everyone else (default)",
+        "unassigned": "Nobody (unassigned)",
+        "new": "New template",
+        "newName": "Template name",
+        "copyFrom": "Start from",
+        "builtIn": "Original Cornelder design",
+        "copyOf": "Copy of {name}",
+        "create": "Create template"
+      },
+      "designer": {
+        "back": "Back to templates",
+        "title": "Template: {name}",
+        "sections": "Template sections",
+        "save": "Save template",
+        "saved": "Template saved.",
+        "problems": "{count, plural, one {# problem to fix before saving.} other {# problems to fix before saving.}}",
+        "cards": "{count, plural, =0 {No card uses this template.} one {# card uses this template.} other {# cards use this template.}}",
+        "liveNote": "Changes show on the card pages straight away. Passes already in wallets update once syncing is available.",
+        "archive": "Archive template",
+        "restore": "Restore template",
+        "archiveConfirm": "Archive “{name}”? It will no longer be offered for new cards; cards using it keep it.",
+        "archived": "This template is archived: it is not offered for new cards.",
+        "archivedDone": "Template archived.",
+        "restoredDone": "Template restored.",
+        "repaired": "Some saved sections were invalid and were reset to the Cornelder design: {parts}. Review and save.",
+        "reload": "Reload the saved template",
+        "sectionProblems": "{count, plural, one {# problem} other {# problems}}"
+      },
+      "sections": {
+        "general": "General",
+        "brand": "Brand",
+        "fields": "Fields",
+        "wallet": "Wallets",
+        "qr": "QR code"
+      },
+      "general": {
+        "name": "Template name",
+        "isDefault": "Default template",
+        "isDefaultHint": "Used for anyone without a template for their department or location. There is only one default.",
+        "keepDefault": "This is the default template. To change it, make another template the default.",
+        "department": "Department",
+        "location": "Location",
+        "anyDepartment": "Any department",
+        "anyLocation": "Any location",
+        "assignmentHint": "New cards for people in this department and/or location get this template."
+      },
+      "brand": {
+        "primaryColor": "Main colour",
+        "accentColor": "Accent colour",
+        "textColor": "Text colour",
+        "backgroundColor": "Background colour",
+        "font": "Font",
+        "fonts": {
+          "dax": "Dax (Cornelder)",
+          "fira-sans": "Fira Sans"
+        },
+        "corner": "Corners",
+        "corners": {
+          "square": "Square",
+          "rounded": "Rounded"
+        },
+        "contrast": "Contrast {ratio}:1"
+      },
+      "fields": {
+        "labelPt": "Name in Portuguese",
+        "labelEn": "Name in English",
+        "key": "Internal key",
+        "type": "Type",
+        "types": {
+          "text": "Text",
+          "phone": "Phone",
+          "email": "E-mail",
+          "url": "Web address (https)"
+        },
+        "edit": "Filled in by",
+        "edits": {
+          "locked": "Nobody (fixed value)",
+          "admin": "Administrators only",
+          "employee": "The employee"
+        },
+        "required": "Required",
+        "defaultValue": "Default value",
+        "show": "Show on",
+        "shows": {
+          "web": "Page",
+          "vcard": "Contact",
+          "appleFront": "Apple (front)",
+          "appleBack": "Apple (back)",
+          "google": "Google"
+        },
+        "sources": {
+          "profile": {
+            "displayName": "Name (profile)",
+            "firstName": "First name (profile)",
+            "lastName": "Last name (profile)",
+            "jobTitle": "Job title (profile)",
+            "mobilePhone": "Mobile (profile)",
+            "phoneExt": "Extension (profile)"
+          },
+          "user": {
+            "email": "Account e-mail"
+          },
+          "department": {
+            "name": "Department"
+          },
+          "location": {
+            "name": "Location"
+          },
+          "custom": "Free field"
+        },
+        "fromProfile": "Comes from the profile and is changed there; here you only choose its name and where it shows.",
+        "privacyTied": "Shown only if the employee makes it visible in their profile.",
+        "moveUp": "Move {name} up",
+        "moveDown": "Move {name} down",
+        "remove": "Remove {name}",
+        "addSource": "Field to add",
+        "add": "Add field",
+        "empty": "The template has no fields."
+      },
+      "wallet": {
+        "apple": "Apple Wallet",
+        "google": "Google Wallet",
+        "appleBackground": "Background colour",
+        "appleForeground": "Text colour",
+        "appleLabel": "Label colour",
+        "googleBackground": "Background colour",
+        "cardTitlePt": "Pass title (PT)",
+        "cardTitleEn": "Pass title (EN)"
+      },
+      "qr": {
+        "foreground": "Code colour",
+        "background": "Background colour",
+        "withLogo": "Cornelder logo in the centre",
+        "errorCorrection": "Error correction",
+        "levels": {
+          "L": "Low (7 %)",
+          "M": "Medium (15 %)",
+          "Q": "High (25 %)",
+          "H": "Highest (30 %)"
+        },
+        "frameTextPt": "Text below (PT)",
+        "frameTextEn": "Text below (EN)",
+        "frameHint": "Optional. Fill in both languages or neither."
+      },
+      "preview": {
+        "title": "Preview",
+        "mode": "Preview type",
+        "web": "Page",
+        "wallet": "Wallets",
+        "qr": "QR",
+        "sampleName": "Ana Exemplo",
+        "invalid": "Fix the problems marked to see the preview.",
+        "qrNote": "An example in the chosen colours; every card has its own code."
+      },
+      "codes": {
+        "invalid": "Invalid value.",
+        "invalid_colour": "Use a colour in the form #RRGGBB.",
+        "low_contrast": "Not enough contrast with the background.",
+        "invalid_key": "Use only letters and digits, starting with a letter.",
+        "reserved_key": "This key is reserved.",
+        "duplicate_key": "Another field has this key.",
+        "duplicate_source": "This value is already on the template.",
+        "type_mismatch": "Type does not match the source.",
+        "source_not_editable": "Profile data cannot be edited on the card.",
+        "default_only_on_custom": "Only free fields have a default value.",
+        "locked_custom_needs_default": "A fixed field needs a default value.",
+        "privacy_required": "This field must follow the profile's privacy choice.",
+        "privacy_source_mismatch": "Privacy does not match the field.",
+        "logo_needs_high_correction": "With a logo, use the highest correction (30 %).",
+        "invalid_phone": "Invalid phone number.",
+        "invalid_email": "Invalid e-mail.",
+        "invalid_url": "Use an address starting with https://.",
+        "too_long": "Text too long.",
+        "invalid_chars": "Contains characters that are not allowed.",
+        "invalid_json": "Invalid request.",
+        "too_large": "Template too large."
+      },
+      "errors": {
+        "generic": "Could not save. Please try again.",
+        "name": "Enter a name of up to 80 characters.",
+        "notFound": "Template not found.",
+        "invalid": "Fix the problems marked.",
+        "changed": "Someone else saved this template in the meantime. Reload the page to see the current version.",
+        "keep_default": "There is always a default template: make another one the default instead of switching this one off.",
+        "archived_default": "An archived template cannot be the default.",
+        "assignmentTaken": "The template “{name}” is already for this department and location.",
+        "archiveDefault": "The default template cannot be archived.",
+        "assignmentGone": "The chosen department or location no longer exists. Reload the page and choose again."
+      }
+    },
+    "analytics": {
+      "title": "Scan analytics",
+      "description": "How often cards are opened, per source, template and department. Scans are kept for 24 months; no IP address, device or cookie is stored.",
+      "off": "Scan counting is off. Turn on \"Count card scans\" in Settings to start counting.",
+      "totals": "All cards",
+      "byTemplate": "By template",
+      "byDepartment": "By department",
+      "template": "Template",
+      "department": "Department",
+      "noDepartment": "No department"
+    },
+    "consent": {
+      "title": "Consent requests",
+      "description": "Ask everyone whose card is waiting for consent to review and publish it. People asked in the last 7 days are skipped.",
+      "button": "Ask for consent",
+      "confirm": "Send a consent request to everyone whose card is waiting?",
+      "sent": "{sent, plural, =0 {Nobody to ask.} one {# request sent.} other {# requests sent.}} {skipped, plural, =0 {} one {# person asked in the last 7 days was skipped.} other {# people asked in the last 7 days were skipped.}}",
+      "noneWaiting": "No card is waiting for consent."
+    }
+  },
+  "cardScans": {
+    "source": "Source",
+    "recent": "Last 30 days",
+    "year": "Last 12 months",
+    "total": "Total",
+    "cards": "Cards scanned",
+    "none": "No scans in the last 12 months.",
+    "sources": {
+      "QR": "QR code",
+      "NFC": "NFC tag",
+      "LINK": "Shared link",
+      "WALLET": "Wallet pass"
+    }
+  },
+  "cardNotify": {
+    "consentTitle": "Your digital business card is ready",
+    "consentBody": "Review it and allow it to be published, so you can share it by QR code, link or wallet."
   }
 }
