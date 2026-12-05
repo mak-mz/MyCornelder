@@ -18,9 +18,10 @@ Corporate intranet for **Cornelder de Moçambique, S.A.**
 | Deploy     | Docker multi-stage image (Next standalone), `docker-compose.yml`                  |
 
 Architecture notes live in [`docs/DECISIONS.md`](docs/DECISIONS.md).
-Module guides: [`docs/CDM_PLAY.md`](docs/CDM_PLAY.md) (gamification) and
-[`docs/CDM_PULSE.md`](docs/CDM_PULSE.md) (the CdM Pulse social space).
-Planned: [`docs/CDM_CARDS_PLAN.md`](docs/CDM_CARDS_PLAN.md) (CdM Cards, digital business cards).
+Module guides: [`docs/CDM_PLAY.md`](docs/CDM_PLAY.md) (gamification),
+[`docs/CDM_PULSE.md`](docs/CDM_PULSE.md) (the CdM Pulse social space) and
+[`docs/CDM_CARDS.md`](docs/CDM_CARDS.md) (CdM Cards, digital business cards; build
+history in [`docs/CDM_CARDS_PLAN.md`](docs/CDM_CARDS_PLAN.md)).
 
 ## Project layout
 
@@ -175,6 +176,10 @@ The app runs on Vercel with Supabase for PostgreSQL. Functions run in Dublin
    | `SUPABASE_SERVICE_ROLE_KEY` | Supabase service role key, needed for document uploads              |
    | `ANTHROPIC_API_KEY`         | optional: automatic English translation of content                  |
 
+   CdM Cards needs `CARDS_PUBLIC_BASE_URL`, plus the optional Google Wallet and
+   Apple Wallet variables listed under "Deployment" in
+   [`docs/CDM_CARDS.md`](docs/CDM_CARDS.md). A wallet without its variables is not offered.
+
 4. Deploy. Each push to `main` deploys again. The footer shows the version and commit.
 
 Limits on Vercel:
@@ -186,6 +191,12 @@ Limits on Vercel:
 - Uploaded images are converted to WebP on the server. Videos must be WebM: the browser converts other formats before upload (short clips only), because Vercel cannot transcode video.
 - If Vercel's Supabase integration is connected, its `POSTGRES_PRISMA_URL` and `POSTGRES_URL_NON_POOLING` are used when `DATABASE_URL` and `DIRECT_URL` are absent. `AUTH_SECRET` must still be added by hand.
 - An example workers file is in `docs/exemplo-colaboradores.xlsx`; the import page offers the same file filled with your current departments.
+
+## Mobile apps (Android and iOS)
+
+`mobile/` holds a Capacitor shell that opens the production site in a native app,
+with icon, splash screen, camera uploads, back navigation and pull to refresh. Build
+and private-distribution steps are in [`mobile/README.md`](mobile/README.md) (Portuguese).
 
 ## Deployment with Docker
 
@@ -211,8 +222,9 @@ check on `/login`. Set `AUTH_URL` to the public HTTPS origin and keep
 2. In **Administração → Utilizadores**, use **Importar Excel** to load the whole workforce from the template, or create employees one by one. Edit anyone individually afterwards, including their photo, and assign roles there. Each new account shows a temporary password once; give it to the employee through a secure channel.
 3. Review **Funções e permissões**, **Departamentos** and **Definições**: anonymous feedback, recognition moderation, birthdays on the dashboard, and how often the birthday animation plays.
 4. Add photos or short videos to **Página de entrada** for the sign-in carousel, and create pop-ups in **Campanhas**.
-5. Rotate `AUTH_SECRET` and deactivate or re-password every seed account before going live.
-6. If the dev server keeps reloading after a Prisma schema change, stop it and delete `.next`; the dev cache can hold the old client.
+5. To roll out digital business cards, follow the administrator guide in [`docs/CDM_CARDS.md`](docs/CDM_CARDS.md): design templates, issue cards (they start as drafts), turn on **Activar cartões de visita digitais** in **Definições**, then press **Pedir consentimento** in **Administração → Cartões de visita**.
+6. Rotate `AUTH_SECRET` and deactivate or re-password every seed account before going live.
+7. If the dev server keeps reloading after a Prisma schema change, stop it and delete `.next`; the dev cache can hold the old client.
 
 ## Roadmap
 
@@ -221,3 +233,4 @@ check on `/login`. Set `AUTH_URL` to the public HTTPS origin and keep
 - **Phase 3 — Engagement** ✅ events with list/calendar views and RSVP (capacity-aware), configurable services and quick links, feedback with anonymous submissions and a reviewer workflow, moderated recognition wall, in-app notifications with unread badge
 - **Phase 4 — Administration & hardening** ✅ administration hub (users, roles and permissions, departments, settings), temporary-password lifecycle with forced change and session revocation, audit log viewer, global search across news, documents, people and events, nonce-based Content-Security-Policy, mobile search entry
 - **CdM Pulse** ✅ company feed, communities, ideas, recognition and events in one social space, with moderation, statistics and CdM Play points (see `docs/CDM_PULSE.md`)
+- **CdM Cards** ✅ digital business cards with public page, vCard, QR and NFC, Apple and Google Wallet passes kept in sync, template designer, consent-based publishing and scan analytics (see `docs/CDM_CARDS.md`); real wallet accounts and the pilot remain
